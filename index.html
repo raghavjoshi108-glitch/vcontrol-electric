@@ -78,7 +78,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.34</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.35</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1556,15 +1556,20 @@
                 <div class="grid ${isOwner ? 'grid-cols-3' : 'grid-cols-2'} gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80">
                   ${isOwner ? `
                     <div>
-                      <p class="text-[11px] text-slate-400">Cost</p>
-                      <p class="text-sm font-semibold text-slate-200">${formatINR(i.cost)}</p>
+                      <p class="text-[10px] text-slate-400 mb-0.5">Purchase Cost (₹)</p>
+                      <input type="number" min="0" value="${Number(i.cost) || 0}" data-cost-input="${i.id}" class="w-full px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs font-semibold text-slate-200" />
                     </div>
-                  ` : ''}
-                  <div>
-                    <p class="text-[11px] text-slate-400">Dealer Rate</p>
-                    <p class="text-sm font-bold text-white">${formatINR(i.rate)}</p>
-                    <p class="text-[10px] text-sky-300">GST: ${Number(i.gstPct ?? 18)}%</p>
-                  </div>
+                    <div>
+                      <p class="text-[10px] text-slate-400 mb-0.5">Dealer Rate (₹)</p>
+                      <input type="number" min="0" value="${Number(i.rate) || 0}" data-rate-input="${i.id}" class="w-full px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
+                    </div>
+                  ` : `
+                    <div>
+                      <p class="text-[11px] text-slate-400">Dealer Rate</p>
+                      <p class="text-sm font-bold text-white">${formatINR(i.rate)}</p>
+                      <p class="text-[10px] text-sky-300">GST: ${Number(i.gstPct ?? 18)}%</p>
+                    </div>
+                  `}
                   <div>
                     <p class="text-[11px] text-slate-400">Godown Stock</p>
                     <p class="text-sm font-bold ${low ? 'text-rose-400' : 'text-emerald-300'}">${i.stock} units</p>
@@ -1576,7 +1581,7 @@
                     <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
                       <span class="text-[10px] text-slate-400">GST%</span>
                       <input type="number" min="0" max="100" step="0.5" value="${Number(i.gstPct ?? 18)}" data-gst-input="${i.id}" class="sku-gst-input w-12 bg-transparent text-xs font-bold text-sky-300 focus:outline-none" />
-                      <button type="button" data-save-gst="${i.id}" class="btn-save-sku-gst px-2 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-bold">Save</button>
+                      <button type="button" data-save-sku="${i.id}" class="btn-save-sku-pricing px-2.5 py-0.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-[10px] font-bold">Save Price/GST</button>
                     </div>
                     <button type="button" data-stock-id="${i.id}" data-delta="-5" class="btn-stock-adj flex-1 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">-5</button>
                     <button type="button" data-stock-id="${i.id}" data-delta="10" class="btn-stock-adj flex-1 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">+10</button>
@@ -1613,7 +1618,14 @@
                         <p class="text-xs text-slate-400 mt-0.5">${esc(i.category)}</p>
                       </td>
                       ${isOwner ? `
-                        <td class="py-3.5 px-4 text-slate-300"><span class="text-xs text-slate-500">Cost:</span> ${formatINR(i.cost)}<br/><span class="text-xs text-slate-500">Dealer:</span> <strong class="text-white">${formatINR(i.rate)}</strong> <span class="inline-flex items-center gap-1 ml-1 text-xs text-sky-300">· GST <input type="number" min="0" max="100" step="0.5" value="${Number(i.gstPct ?? 18)}" data-gst-input="${i.id}" class="sku-gst-input w-12 px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-xs font-bold text-sky-300" />% <button type="button" data-save-gst="${i.id}" class="btn-save-sku-gst px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-bold">Save</button></span></td>
+                        <td class="py-3.5 px-4 text-slate-300">
+                          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <label class="inline-flex items-center gap-1 text-slate-400">Cost ₹<input type="number" min="0" value="${Number(i.cost) || 0}" data-cost-input="${i.id}" class="w-16 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200" /></label>
+                            <label class="inline-flex items-center gap-1 text-slate-400">Rate ₹<input type="number" min="0" value="${Number(i.rate) || 0}" data-rate-input="${i.id}" class="w-16 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-xs font-bold text-white" /></label>
+                            <label class="inline-flex items-center gap-1 text-sky-300">GST <input type="number" min="0" max="100" step="0.5" value="${Number(i.gstPct ?? 18)}" data-gst-input="${i.id}" class="sku-gst-input w-12 px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-xs font-bold text-sky-300" />%</label>
+                            <button type="button" data-save-sku="${i.id}" class="btn-save-sku-pricing px-2 py-0.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-[10px] font-bold">Save</button>
+                          </div>
+                        </td>
                         <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${mPct >= 25 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${mPct}%</span></td>
                       ` : `<td class="py-3.5 px-4 font-semibold text-white">${formatINR(i.rate)} <span class="text-xs font-normal text-sky-300">(${Number(i.gstPct ?? 18)}% GST)</span></td>`}
                       <td class="py-3.5 px-4">
@@ -3795,19 +3807,22 @@
         return;
       }
 
-      const saveGstBtn = e.target.closest('.btn-save-sku-gst');
-      if (saveGstBtn) {
-        if (session.role !== 'owner') return showToast('Only Owner can modify product GST rates.', 'error');
-        const skuId = saveGstBtn.dataset.saveGst;
-        const cardOrRow = saveGstBtn.closest('div.glass-card, tr');
-        const inp = cardOrRow?.querySelector(`input[data-gst-input="${skuId}"]`);
-        const newGst = Math.max(0, Math.min(100, Number(inp?.value ?? 18)));
+      const savePricingBtn = e.target.closest('.btn-save-sku-pricing');
+      if (savePricingBtn) {
+        if (session.role !== 'owner') return showToast('Only Owner can modify product cost, rate, or GST.', 'error');
+        const skuId = savePricingBtn.dataset.saveSku;
+        const cardOrRow = savePricingBtn.closest('div.glass-card, tr');
+        const costInp = cardOrRow?.querySelector(`input[data-cost-input="${skuId}"]`);
+        const rateInp = cardOrRow?.querySelector(`input[data-rate-input="${skuId}"]`);
+        const gstInp = cardOrRow?.querySelector(`input[data-gst-input="${skuId}"]`);
         const sku = (state.inventory || []).find(x => x.id === skuId);
         if (sku) {
-          sku.gstPct = newGst;
+          if (costInp) sku.cost = Math.max(0, Number(costInp.value) || 0);
+          if (rateInp) sku.rate = Math.max(0, Number(rateInp.value) || 0);
+          if (gstInp) sku.gstPct = Math.max(0, Math.min(100, Number(gstInp.value ?? 18)));
           saveState();
           renderNavAndMain();
-          showToast(`${sku.code} GST updated to ${newGst}%`);
+          showToast(`${sku.code} updated: Cost ${formatINR(sku.cost)} · Rate ${formatINR(sku.rate)} · GST ${sku.gstPct}%`);
         }
         return;
       }
@@ -3965,7 +3980,13 @@
       const delOrderBtn = e.target.closest('.btn-delete-order');
       if (delOrderBtn) {
         const o = (state.orders || []).find(x => x.id === delOrderBtn.dataset.deleteOrder);
-        if (o && confirm(`Delete order ${o.id} (${o.dealerName})? Stock & due will be adjusted.`)) {
+        if (o) {
+          if (delOrderBtn.dataset.armed !== '1') {
+            delOrderBtn.dataset.armed = '1';
+            delOrderBtn.textContent = 'Confirm Delete?';
+            setTimeout(() => { if (delOrderBtn.isConnected) { delOrderBtn.dataset.armed = ''; delOrderBtn.textContent = 'Delete'; } }, 4000);
+            return;
+          }
           if (o.status !== 'Rejected') {
             getOrderLineRows(o).forEach(r => {
               const inv = (state.inventory || []).find(s => s.name.toLowerCase() === String(r.name || '').toLowerCase());
