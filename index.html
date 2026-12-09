@@ -57,7 +57,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.12</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.17</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -115,7 +115,7 @@
       <form id="pinLoginForm" class="space-y-3">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">4-Digit Access PIN</label>
-          <input id="pinInput" type="password" inputmode="numeric" maxlength="6" required placeholder="Enter PIN (e.g. 1111)" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-amber-500/40 text-center text-xl font-mono tracking-[0.4em] text-amber-300 focus:outline-none focus:border-amber-400" />
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="6" required placeholder="Enter your 4-digit PIN" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-amber-500/40 text-center text-xl font-mono tracking-[0.4em] text-amber-300 focus:outline-none focus:border-amber-400" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Unlock Portal</button>
       </form>
@@ -125,10 +125,7 @@
         <button id="btnLogoutPublic" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Log Out to Public</button>
       </div>
 
-      <div class="pt-3 border-t border-slate-800 space-y-2">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Test Logins (Change PINs in Owner Settings)</p>
-        <div id="quickLoginGrid" class="grid grid-cols-2 gap-2"></div>
-      </div>
+
     </div>
   </div>
 
@@ -301,15 +298,23 @@
           <select id="orderDealerId" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></select>
           <div id="creditGateNotice" class="mt-2 hidden rounded-lg px-3 py-2 text-xs font-medium"></div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-300 mb-1">Product SKU</label>
-            <select id="orderSkuId" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></select>
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end">
+            <div class="col-span-2 sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-300 mb-1">Product SKU</label>
+              <select id="orderSkuId" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Quantity</label>
+              <input id="orderQty" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">GST %</label>
+              <input id="orderGstPct" type="number" min="0" max="100" step="0.5" value="18" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-amber-300 font-semibold" />
+            </div>
+            <button type="button" id="btnAddOrderCartItem" class="col-span-2 sm:col-span-1 w-full py-2 px-3 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">+ Add Item</button>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Quantity</label>
-            <input id="orderQty" type="number" min="1" value="10" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
-          </div>
+          <div id="orderCartList" class="space-y-1.5"></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -322,7 +327,7 @@
           </div>
         </div>
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between text-sm">
-          <span class="text-slate-400">Total Bill (incl. 18% GST)</span>
+          <span class="text-slate-400">Total Bill (incl. GST)</span>
           <span id="orderPreviewTotal" class="font-bold text-amber-400 text-base">₹0</span>
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -442,6 +447,7 @@
             <label class="block text-xs font-medium text-slate-300 mb-1">Reorder Level</label>
             <input id="skuReorder" type="number" min="1" value="15" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
+          <div><label class="block text-xs font-medium text-slate-300 mb-1">Default GST % (Manual)</label><input id="skuGst" type="number" min="0" max="100" step="0.5" value="18" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-amber-300 font-semibold" /></div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button data-close-modal="skuModal" type="button" class="px-4 py-2 rounded-lg text-sm bg-slate-800 text-slate-200">Cancel</button>
@@ -697,7 +703,9 @@
       settings: {
         helpline: '+91 9886015571',
         upiId: 'vcontrol.nakshatra@sbi',
-        bankInfo: 'Nakshatra Marketing · SBI Current A/C · Kalaburagi'
+        bankInfo: 'Nakshatra Marketing · SBI Current A/C · Kalaburagi',
+        bankAccNo: '30948271650',
+        bankIfsc: 'SBIN0004123'
       },
       teamUsers: [
         { id: 'u_owner', name: 'Raghav (Owner)', role: 'owner', pin: '1111' },
@@ -749,11 +757,25 @@
         { id: 'v4', title: 'MK1 & Premium 18A Starter — Overload Relay Setting Guide', category: 'Electrician Install', lang: 'Marathi', url: '', desc: 'How to match overload relay amps to 3HP, 5HP, and 7.5HP submersible pumps.', duration: '1:30' }
       ],
       employeeTargets: [
-        { id: 'emp1', name: 'Suresh', region: 'Kalaburagi · Surpur', month: 'Dec 2026', salesTarget: 250000, salesAchieved: 164190, collectionTarget: 200000, collectionAchieved: 145000, visitsTarget: 25, visitsAchieved: 16 },
-        { id: 'emp2', name: 'Mahesh', region: 'Bidar · Devni · Yadgir', month: 'Dec 2026', salesTarget: 180000, salesAchieved: 92000, collectionTarget: 150000, collectionAchieved: 78000, visitsTarget: 20, visitsAchieved: 11 }
+        { id: 'emp1', name: 'Suresh', region: 'Kalaburagi · Surpur', month: 'Dec 2026', workingDaysTarget: 26, salesTarget: 250000, salesAchieved: 164190, collectionTarget: 200000, collectionAchieved: 145000, visitsTarget: 25, visitsAchieved: 16 },
+        { id: 'emp2', name: 'Mahesh', region: 'Bidar · Devni · Yadgir', month: 'Dec 2026', workingDaysTarget: 26, salesTarget: 180000, salesAchieved: 92000, collectionTarget: 150000, collectionAchieved: 78000, visitsTarget: 20, visitsAchieved: 11 }
+      ],
+      leaveRequests: [
+        { id: 'LV-101', employee: 'Suresh', fromDate: '2026-12-04', toDate: '2026-12-04', days: 1, leaveType: 'Casual Leave', reason: 'Family function in Kalaburagi', status: 'Approved', appliedOn: '2026-12-02', ownerRemark: 'Approved' },
+        { id: 'LV-102', employee: 'Mahesh', fromDate: '2026-12-11', toDate: '2026-12-12', days: 2, leaveType: 'Sick / Medical Leave', reason: 'Fever & doctor consultation', status: 'Pending Approval', appliedOn: '2026-12-09', ownerRemark: '' }
+      ],
+      broadcastTemplates: [
+        { id: 'tpl1', title: 'Festival Wishes (Sankranti)', text: 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC (Nakshatra Marketing), {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.' },
+        { id: 'tpl2', title: 'Scheme / Offer Alert', text: 'Special V-CONTROL ELECTRIC Dealer Scheme for {name}! Book 10+ V-CONTROL 244 Digital Controllers or Single-Phase Panels this week for extra scheme benefits. Reply to confirm your transport order!' },
+        { id: 'tpl3', title: 'New Stock Arrival', text: 'Namaskara {name}, fresh V-CONTROL ELECTRIC stock (MK1, Premium 18A, 244 Controllers & Dry-Run Panels) is ready at Nakshatra Marketing, Kalaburagi. Send your requirement for same-day dispatch!' },
+        { id: 'tpl4', title: 'Electrician Video & Helpline', text: 'Hello {name}, share V-CONTROL ELECTRIC wiring & dry-run setup videos with your site electricians! For any technical or warranty support, call our Helpline: +91 9886015571.' }
       ],
       fixedDailyDA: 250,
       fixedLodgeCharge: 600,
+      bonusSlabs: [
+        { aboveAmount: 100000, pct: 1 },
+        { aboveAmount: 200000, pct: 1.5 }
+      ],
       tourReports: [
         { id: 'TR-204', date: '2026-12-08', employee: 'Suresh', route: 'Kalaburagi → Surpur', dealerName: 'Sri Venkateshwara Electricals & Hardware', purpose: 'Order Taken', businessAmt: 24190, km: 148, expense: 620, followUp: '2026-12-14', gps: '16.5214, 76.7570 · 11:40 AM', notes: 'Booked 10 single-phase panels; dealer asked for V-CONTROL 244 demo.', status: 'Pending Approval' },
         { id: 'TR-203', date: '2026-12-06', employee: 'Mahesh', route: 'Kalaburagi → Devni (MH)', dealerName: 'Basaveshwar Machinery', purpose: 'Payment Collection', businessAmt: 45000, km: 112, expense: 480, followUp: '2026-12-18', gps: '18.2105, 77.1290 · 03:15 PM', notes: 'Collected ₹45,000 NEFT confirmation; discussed Sankranti scheme.', status: 'Approved' }
@@ -773,11 +795,47 @@
     let session = { role: 'public', name: 'Customer / Guest', dealerId: null };
     let currentTab = 'publicService';
     let dealerCart = {};
+    let dealerCheckoutMode = false;
+    let dealerPayChoice = 'now';
     let serviceVideoCat = 'all';
     let serviceVideoLang = 'all';
     let reminderLang = 'en';
+    let greetSelectedIds = new Set();
+    let greetSentIds = new Set();
+    let greetSearchQuery = '';
+    let greetActiveTplId = 'tpl1';
+    let greetExtraNumbersRaw = '';
+    const GREET_TEMPLATES = {
+      'Sankranti': 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC (Nakshatra Marketing), {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.',
+      'Ugadi': 'Happy Ugadi & Gudi Padwa, {name}! Wishing you and your family health, growth, and success from V-CONTROL ELECTRIC.',
+      'Diwali': 'Happy Diwali, {name}! May the festival of lights brighten your business and home. Thank you for partnering with V-CONTROL ELECTRIC.',
+      'Dussehra': 'Happy Dasara / Vijayadashami, {name}! Wishing you victory and prosperity in every venture — Team V-CONTROL ELECTRIC.',
+      'Ganesh Chaturthi': 'Ganpati Bappa Morya! Warm Ganesh Chaturthi wishes to {name} from V-CONTROL ELECTRIC.',
+      'New Year': 'Happy New Year 2027, {name}! Looking forward to another strong year together — V-CONTROL ELECTRIC.'
+    };
+    let greetDraftMsg = GREET_TEMPLATES['Sankranti'];
+
+    function parseExtraGreetNumbers(raw) {
+      if (!raw || !raw.trim()) return [];
+      const lines = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      const out = [];
+      const seen = new Set();
+      lines.forEach((line, idx) => {
+        const digits = line.replace(/\D/g, '');
+        if (digits.length >= 10) {
+          const phone = digits.slice(-10);
+          if (!seen.has(phone)) {
+            seen.add(phone);
+            const label = line.replace(/\+?\d[\d\s-]{7,}\d/, '').replace(/^[-:\s]+|[-:\s]+$/g, '').trim() || `Contact (${phone})`;
+            out.push({ id: 'extra_' + phone, name: label, phone, isExtra: true });
+          }
+        }
+      });
+      return out;
+    }
     let revenueChartInst = null;
     let categoryChartInst = null;
+    let productivityChartInst = null;
 
     const ROLE_TABS = {
       public: [
@@ -789,7 +847,8 @@
         { id: 'orders', label: 'Orders', short: 'Orders', icon: 'truck' },
         { id: 'dealers', label: 'Dealers', short: 'Dealers', icon: 'users' },
         { id: 'inventory', label: 'Godown Stock', short: 'Stock', icon: 'package' },
-        { id: 'targets', label: 'Sales Targets', short: 'Targets', icon: 'target' },
+        { id: 'targets', label: 'Employees', short: 'Employees', icon: 'user-cog' },
+        { id: 'greetings', label: 'Festival Greetings', short: 'Greetings', icon: 'send' },
         { id: 'growth', label: 'Offers, Service & PINs', short: 'Offers/PINs', icon: 'sparkles' }
       ],
       accounts: [
@@ -801,6 +860,7 @@
         { id: 'dealers', label: 'My Dealers & Dues', short: 'My Dealers', icon: 'users' },
         { id: 'tourVisits', label: 'Tour & Visits', short: 'Tours', icon: 'map-pin' },
         { id: 'targets', label: 'My Target', short: 'Target', icon: 'target' },
+        { id: 'leaves', label: 'Leave & Attendance', short: 'Leave', icon: 'calendar-check' },
         { id: 'inventory', label: 'Godown Stock', short: 'Stock', icon: 'package' }
       ],
       service: [
@@ -826,7 +886,10 @@
             if (!Array.isArray(parsed.employeeTargets)) parsed.employeeTargets = JSON.parse(JSON.stringify(DEFAULT_STATE.employeeTargets));
             if (parsed.fixedDailyDA === undefined) parsed.fixedDailyDA = 250;
             if (parsed.fixedLodgeCharge === undefined) parsed.fixedLodgeCharge = 600;
+            if (!Array.isArray(parsed.bonusSlabs)) parsed.bonusSlabs = JSON.parse(JSON.stringify(DEFAULT_STATE.bonusSlabs));
             if (!Array.isArray(parsed.tourReports)) parsed.tourReports = JSON.parse(JSON.stringify(DEFAULT_STATE.tourReports));
+            if (!Array.isArray(parsed.leaveRequests)) parsed.leaveRequests = JSON.parse(JSON.stringify(DEFAULT_STATE.leaveRequests));
+            if (!Array.isArray(parsed.broadcastTemplates)) parsed.broadcastTemplates = JSON.parse(JSON.stringify(DEFAULT_STATE.broadcastTemplates));
             return parsed;
           }
         }
@@ -910,6 +973,10 @@
       const clean = String(pin || '').trim();
       const staff = (state.teamUsers || []).find(u => u.pin === clean);
       if (staff) {
+        if (staff.active === false) {
+          showToast('This account is disabled. Contact Owner.', 'error');
+          return false;
+        }
         applySession({ role: staff.role, name: staff.name, dealerId: null });
         closeModal('loginModal');
         showToast(`Logged in as ${staff.name}`);
@@ -927,18 +994,8 @@
     }
 
     function renderQuickLogins() {
-      const grid = document.getElementById('quickLoginGrid');
-      const items = [
-        ...(state.teamUsers || []).map(u => ({ label: u.name, sub: u.role.toUpperCase(), pin: u.pin })),
-        ...(state.dealers || []).slice(0, 2).map(d => ({ label: d.name.split(' ')[0] + ' (Dealer)', sub: 'DEALER', pin: d.pin }))
-      ];
-      grid.innerHTML = items.map(it => `
-        <button type="button" data-quick-pin="${esc(it.pin)}" class="btn-quick-pin p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition">
-          <p class="text-xs font-bold text-white truncate">${esc(it.label)}</p>
-          <p class="text-[10px] text-amber-400 font-mono">${esc(it.sub)} · PIN ${esc(it.pin)}</p>
-        </button>
-      `).join('');
-
+      const pinEl = document.getElementById('pinInput');
+      if (pinEl) pinEl.value = '';
       const sessBox = document.getElementById('loggedInSessionBox');
       if (session.role !== 'public') {
         sessBox.classList.remove('hidden');
@@ -974,11 +1031,13 @@
       else if (currentTab === 'dealers') main.innerHTML = viewDealers();
       else if (currentTab === 'inventory') main.innerHTML = viewInventory();
       else if (currentTab === 'targets') main.innerHTML = renderTargetsScoreboard(session.role === 'owner');
+      else if (currentTab === 'leaves' && (session.role === 'sales' || session.role === 'owner')) main.innerHTML = viewLeavesPanel(session.role === 'owner');
+      else if (currentTab === 'greetings' && session.role === 'owner') main.innerHTML = viewOwnerGreetings();
       else if (currentTab === 'growth' && session.role === 'owner') main.innerHTML = viewOwnerGrowthAndService();
       else if (currentTab === 'tourVisits') main.innerHTML = viewTourVisitsPanel(session.role === 'owner');
       else if (currentTab === 'serviceDesk') main.innerHTML = viewServiceDeskPanel();
       else if (currentTab === 'dealerHome' && session.role === 'dealer') main.innerHTML = viewDealerHome();
-      else if (currentTab === 'dealerOrder' && session.role === 'dealer') main.innerHTML = viewDealerCatalog();
+      else if (currentTab === 'dealerOrder' && session.role === 'dealer') main.innerHTML = dealerCheckoutMode ? viewDealerCheckout() : viewDealerCatalog();
       else if (currentTab === 'dealerTrack' && session.role === 'dealer') main.innerHTML = viewDealerTracking();
       else if (currentTab === 'publicService') main.innerHTML = viewPublicServiceAndVideos(true);
       else if (currentTab === 'publicVideos') main.innerHTML = viewPublicVideosOnly();
@@ -1024,6 +1083,59 @@
               <p class="text-xs text-slate-400">Current warehouse inventory valuation</p>
             </div>
             <div class="relative h-72"><canvas id="categoryChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-5 lg:col-span-2 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Employee Working Days & Productivity</h2>
+                <p class="text-xs text-slate-400">Net working days (26 minus approved leaves) vs. overall productivity score (%)</p>
+              </div>
+              <button type="button" data-jump-tab="targets" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Targets & Slabs →</button>
+            </div>
+            <div class="relative h-64"><canvas id="productivityChart"></canvas></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              ${(state.employeeTargets || []).map(emp => {
+                const ws = computeEmployeeWorkSummary(emp.name);
+                return `
+                  <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-white">${esc(emp.name)} <span class="text-[11px] font-normal text-slate-400">(${esc(emp.region)})</span></p>
+                      <p class="text-[11px] text-slate-300 mt-0.5">Working: <strong class="text-emerald-300">${ws.netWorkingDays}</strong> / ${ws.scheduledDays}d · Leave: <strong class="text-rose-300">${ws.approvedLeaveDays}d</strong></p>
+                      <p class="text-[11px] text-slate-400">Sales/Day: <strong class="text-amber-300">${formatINR(ws.salesPerDay)}</strong> · Visits: <strong class="text-sky-300">${ws.visitsAchieved}</strong></p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${ws.productivityPct >= 80 ? 'bg-emerald-500/20 text-emerald-300' : ws.productivityPct >= 50 ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'} shrink-0">${ws.productivityPct}%</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="calendar-check" class="w-4 h-4 text-amber-400"></i> Leave Approvals</h2>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">${(state.leaveRequests || []).filter(l => l.status === 'Pending Approval').length} Pending</span>
+            </div>
+            <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              ${(state.leaveRequests || []).length ? [...(state.leaveRequests || [])].reverse().map(lv => `
+                <div class="p-3 rounded-xl bg-slate-900/85 border ${lv.status === 'Pending Approval' ? 'border-amber-500/40' : 'border-slate-800'} space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-white">${esc(lv.employee)} · ${lv.days}d</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${lv.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : lv.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(lv.status)}</span>
+                  </div>
+                  <p class="text-[11px] text-sky-300">${esc(lv.fromDate)}${lv.toDate !== lv.fromDate ? ' → ' + esc(lv.toDate) : ''} · ${esc(lv.leaveType)}</p>
+                  <p class="text-[11px] text-slate-300">${esc(lv.reason)}</p>
+                  ${lv.status === 'Pending Approval' ? `
+                    <div class="flex items-center gap-2 pt-1">
+                      <button type="button" data-leave-id="${lv.id}" class="btn-approve-leave flex-1 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve</button>
+                      <button type="button" data-leave-id="${lv.id}" class="btn-reject-leave flex-1 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Reject</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('') : '<p class="text-xs text-slate-400 py-4 text-center">No leave applications yet.</p>'}
+            </div>
           </div>
         </div>
 
@@ -1383,52 +1495,410 @@
     }
 
     // ==================== SALES TARGETS & ACHIEVEMENT ====================
-    function renderTargetsScoreboard(isOwner) {
-      const allTargets = state.employeeTargets || [];
-      const visibleTargets = isOwner
-        ? allTargets
-        : allTargets.filter(t => t.name.toLowerCase() === session.name.toLowerCase());
+    function computeEmployeeBonus(emp) {
+      const slabs = [...(state.bonusSlabs || [])].sort((a, b) => Number(a.aboveAmount) - Number(b.aboveAmount));
+      const extraSales = Math.max(0, Number(emp.salesAchieved || 0) - Number(emp.salesTarget || 0));
+      let activeSlab = null;
+      let nextSlab = null;
+      for (const s of slabs) {
+        if (extraSales >= Number(s.aboveAmount)) activeSlab = s;
+        else if (!nextSlab) nextSlab = s;
+      }
+      const bonusAmt = activeSlab ? Math.round(extraSales * (Number(activeSlab.pct) / 100)) : 0;
+      return { slabs, extraSales, activeSlab, nextSlab, bonusAmt };
+    }
+
+    function calcLeaveDays(fromDate, toDate, leaveType) {
+      if (String(leaveType || '').includes('Half Day')) return 0.5;
+      if (!fromDate || !toDate) return 1;
+      const d1 = new Date(fromDate);
+      const d2 = new Date(toDate);
+      if (isNaN(d1) || isNaN(d2)) return 1;
+      return Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+    }
+
+    function computeEmployeeWorkSummary(empName) {
+      const emp = (state.employeeTargets || []).find(t => t.name.toLowerCase() === String(empName || '').toLowerCase());
+      const scheduledDays = Number(emp?.workingDaysTarget) || 26;
+      const myLeaves = (state.leaveRequests || []).filter(l => l.employee.toLowerCase() === String(empName || '').toLowerCase());
+      const approvedLeaveDays = myLeaves.filter(l => l.status === 'Approved').reduce((s, l) => s + (Number(l.days) || 0), 0);
+      const pendingLeaveDays = myLeaves.filter(l => l.status === 'Pending Approval').reduce((s, l) => s + (Number(l.days) || 0), 0);
+      const netWorkingDays = Math.max(0, scheduledDays - approvedLeaveDays);
+      const salesAchieved = Number(emp?.salesAchieved) || 0;
+      const salesTarget = Number(emp?.salesTarget) || 1;
+      const collectionAchieved = Number(emp?.collectionAchieved) || 0;
+      const collectionTarget = Number(emp?.collectionTarget) || 1;
+      const visitsAchieved = Number(emp?.visitsAchieved) || 0;
+      const visitsTarget = Number(emp?.visitsTarget) || 1;
+      const salesPerDay = netWorkingDays > 0 ? Math.round(salesAchieved / netWorkingDays) : 0;
+      const productivityPct = Math.min(200, Math.round((salesAchieved / salesTarget) * 50 + (collectionAchieved / collectionTarget) * 30 + (visitsAchieved / visitsTarget) * 20));
+      return { scheduledDays, approvedLeaveDays, pendingLeaveDays, netWorkingDays, salesPerDay, productivityPct, salesAchieved, visitsAchieved };
+    }
+
+    function viewLeavesPanel(isOwner) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const ws = computeEmployeeWorkSummary(session.name);
+      const list = isOwner
+        ? [...(state.leaveRequests || [])].reverse()
+        : [...(state.leaveRequests || [])].filter(l => l.employee.toLowerCase() === session.name.toLowerCase()).reverse();
 
       return `
-        <div class="glass-card rounded-2xl p-5 space-y-4 border-amber-500/25">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="target" class="w-5 h-5 text-amber-400"></i> ${isOwner ? 'Team Sales Target & Achievement' : `My Sales Target (${esc(session.name)})`}</h2>
-              <p class="text-xs text-slate-400">Auto-updates whenever a field visit logs an Order Taken or Payment Collection</p>
+              <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5 text-amber-400"></i> Leave Application & Working Days (${esc(session.name)})</h2>
+              <p class="text-xs text-slate-400">Submit leave requests with a reason for Owner approval to track accurate monthly working days</p>
             </div>
-            ${isOwner ? '<button type="button" class="btn-open-target px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Set / Add Target</button>' : ''}
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${visibleTargets.map(emp => {
-              const sPct = emp.salesTarget > 0 ? Math.min(100, Math.round((emp.salesAchieved / emp.salesTarget) * 100)) : 0;
-              const cPct = emp.collectionTarget > 0 ? Math.min(100, Math.round((emp.collectionAchieved / emp.collectionTarget) * 100)) : 0;
-              const vPct = emp.visitsTarget > 0 ? Math.min(100, Math.round((emp.visitsAchieved / emp.visitsTarget) * 100)) : 0;
-              const sRem = Math.max(0, emp.salesTarget - emp.salesAchieved);
-              return `
-                <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 class="text-sm font-bold text-white">${esc(emp.name)}</h3>
-                      <p class="text-[11px] text-slate-400">${esc(emp.region)} · ${esc(emp.month)}</p>
-                    </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${sPct >= 80 ? 'bg-emerald-500/20 text-emerald-300' : sPct >= 50 ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'}">${sPct}% Sales</span>
+
+          ${!isOwner ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <p class="text-[11px] text-slate-400">Monthly Working Days</p>
+                <p class="text-xl font-extrabold text-white mt-0.5">${ws.scheduledDays}d</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30">
+                <p class="text-[11px] text-slate-400">Net Working Days</p>
+                <p class="text-xl font-extrabold text-emerald-300 mt-0.5">${ws.netWorkingDays}d</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-rose-500/30">
+                <p class="text-[11px] text-slate-400">Approved Leaves</p>
+                <p class="text-xl font-extrabold text-rose-300 mt-0.5">${ws.approvedLeaveDays}d</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30">
+                <p class="text-[11px] text-slate-400">Pending Approval</p>
+                <p class="text-xl font-extrabold text-amber-300 mt-0.5">${ws.pendingLeaveDays}d</p>
+              </div>
+            </div>
+
+            <form id="leaveApplicationForm" class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-3">
+              <h3 class="text-sm font-bold text-white">Apply for Leave</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">From Date *</label>
+                  <input id="leaveFrom" type="date" required value="${todayStr}" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">To Date *</label>
+                  <input id="leaveTo" type="date" required value="${todayStr}" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Leave Type *</label>
+                  <select id="leaveType" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                    <option value="Casual Leave">Casual Leave</option>
+                    <option value="Sick / Medical Leave">Sick / Medical Leave</option>
+                    <option value="Personal / Family">Personal / Family</option>
+                    <option value="Half Day (0.5 day)">Half Day (0.5 day)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Reason for Leave *</label>
+                <textarea id="leaveReason" rows="2" required placeholder="Explain reason clearly for Owner approval..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Submit Leave Application</button>
+            </form>
+          ` : ''}
+
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Leave Application History</h3>
+            ${list.length ? list.map(lv => `
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border ${lv.status === 'Pending Approval' ? 'border-amber-500/40' : 'border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-white">${esc(lv.employee)}</span>
+                    <span class="text-xs text-sky-300 font-semibold">${esc(lv.fromDate)}${lv.toDate !== lv.fromDate ? ' → ' + esc(lv.toDate) : ''} (${lv.days} day${Number(lv.days) === 1 ? '' : 's'})</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">${esc(lv.leaveType)}</span>
                   </div>
-                  <div class="space-y-2">
-                    <div>
-                      <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Sales: <strong class="text-white">${formatINR(emp.salesAchieved)}</strong> / ${formatINR(emp.salesTarget)}</span>
-                        <span class="text-amber-400 font-semibold">${sRem > 0 ? formatINR(sRem) + ' left' : 'Target Hit!'}</span>
+                  <p class="text-xs text-slate-300">Reason: ${esc(lv.reason)}</p>
+                  <p class="text-[10px] text-slate-500">Applied: ${esc(lv.appliedOn || lv.fromDate)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${lv.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : lv.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(lv.status)}</span>
+                </div>
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400 py-4 text-center">No leave applications submitted yet.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTargetsScoreboard(isOwner) {
+      const allTargets = state.employeeTargets || [];
+      const slabs = [...(state.bonusSlabs || [])].sort((a, b) => Number(a.aboveAmount) - Number(b.aboveAmount));
+
+      if (!isOwner) {
+        const visibleTargets = allTargets.filter(t => t.name.toLowerCase() === session.name.toLowerCase());
+        return `
+          <div class="glass-card rounded-2xl p-5 space-y-4 border-amber-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="target" class="w-5 h-5 text-amber-400"></i> My Sales Target & Bonus (${esc(session.name)})</h2>
+                <p class="text-xs text-slate-400">Auto-updates whenever a field visit logs an Order Taken or Payment Collection</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-2.5">
+              <p class="text-xs font-bold text-emerald-300 flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4"></i> Sales Target Bonus Slabs (On Additional Sales Above Target)</p>
+              <div class="flex flex-wrap gap-2">
+                ${slabs.length ? slabs.map(s => `
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-emerald-500/30 text-xs text-slate-200">
+                    Extra ≥ <strong class="text-white">${formatINR(s.aboveAmount)}</strong> → <strong class="text-emerald-300">${Number(s.pct)}% Bonus</strong>
+                  </span>
+                `).join('') : '<span class="text-xs text-slate-400">No bonus slabs configured yet.</span>'}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${visibleTargets.map(emp => {
+                const sPct = emp.salesTarget > 0 ? Math.min(100, Math.round((emp.salesAchieved / emp.salesTarget) * 100)) : 0;
+                const cPct = emp.collectionTarget > 0 ? Math.min(100, Math.round((emp.collectionAchieved / emp.collectionTarget) * 100)) : 0;
+                const vPct = emp.visitsTarget > 0 ? Math.min(100, Math.round((emp.visitsAchieved / emp.visitsTarget) * 100)) : 0;
+                const sRem = Math.max(0, emp.salesTarget - emp.salesAchieved);
+                const { extraSales, activeSlab, nextSlab, bonusAmt } = computeEmployeeBonus(emp);
+                const ws = computeEmployeeWorkSummary(emp.name);
+                return `
+                  <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 class="text-sm font-bold text-white">${esc(emp.name)}</h3>
+                        <p class="text-[11px] text-slate-400">${esc(emp.region)} · ${esc(emp.month)}</p>
                       </div>
-                      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${sPct}%"></div></div>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${sPct >= 80 ? 'bg-emerald-500/20 text-emerald-300' : sPct >= 50 ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'}">${sPct}% Sales</span>
+                    </div>
+                    <div class="space-y-2">
+                      <div>
+                        <div class="flex justify-between text-xs mb-1">
+                          <span class="text-slate-300">Sales: <strong class="text-white">${formatINR(emp.salesAchieved)}</strong> / ${formatINR(emp.salesTarget)}</span>
+                          <span class="text-amber-400 font-semibold">${sRem > 0 ? formatINR(sRem) + ' left' : 'Target Hit!'}</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${sPct}%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between text-xs mb-1">
+                          <span class="text-slate-300">Collections: <strong class="text-white">${formatINR(emp.collectionAchieved)}</strong> / ${formatINR(emp.collectionTarget)}</span>
+                          <span class="text-emerald-400 font-semibold">${cPct}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${cPct}%"></div></div>
+                      </div>
+                      <p class="text-[11px] text-slate-400 pt-1">Dealer Visits: <strong class="text-sky-300">${emp.visitsAchieved} / ${emp.visitsTarget}</strong> (${vPct}%) · Working Days: <strong class="text-emerald-300">${ws.netWorkingDays}/${ws.scheduledDays}d</strong></p>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950 border ${bonusAmt > 0 ? 'border-emerald-500/40' : 'border-slate-800'} text-xs space-y-0.5">
+                      <div class="flex items-center justify-between">
+                        <span class="text-slate-400">Extra Sales Above Target:</span>
+                        <strong class="text-white">${formatINR(extraSales)}</strong>
+                      </div>
+                      ${activeSlab ? `
+                        <div class="flex items-center justify-between text-emerald-300">
+                          <span>Bonus Unlocked (${Number(activeSlab.pct)}%):</span>
+                          <strong class="text-sm">${formatINR(bonusAmt)}</strong>
+                        </div>
+                      ` : `
+                        <p class="text-[11px] text-amber-300">${nextSlab ? `Achieve ${formatINR(Number(nextSlab.aboveAmount) - extraSales)} extra above target to unlock ${Number(nextSlab.pct)}% bonus` : 'Bonus slabs not set'}</p>
+                      `}
+                      ${activeSlab && nextSlab ? `<p class="text-[10px] text-sky-300">Next slab (${Number(nextSlab.pct)}%): ${formatINR(Number(nextSlab.aboveAmount) - extraSales)} more extra sales</p>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // OWNER VIEW: Full Employees Directory, Editable Names/PINs/Targets, Bonus Slabs & Tour Rates
+      const team = state.teamUsers || [];
+      return `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-5 border-amber-500/25">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="user-cog" class="w-5 h-5 text-amber-400"></i> Employees, Targets & Company Settings</h2>
+              <p class="text-xs text-slate-400">Add or rename employees, change login PINs, set territories, working days, targets, TA/DA rates, and bonus slabs</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnToggleAddEmp" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Add Employee</button>
+            </div>
+          </div>
+
+          <!-- Add New Employee Form -->
+          <form id="addEmployeeForm" class="hidden p-4 rounded-xl bg-slate-900/95 border border-amber-500/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-amber-300">Add New Employee</h3>
+              <button type="button" id="btnCancelAddEmp" class="text-xs text-slate-400 hover:text-white">Cancel</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Employee Name *</label>
+                <input id="newEmpName" type="text" required placeholder="e.g. Ramesh" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Role *</label>
+                <select id="newEmpRole" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  <option value="sales">Sales Executive</option>
+                  <option value="accounts">Accounts</option>
+                  <option value="service">Service Desk</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Login PIN (4+ digits) *</label>
+                <input id="newEmpPin" type="text" required minlength="4" placeholder="e.g. 6666" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Mobile / WhatsApp</label>
+                <input id="newEmpPhone" type="text" placeholder="10-digit mobile" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Territory / Region</label>
+                <input id="newEmpRegion" type="text" value="Kalaburagi District" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Working Days / Month</label>
+                <input id="newEmpWorkDays" type="number" min="1" max="31" value="26" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Sales Target (₹)</label>
+                <input id="newEmpSalesTgt" type="number" min="0" value="200000" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Collection Target (₹)</label>
+                <input id="newEmpCollTgt" type="number" min="0" value="150000" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Create Employee Account</button>
+          </form>
+
+          <!-- Company-Wide Employee Settings -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-sky-500/30 space-y-2.5">
+              <div>
+                <p class="text-xs font-bold text-sky-300 flex items-center gap-1.5"><i data-lucide="wallet" class="w-4 h-4"></i> Fixed Tour Allowances (Owner Locked)</p>
+                <p class="text-[11px] text-slate-400">Applied automatically to all field employee tour claims</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="text-[11px] text-slate-300 flex items-center gap-1">
+                  <span>Daily DA (₹):</span>
+                  <input id="ownerEmpDaInput" type="number" min="0" value="${Number(state.fixedDailyDA ?? 250)}" class="w-20 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-amber-300" />
+                </label>
+                <label class="text-[11px] text-slate-300 flex items-center gap-1">
+                  <span>Lodge (₹):</span>
+                  <input id="ownerEmpLodgeInput" type="number" min="0" value="${Number(state.fixedLodgeCharge ?? 600)}" class="w-20 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-amber-300" />
+                </label>
+                <button type="button" id="btnSaveEmpRates" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Save Rates</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-emerald-300 flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4"></i> Sales Target Bonus Slabs (Above Target)</p>
+                  <p class="text-[11px] text-slate-400">Displayed live on every employee's My Target page</p>
+                </div>
+                <button type="button" id="btnAddBonusSlab" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30">+ Add Slab</button>
+              </div>
+              <div id="bonusSlabsEditor" class="space-y-2">
+                ${slabs.map((s, idx) => `
+                  <div class="bonus-slab-row flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] text-slate-400">Extra ≥ ₹</span>
+                    <input type="number" min="1" value="${Number(s.aboveAmount)}" class="slab-amt w-24 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                    <span class="text-[11px] text-slate-400">Bonus %</span>
+                    <input type="number" min="0" max="50" step="0.1" value="${Number(s.pct)}" class="slab-pct w-16 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300" />
+                    <button type="button" data-del-slab="${idx}" class="btn-del-slab px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-rose-300">✕</button>
+                  </div>
+                `).join('')}
+                <button type="button" id="btnSaveBonusSlabs" class="mt-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Save Bonus Slabs</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Employee Cards (Editable Name, PIN, Role, Status, Targets & Live Metrics) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${team.map(u => {
+              const isSelfOwner = u.role === 'owner';
+              const tgt = allTargets.find(t => t.name.toLowerCase() === u.name.toLowerCase());
+              const ws = u.role === 'sales' ? computeEmployeeWorkSummary(u.name) : null;
+              const bonus = tgt ? computeEmployeeBonus(tgt) : null;
+              const sPct = tgt && tgt.salesTarget > 0 ? Math.min(100, Math.round((tgt.salesAchieved / tgt.salesTarget) * 100)) : 0;
+              return `
+                <div class="emp-edit-card p-4 rounded-xl bg-slate-900/90 border ${u.active === false ? 'border-rose-500/40 opacity-80' : 'border-slate-800'} space-y-3" data-emp-uid="${esc(u.id)}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'owner' ? 'bg-amber-500/20 text-amber-300' : u.role === 'sales' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}">${esc(u.role)}</span>
+                      ${u.active === false ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">Disabled</span>' : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${!isSelfOwner ? `<button type="button" data-emp-uid="${esc(u.id)}" class="btn-delete-emp text-[11px] font-semibold text-rose-400 hover:text-rose-300">Remove</button>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[10px] text-slate-400 mb-0.5">Employee Name</label>
+                      <input type="text" value="${esc(u.name)}" class="emp-fld-name w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
                     </div>
                     <div>
-                      <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Collections: <strong class="text-white">${formatINR(emp.collectionAchieved)}</strong> / ${formatINR(emp.collectionTarget)}</span>
-                        <span class="text-emerald-400 font-semibold">${cPct}%</span>
-                      </div>
-                      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${cPct}%"></div></div>
+                      <label class="block text-[10px] text-slate-400 mb-0.5">Login PIN</label>
+                      <input type="text" value="${esc(u.pin)}" class="emp-fld-pin w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono font-bold text-amber-300" />
                     </div>
-                    <p class="text-[11px] text-slate-400 pt-1">Dealer Visits: <strong class="text-sky-300">${emp.visitsAchieved} / ${emp.visitsTarget}</strong> (${vPct}%)</p>
+                    <div>
+                      <label class="block text-[10px] text-slate-400 mb-0.5">Mobile / WhatsApp</label>
+                      <input type="text" value="${esc(u.phone || '')}" placeholder="10-digit mobile" class="emp-fld-phone w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-[10px] text-slate-400 mb-0.5">Role</label>
+                        <select class="emp-fld-role w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" ${isSelfOwner ? 'disabled' : ''}>
+                          <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>Owner</option>
+                          <option value="sales" ${u.role === 'sales' ? 'selected' : ''}>Sales</option>
+                          <option value="accounts" ${u.role === 'accounts' ? 'selected' : ''}>Accounts</option>
+                          <option value="service" ${u.role === 'service' ? 'selected' : ''}>Service</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-[10px] text-slate-400 mb-0.5">Access</label>
+                        <select class="emp-fld-active w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" ${isSelfOwner ? 'disabled' : ''}>
+                          <option value="true" ${u.active !== false ? 'selected' : ''}>Active</option>
+                          <option value="false" ${u.active === false ? 'selected' : ''}>Disabled</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${u.role === 'sales' ? `
+                    <div class="pt-2 border-t border-slate-800 space-y-2.5">
+                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <div class="col-span-2 sm:col-span-1">
+                          <label class="block text-[10px] text-slate-400 mb-0.5">Territory / Region</label>
+                          <input type="text" value="${esc(tgt?.region || 'Kalaburagi District')}" class="emp-fld-region w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <div>
+                          <label class="block text-[10px] text-slate-400 mb-0.5">Working Days/Mo</label>
+                          <input type="number" min="1" max="31" value="${Number(tgt?.workingDaysTarget ?? 26)}" class="emp-fld-workdays w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <div>
+                          <label class="block text-[10px] text-slate-400 mb-0.5">Visits Target</label>
+                          <input type="number" min="0" value="${Number(tgt?.visitsTarget ?? 20)}" class="emp-fld-visits w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <div>
+                          <label class="block text-[10px] text-slate-400 mb-0.5">Sales Target (₹)</label>
+                          <input type="number" min="0" value="${Number(tgt?.salesTarget ?? 200000)}" class="emp-fld-salestgt w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <div>
+                          <label class="block text-[10px] text-slate-400 mb-0.5">Collection Target (₹)</label>
+                          <input type="number" min="0" value="${Number(tgt?.collectionTarget ?? 150000)}" class="emp-fld-colltgt w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                        </div>
+                      </div>
+                      ${tgt && ws ? `
+                        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] flex flex-wrap items-center justify-between gap-2">
+                          <span class="text-slate-300">Sales: <strong class="text-white">${formatINR(tgt.salesAchieved)}</strong> (${sPct}%)</span>
+                          <span class="text-slate-300">Working: <strong class="text-emerald-300">${ws.netWorkingDays}/${ws.scheduledDays}d</strong></span>
+                          <span class="text-slate-300">Bonus: <strong class="text-amber-300">${formatINR(bonus?.bonusAmt || 0)}</strong></span>
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+
+                  <div class="flex justify-end">
+                    <button type="button" data-emp-uid="${esc(u.id)}" class="btn-save-emp px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Employee Changes</button>
                   </div>
                 </div>
               `;
@@ -1438,7 +1908,135 @@
       `;
     }
 
-    // ==================== OWNER GROWTH, TOURS, SERVICE & TEAM PINS ====================
+    function viewOwnerGreetings() {
+      const allCustomers = state.dealers || [];
+      const q = greetSearchQuery.trim().toLowerCase();
+      const filtered = q
+        ? allCustomers.filter(c => (c.name || '').toLowerCase().includes(q) || (c.city || '').toLowerCase().includes(q) || (c.phone || '').includes(q))
+        : allCustomers;
+      const allFilteredSelected = filtered.length > 0 && filtered.every(c => greetSelectedIds.has(c.id));
+      const selectedDealers = allCustomers.filter(c => greetSelectedIds.has(c.id));
+      const extraContacts = parseExtraGreetNumbers(greetExtraNumbersRaw);
+      const totalQueue = [...selectedDealers, ...extraContacts];
+      const unsentCount = totalQueue.filter(c => !greetSentIds.has(c.id) && String(c.phone || '').replace(/\D/g, '').length >= 10).length;
+      const templates = state.broadcastTemplates || [];
+
+      return `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="send" class="w-5 h-5 text-amber-400"></i> WhatsApp Broadcast & Festival Greetings</h2>
+              <p class="text-xs text-slate-400">Pick or save multiple message templates, tick dealers, add extra numbers, and send 1-tap on WhatsApp</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${selectedDealers.length} Dealers + ${extraContacts.length} Extra = ${totalQueue.length} Total</span>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Saved Message Template</label>
+                <select id="greetSavedTplSelect" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  ${templates.map(t => `<option value="${esc(t.id)}" ${greetActiveTplId === t.id ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}
+                  <option value="__custom" ${greetActiveTplId === '__custom' ? 'selected' : ''}>-- Custom / New Message --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Quick Festival Preset</label>
+                <select id="greetPresetSelect" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  <option value="">Load festival wish...</option>
+                  ${Object.keys(GREET_TEMPLATES).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Append Another Template</label>
+                <select id="greetAppendTplSelect" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-sky-300">
+                  <option value="">+ Combine second message...</option>
+                  ${templates.map(t => `<option value="${esc(t.id)}">+ Add: ${esc(t.title)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Message Text <span class="text-slate-500">({name} auto-fills each recipient's name)</span></label>
+              <textarea id="greetMessageInput" rows="3" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${esc(greetDraftMsg)}</textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="greetNewTplTitle" type="text" placeholder="Template name (to save)..." class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white w-48" />
+              <button type="button" id="btnSaveGreetTemplate" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Save as Template</button>
+              ${templates.length > 1 && greetActiveTplId !== '__custom' ? '<button type="button" id="btnDeleteGreetTemplate" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-rose-300">Delete Selected Template</button>' : ''}
+            </div>
+
+            <div class="pt-1 border-t border-slate-800">
+              <label class="block text-[11px] text-slate-400 mb-1">Extra WhatsApp Numbers (Optional — electricians, new leads, farmers)</label>
+              <textarea id="greetExtraNumbersInput" rows="2" placeholder="Paste or type numbers separated by comma or new line, e.g. 9876543210, Ramesh Electrician 9123456789" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${esc(greetExtraNumbersRaw)}</textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer border border-slate-700">
+                <input id="greetSelectAllCb" type="checkbox" ${allFilteredSelected ? 'checked' : ''} class="w-4 h-4 accent-amber-500 rounded" />
+                <span>Select All Dealers (${filtered.length})</span>
+              </label>
+              <button type="button" id="btnGreetSendNext" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Send Next Selected on WhatsApp (${unsentCount} left)</button>
+              <button type="button" id="btnGreetCopyAll" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30">Copy Message & Numbers</button>
+              ${greetSentIds.size ? '<button type="button" id="btnGreetResetSent" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Reset Sent Marks</button>' : ''}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Dealers & Customers (${filtered.length})</h3>
+              <input id="greetSearchInput" type="text" value="${esc(greetSearchQuery)}" placeholder="Search dealer name, city, phone..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${filtered.length ? filtered.map(c => {
+                const checked = greetSelectedIds.has(c.id);
+                const sent = greetSentIds.has(c.id);
+                const cleanPhone = String(c.phone || '').replace(/\D/g, '').slice(-10);
+                const personalized = greetDraftMsg.replace(/\{name\}/g, c.name || 'Partner');
+                const waHref = cleanPhone ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(personalized)}` : '#';
+                return `
+                  <div class="p-3.5 rounded-xl bg-slate-900/85 border ${checked ? 'border-amber-500/50' : 'border-slate-800'} flex items-center justify-between gap-3">
+                    <label class="flex items-start gap-2.5 min-w-0 cursor-pointer flex-1">
+                      <input type="checkbox" data-greet-id="${esc(c.id)}" ${checked ? 'checked' : ''} class="greet-cust-cb mt-0.5 w-4 h-4 accent-amber-500 rounded shrink-0" />
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-white truncate">${esc(c.name)} ${sent ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Sent</span>' : ''}</p>
+                        <p class="text-[11px] text-slate-400">${esc(c.city || '')} · ${esc(c.phone || 'No Phone')}</p>
+                      </div>
+                    </label>
+                    ${cleanPhone ? `<a href="${waHref}" target="_blank" rel="noopener" data-greet-sent="${esc(c.id)}" class="btn-greet-wa shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</a>` : '<span class="text-[10px] text-slate-500 shrink-0">No Phone</span>'}
+                  </div>
+                `;
+              }).join('') : '<p class="text-xs text-slate-400 py-6 text-center md:col-span-2">No customers match your search.</p>'}
+            </div>
+
+            ${extraContacts.length ? `
+              <div class="pt-2 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Extra Added Numbers (${extraContacts.length})</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  ${extraContacts.map(c => {
+                    const sent = greetSentIds.has(c.id);
+                    const personalized = greetDraftMsg.replace(/\{name\}/g, c.name || 'Partner');
+                    const waHref = `https://wa.me/91${c.phone}?text=${encodeURIComponent(personalized)}`;
+                    return `
+                      <div class="p-3 rounded-xl bg-slate-900/85 border border-sky-500/30 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <p class="text-xs font-bold text-white truncate">${esc(c.name)} ${sent ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Sent</span>' : ''}</p>
+                          <p class="text-[11px] text-sky-300">${esc(c.phone)}</p>
+                        </div>
+                        <a href="${waHref}" target="_blank" rel="noopener" data-greet-sent="${esc(c.id)}" class="btn-greet-wa shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</a>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function viewOwnerGrowthAndService() {
       return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -1578,13 +2176,15 @@
                 <label class="block text-[11px] text-slate-400 mb-1">Employee *</label>
                 <input id="tourEmployee" type="text" required value="${esc(isOwner ? 'Suresh' : session.name)}" ${isOwner ? '' : 'readonly'} class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               </div>
-              <div>
+              <div class="relative">
                 <label class="block text-[11px] text-slate-400 mb-1">From Place *</label>
-                <input id="tourFrom" list="tourPlaceList" type="text" required value="${esc(defaultFrom)}" placeholder="Start place (e.g. Kalaburagi)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <input id="tourFrom" list="tourPlaceList" autocomplete="off" type="text" required value="${esc(defaultFrom)}" placeholder="Type city/area..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <div id="tourFromSuggest" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-slate-900 border border-amber-500/40 shadow-xl max-h-48 overflow-y-auto"></div>
               </div>
-              <div>
+              <div class="relative">
                 <label class="block text-[11px] text-slate-400 mb-1">To Place *</label>
-                <input id="tourTo" list="tourPlaceList" type="text" required value="${esc(defaultTo)}" placeholder="Destination (e.g. Surpur)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <input id="tourTo" list="tourPlaceList" autocomplete="off" type="text" required value="${esc(defaultTo)}" placeholder="Type destination..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <div id="tourToSuggest" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-slate-900 border border-amber-500/40 shadow-xl max-h-48 overflow-y-auto"></div>
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Travel Mode *</label>
@@ -1753,15 +2353,22 @@
     }
 
     // ==================== SERVICE DESK (OWNER & SERVICE TEAM) ====================
+    function buildOtpWhatsappUrl(o) {
+      const cleanPhone = String(o.whatsapp || '').replace(/\D/g, '');
+      const phone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+      const msg = `V-CONTROL ELECTRIC Service OTP: ${o.code}\nDealer: ${o.prefilledDealer}\nProduct: ${o.prefilledProduct}${o.billNo ? '\nBill/Serial No: ' + o.billNo : ''}\n\nPlease enter this 6-digit OTP at https://app.vcontrol.in to open your service ticket.`;
+      return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
     function viewServiceDeskPanel() {
       const activeOtps = state.serviceOtps.filter(o => !o.used);
       return `
         <div class="glass-card rounded-2xl p-5 space-y-5">
           <div>
             <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-amber-400"></i> Service OTP Generator & Live Ticket Board</h2>
-            <p class="text-xs text-slate-400">After verifying a complaint on call (${esc(state.settings.helpline)}), generate a 6-digit OTP for the caller.</p>
+            <p class="text-xs text-slate-400">After verifying a complaint on call (${esc(state.settings.helpline)}), generate a 6-digit OTP and send it directly to the customer's WhatsApp.</p>
           </div>
-          <form id="generateOtpForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-900/90 border border-amber-500/30">
+          <form id="generateOtpForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 p-4 rounded-xl bg-slate-900/90 border border-amber-500/30">
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Dealer Name</label>
               <select id="otpDealerSelect" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
@@ -1776,21 +2383,33 @@
               </select>
             </div>
             <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Bill / Product No.</label>
+              <input id="otpBillNoInput" type="text" placeholder="e.g. INV-1042" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Customer WhatsApp No.</label>
+              <input id="otpWhatsappInput" type="tel" maxlength="13" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
               <label class="block text-[11px] text-slate-400 mb-1">Call Note</label>
               <input id="otpNoteInput" type="text" placeholder="e.g. Dry-run fault" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
             </div>
-            <div class="flex items-end"><button type="submit" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Generate 6-Digit OTP</button></div>
+            <div class="flex items-end"><button type="submit" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Generate & Send OTP</button></div>
           </form>
 
           ${activeOtps.length ? `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${activeOtps.map(o => `
-                <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/35 flex items-center justify-between gap-3">
+                <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/35 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <span class="font-mono text-lg font-extrabold tracking-widest text-emerald-300">${esc(o.code)}</span>
-                    <p class="text-xs text-slate-300">Dealer: ${esc(o.prefilledDealer)}</p>
+                    <p class="text-xs text-slate-300">Dealer: ${esc(o.prefilledDealer)}${o.billNo ? ' · Bill/SN: ' + esc(o.billNo) : ''}</p>
+                    ${o.whatsapp ? `<p class="text-[11px] text-emerald-300">WhatsApp: ${esc(o.whatsapp)}</p>` : ''}
                   </div>
-                  <button type="button" data-copy-otp="${o.code}" class="btn-copy-otp px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300">Copy OTP</button>
+                  <div class="flex items-center gap-2">
+                    <a href="${buildOtpWhatsappUrl(o)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Send WhatsApp</a>
+                    <button type="button" data-copy-otp="${o.code}" class="btn-copy-otp px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300">Copy</button>
+                  </div>
                 </div>
               `).join('')}
             </div>
@@ -1807,7 +2426,7 @@
                     <span class="font-mono text-xs font-bold text-amber-400">${esc(t.id)} · OTP ${esc(t.otpUsed)}</span>
                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isRes ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${esc(t.status)}</span>
                   </div>
-                  <p class="text-sm font-bold text-white">${esc(t.product)}</p>
+                  <p class="text-sm font-bold text-white">${esc(t.product)}${t.billNo ? ' · <span class="text-sky-300 text-xs">Bill/SN: ' + esc(t.billNo) + '</span>' : ''}</p>
                   <p class="text-xs text-slate-300">${esc(t.issue)}</p>
                   <p class="text-[11px] text-slate-400">Dealer: <strong class="text-amber-300">${esc(t.dealerName)}</strong> · ${esc(t.callerName)}</p>
                   ${nextS ? `<button type="button" data-adv-ticket="${t.id}" data-next-t="${nextS}" class="btn-adv-ticket w-full mt-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950">Move to: ${nextS} →</button>` : ''}
@@ -1880,7 +2499,7 @@
         const s = state.inventory.find(x => x.id === id);
         return sum + (s ? discountedRate(s.rate, disc) * q : 0);
       }, 0);
-      const grandTotal = Math.round(subtotal * 1.18);
+      const grandTotal = Math.round(cartEntries.reduce((sum, [id, q]) => { const s = state.inventory.find(x => x.id === id); const g = Number(s?.gstPct ?? 18); return sum + (s ? discountedRate(s.rate, disc) * q * (1 + g / 100) : 0); }, 0));
 
       return `
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1928,6 +2547,132 @@
       `;
     }
 
+    function viewDealerCheckout() {
+      const d = state.dealers.find(x => x.id === session.dealerId) || state.dealers[0];
+      const disc = Number(d && d.discountPct) || 0;
+      const cartEntries = Object.entries(dealerCart).filter(([, q]) => q > 0);
+      if (!cartEntries.length) {
+        dealerCheckoutMode = false;
+        return viewDealerCatalog();
+      }
+      const lineItems = cartEntries.map(([id, q]) => {
+        const s = state.inventory.find(x => x.id === id);
+        if (!s) return null;
+        const unitRate = discountedRate(s.rate, disc);
+        const gstPct = Number(s.gstPct ?? 18);
+        const lineTotal = Math.round(unitRate * q * (1 + gstPct / 100));
+        return { s, q, unitRate, gstPct, lineTotal };
+      }).filter(Boolean);
+      const grandTotal = lineItems.reduce((sum, x) => sum + x.lineTotal, 0);
+      const upiId = state.settings?.upiId || 'vcontrol.nakshatra@sbi';
+      const bankInfo = state.settings?.bankInfo || 'Nakshatra Marketing · SBI Current A/C · Kalaburagi';
+      const accNo = state.settings?.bankAccNo || '30948271650';
+      const ifsc = state.settings?.bankIfsc || 'SBIN0004123';
+      const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Nakshatra Marketing')}&am=${grandTotal}&cu=INR&tn=${encodeURIComponent('V-CONTROL Order - ' + d.name)}`;
+      const availCredit = Math.max(0, (Number(d.limit) || 0) - (Number(d.due) || 0));
+
+      return `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-5 border-amber-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2"><i data-lucide="credit-card" class="w-5 h-5 text-amber-400"></i> Order Payment & Checkout</h2>
+              <p class="text-xs text-slate-400">Choose Pay Now (UPI / Bank Transfer) or Pay Later (Credit Ledger) to confirm your order</p>
+            </div>
+            <button type="button" id="btnBackToCatalog" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">← Back to Catalog</button>
+          </div>
+
+          <!-- Order Summary -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Order Summary (${lineItems.length} SKU${lineItems.length > 1 ? 's' : ''})</p>
+            <div class="space-y-1.5">
+              ${lineItems.map(x => `
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-200">${esc(x.s.name)} × <strong>${x.q}</strong> <span class="text-slate-400">(GST ${x.gstPct}%)</span></span>
+                  <strong class="text-white">${formatINR(x.lineTotal)}</strong>
+                </div>
+              `).join('')}
+            </div>
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-200">Total Payable (incl. GST)</span>
+              <span class="text-lg font-extrabold text-amber-400">${formatINR(grandTotal)}</span>
+            </div>
+          </div>
+
+          <!-- Payment Option Toggle -->
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-pay-choice="now" class="btn-pay-choice p-3.5 rounded-xl border text-left transition ${dealerPayChoice === 'now' ? 'bg-emerald-500/15 border-emerald-400 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-300'}">
+              <p class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i> Pay Now</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">UPI / GPay / PhonePe / NEFT</p>
+            </button>
+            <button type="button" data-pay-choice="later" class="btn-pay-choice p-3.5 rounded-xl border text-left transition ${dealerPayChoice === 'later' ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-300'}">
+              <p class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-amber-400"></i> Pay Later</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Add to Credit Ledger</p>
+            </button>
+          </div>
+
+          ${dealerPayChoice === 'now' ? `
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-emerald-500/35 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                <div class="space-y-1">
+                  <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Linked Company Bank & UPI Details</p>
+                  <p class="text-xs text-white font-semibold">${esc(bankInfo)}</p>
+                  <p class="text-xs text-slate-300 font-mono">A/C: <strong>${esc(accNo)}</strong> · IFSC: <strong>${esc(ifsc)}</strong></p>
+                  <p class="text-xs text-amber-300 font-mono">UPI ID: <strong>${esc(upiId)}</strong></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button type="button" data-copy-upi="${esc(upiId)}" class="btn-copy-upi px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30">Copy UPI ID</button>
+                  <a href="${upiDeepLink}" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Pay ${formatINR(grandTotal)} via UPI App</a>
+                </div>
+              </div>
+
+              <form id="dealerPayNowForm" class="space-y-3">
+                <p class="text-xs font-bold text-white">Enter Payment Details After Paying</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Payment Mode *</label>
+                    <select id="dealerPayMode" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                      <option value="UPI (GPay / PhonePe / Paytm)">UPI (GPay / PhonePe / Paytm)</option>
+                      <option value="NEFT / IMPS / RTGS">NEFT / IMPS / RTGS</option>
+                      <option value="Bank Deposit / Cheque">Bank Deposit / Cheque</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">UTR / Transaction Ref No. *</label>
+                    <input id="dealerPayRef" type="text" required minlength="4" placeholder="e.g. 434412345678" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Amount Paid (₹) *</label>
+                    <input id="dealerPayAmt" type="number" min="1" required value="${grandTotal}" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Payment Note / Payer Name (Optional)</label>
+                  <input id="dealerPayNote" type="text" placeholder="e.g. Paid from SBI A/C" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                </div>
+                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Confirm Payment & Place Order</button>
+              </form>
+            </div>
+          ` : `
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/35 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                  <span class="text-slate-400">Credit Limit:</span> <strong class="text-white">${formatINR(d.limit)}</strong>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                  <span class="text-slate-400">Current Due:</span> <strong class="text-amber-300">${formatINR(d.due)}</strong>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                  <span class="text-slate-400">Available Credit:</span> <strong class="${availCredit >= grandTotal ? 'text-emerald-300' : 'text-rose-300'}">${formatINR(availCredit)}</strong>
+                </div>
+              </div>
+              ${d.aging > 30 || (d.due + grandTotal) > d.limit ? '<p class="text-xs text-amber-300">Note: Order will be flagged for Owner credit approval due to credit limit or aging.</p>' : ''}
+              <button type="button" id="btnConfirmPayLater" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Place Order on Credit (Pay Later)</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
     function viewDealerTracking() {
       const d = state.dealers.find(x => x.id === session.dealerId) || state.dealers[0];
       const myOrders = state.orders.filter(o => o.dealerId === d.id);
@@ -1941,7 +2686,10 @@
               <div class="glass-card rounded-2xl p-5 space-y-3">
                 <div class="flex items-center justify-between">
                   <div>
-                    <span class="font-mono text-xs font-bold text-amber-400">${esc(o.id)}</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-amber-400">${esc(o.id)}</span>
+                      ${o.paymentStatus ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${String(o.paymentStatus).includes('Paid') ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${esc(o.paymentStatus)}${o.paymentRef ? ' · UTR: ' + esc(o.paymentRef) : ''}</span>` : ''}
+                    </div>
                     <h3 class="text-sm font-bold text-white">${esc(o.skuName)} × ${o.qty}</h3>
                   </div>
                   <p class="text-base font-extrabold text-white">${formatINR(o.total)}</p>
@@ -1964,15 +2712,21 @@
 
     // ==================== PUBLIC SERVICE, VIDEOS & BECOME A DEALER ====================
     function viewPublicServiceAndVideos(includeVideos) {
-      const openTickets = state.serviceTickets.filter(t => t.status !== 'Resolved');
       const telHref = 'tel:' + state.settings.helpline.replace(/[^+\d]/g, '');
+      const myIds = JSON.parse(sessionStorage.getItem('vc_my_tickets') || '[]');
+      const myTickets = state.serviceTickets.filter(t => myIds.includes(t.id));
+      const lookupVal = (window._publicTicketLookup || '').trim().toUpperCase();
+      const matchedTicket = lookupVal
+        ? state.serviceTickets.find(t => t.id.toUpperCase() === lookupVal || String(t.otpUsed || '').toUpperCase() === lookupVal)
+        : null;
+
       return `
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="lg:col-span-2 rounded-2xl p-5 bg-gradient-to-br from-amber-500/20 via-obsidian-800 to-obsidian-900 border border-amber-500/40 flex flex-col justify-between gap-4">
             <div class="space-y-1">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-slate-950">V-CONTROL ELECTRIC Service Desk</span>
               <h2 class="text-xl font-extrabold text-white">Need Product Service or Warranty Help?</h2>
-              <p class="text-xs text-slate-300">Call our Service Team, receive your <strong>6-digit Service OTP</strong> on call, and enter it with your <strong>Dealer Name</strong> below to open your issue until resolved.</p>
+              <p class="text-xs text-slate-300">Call our Service Team, receive your <strong>6-digit Service OTP</strong> on WhatsApp, and enter it with your <strong>Dealer Name</strong> & <strong>Bill / Product No.</strong> below.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <a href="${telHref}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">
@@ -1996,17 +2750,17 @@
           <div class="glass-card rounded-2xl p-5 space-y-4">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i> Open Service Issue with OTP</h3>
-              <p class="text-xs text-slate-400">Test OTP ready: <span class="font-mono text-emerald-400 font-bold">${state.serviceOtps.find(x => !x.used) ? esc(state.serviceOtps.find(x => !x.used).code) : 'Generate in Service Desk'}</span></p>
+              <p class="text-xs text-slate-400">Enter the 6-digit OTP sent to your WhatsApp by our Service Team.</p>
             </div>
             <form id="customerOtpForm" class="space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-medium text-slate-300 mb-1">6-Digit Service OTP *</label>
-                  <input id="custOtp" type="text" maxlength="6" required placeholder="482915" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-widest text-amber-300" />
+                  <input id="custOtp" type="text" maxlength="6" required placeholder="Enter 6-digit OTP" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-widest text-amber-300" />
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-slate-300 mb-1">Your Name & Mobile *</label>
-                  <input id="custNamePhone" type="text" required placeholder="Mahesh · 9845012345" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+                  <input id="custNamePhone" type="text" required placeholder="Name · 98XXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
                 </div>
               </div>
               <div>
@@ -2014,11 +2768,17 @@
                 <input id="custDealerName" list="dealerNameSuggestions" required placeholder="Select or type Dealer Name" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
                 <datalist id="dealerNameSuggestions">${state.dealers.map(d => `<option value="${esc(d.name)}"></option>`).join('')}</datalist>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Product Model *</label>
-                <select id="custProduct" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-                  ${state.inventory.map(i => `<option value="${esc(i.name)}">${esc(i.code)} — ${esc(i.name)}</option>`).join('')}
-                </select>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Product Model *</label>
+                  <select id="custProduct" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+                    ${state.inventory.map(i => `<option value="${esc(i.name)}">${esc(i.code)} — ${esc(i.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Bill No. / Product Serial No. *</label>
+                  <input id="custBillNo" type="text" required placeholder="e.g. INV-1042 / SN-8821" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+                </div>
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Problem Summary *</label>
@@ -2028,24 +2788,41 @@
             </form>
           </div>
 
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="clipboard-list" class="w-4 h-4 text-rose-400"></i> Active Open Service Issues (${openTickets.length})</h3>
-            <div class="space-y-3">
-              ${state.serviceTickets.map(t => {
-                const done = t.status === 'Resolved';
-                return `
-                  <div class="p-3.5 rounded-xl bg-slate-900/90 border ${done ? 'border-emerald-500/30' : 'border-rose-500/40'} space-y-1">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Track Your Service Ticket (Private)</h3>
+              <p class="text-xs text-slate-400">For customer privacy, open tickets are hidden from public view. Enter your Ticket ID (e.g. SRV-105) or your 6-digit OTP to check only your ticket.</p>
+            </div>
+            <form id="publicTicketLookupForm" class="flex gap-2">
+              <input id="publicTicketLookupInput" type="text" value="${esc(window._publicTicketLookup || '')}" placeholder="Enter Ticket ID or 6-digit OTP" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+              <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Check Status</button>
+            </form>
+            ${matchedTicket ? `
+              <div class="p-3.5 rounded-xl bg-slate-900/90 border ${matchedTicket.status === 'Resolved' ? 'border-emerald-500/35' : 'border-amber-500/40'} space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold text-amber-400">${esc(matchedTicket.id)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${matchedTicket.status === 'Resolved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${esc(matchedTicket.status)}</span>
+                </div>
+                <p class="text-sm font-bold text-white">${esc(matchedTicket.product)}${matchedTicket.billNo ? ' · <span class="text-sky-300 text-xs">Bill/SN: ' + esc(matchedTicket.billNo) + '</span>' : ''}</p>
+                <p class="text-xs text-slate-300">${esc(matchedTicket.issue)}</p>
+                <p class="text-[11px] text-slate-400">Dealer: <strong class="text-amber-300">${esc(matchedTicket.dealerName)}</strong> · ${esc(matchedTicket.openedDate)}</p>
+              </div>
+            ` : (lookupVal ? '<p class="text-xs text-rose-300">No ticket matched that Ticket ID or OTP.</p>' : '')}
+            ${myTickets.length ? `
+              <div class="space-y-2 pt-2 border-t border-slate-800">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Your Ticket Opened in This Session</p>
+                ${myTickets.map(t => `
+                  <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-1">
                     <div class="flex items-center justify-between">
                       <span class="font-mono text-xs font-bold text-amber-400">${esc(t.id)}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${esc(t.status)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">${esc(t.status)}</span>
                     </div>
-                    <p class="text-sm font-bold text-white">${esc(t.product)}</p>
-                    <p class="text-xs text-slate-300">${esc(t.issue)}</p>
-                    <p class="text-[11px] text-slate-400">Dealer: <strong class="text-amber-300">${esc(t.dealerName)}</strong> · ${esc(t.openedDate)}</p>
+                    <p class="text-xs font-bold text-white">${esc(t.product)} ${t.billNo ? '· Bill/SN: ' + esc(t.billNo) : ''}</p>
+                    <p class="text-[11px] text-slate-400">${esc(t.dealerName)} · ${esc(t.openedDate)}</p>
                   </div>
-                `;
-              }).join('')}
-            </div>
+                `).join('')}
+              </div>
+            ` : ''}
           </div>
         </div>
         ${includeVideos ? viewPublicVideosOnly() : ''}
@@ -2134,25 +2911,100 @@
         },
         options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1', padding: 14, font: { size: 11 } } } } }
       });
+
+      const prodCtx = document.getElementById('productivityChart');
+      if (prodCtx) {
+        if (productivityChartInst) productivityChartInst.destroy();
+        const emps = state.employeeTargets || [];
+        const summaries = emps.map(e => computeEmployeeWorkSummary(e.name));
+        productivityChartInst = new Chart(prodCtx, {
+          type: 'bar',
+          data: {
+            labels: emps.map(e => e.name),
+            datasets: [
+              { label: 'Net Working Days', data: summaries.map(s => s.netWorkingDays), backgroundColor: '#10B981', borderRadius: 6, yAxisID: 'y' },
+              { label: 'Approved Leaves (Days)', data: summaries.map(s => s.approvedLeaveDays), backgroundColor: '#F43F5E', borderRadius: 6, yAxisID: 'y' },
+              { label: 'Productivity Score (%)', data: summaries.map(s => s.productivityPct), type: 'line', borderColor: '#F59E0B', backgroundColor: '#F59E0B', tension: 0.25, borderWidth: 3, pointRadius: 5, yAxisID: 'y1' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#CBD5E1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94A3B8' }, grid: { display: false } },
+              y: { position: 'left', beginAtZero: true, max: 30, ticks: { color: '#10B981' }, grid: { color: 'rgba(148,163,184,0.1)' }, title: { display: true, text: 'Days', color: '#94A3B8', font: { size: 10 } } },
+              y1: { position: 'right', beginAtZero: true, max: 150, ticks: { color: '#F59E0B', callback: v => v + '%' }, grid: { display: false }, title: { display: true, text: 'Productivity %', color: '#F59E0B', font: { size: 10 } } }
+            }
+          }
+        });
+      }
+    }
+
+    let orderCart = [];
+
+    function renderOrderCart() {
+      const wrap = document.getElementById('orderCartList');
+      if (!wrap) return;
+      const d = state.dealers.find(x => x.id === document.getElementById('orderDealerId')?.value);
+      const disc = d ? (Number(d.discountPct) || 0) : 0;
+      if (!orderCart.length) {
+        wrap.innerHTML = '<p class="text-[11px] text-slate-400">Tip: Tap <strong>+ Add Item</strong> to add multiple products, or confirm directly for the selected item.</p>';
+        return;
+      }
+      wrap.innerHTML = orderCart.map((it, idx) => {
+        const s = state.inventory.find(x => x.id === it.skuId);
+        if (!s) return '';
+        const unit = discountedRate(s.rate, disc);
+        const gst = it.gstPct !== undefined ? Number(it.gstPct) : Number(s.gstPct ?? 18);
+        const lineIncl = Math.round(unit * it.qty * (1 + gst / 100));
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs">
+            <span class="text-white truncate"><strong>${it.qty}×</strong> ${esc(s.code)} — ${esc(s.name)} <span class="text-sky-300">(${gst}% GST)</span></span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-amber-300 font-semibold">${formatINR(lineIncl)}</span>
+              <button type="button" data-remove-cart-idx="${idx}" class="btn-remove-cart-item text-rose-400 hover:text-rose-300 font-bold px-1">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function openOrderModal() {
+      orderCart = [];
       const dealers = session.role === 'sales'
         ? state.dealers.filter(d => (d.assignedTo || '').toLowerCase() === session.name.toLowerCase())
         : state.dealers;
       document.getElementById('orderDealerId').innerHTML = dealers.map(d => `<option value="${d.id}">${esc(d.name)} (${esc(d.city)})</option>`).join('');
-      document.getElementById('orderSkuId').innerHTML = state.inventory.map(s => `<option value="${s.id}">${esc(s.code)} — ${esc(s.name)} (${formatINR(s.rate)})</option>`).join('');
+      document.getElementById('orderSkuId').innerHTML = state.inventory.map(s => `<option value="${s.id}">${esc(s.code)} — ${esc(s.name)} (${formatINR(s.rate)} · ${Number(s.gstPct ?? 18)}% GST)</option>`).join('');
+      const firstSku = state.inventory[0];
+      const gstInp = document.getElementById('orderGstPct');
+      if (gstInp && firstSku) gstInp.value = Number(firstSku.gstPct ?? 18);
       updateOrderPreview();
       openModal('orderModal');
     }
 
     function updateOrderPreview() {
       const d = state.dealers.find(x => x.id === document.getElementById('orderDealerId').value);
-      const s = state.inventory.find(x => x.id === document.getElementById('orderSkuId').value);
-      const qty = Math.max(0, Number(document.getElementById('orderQty').value) || 0);
       const disc = d ? (Number(d.discountPct) || 0) : 0;
-      const total = s ? Math.round(discountedRate(s.rate, disc) * qty * 1.18) : 0;
-      document.getElementById('orderPreviewTotal').textContent = formatINR(total) + (disc > 0 ? ` (${disc}% Disc)` : '');
+      let totalRaw = 0;
+      if (orderCart.length) {
+        orderCart.forEach(it => {
+          const s = state.inventory.find(x => x.id === it.skuId);
+          if (s) {
+            const gst = it.gstPct !== undefined ? Number(it.gstPct) : Number(s.gstPct ?? 18);
+            totalRaw += discountedRate(s.rate, disc) * it.qty * (1 + gst / 100);
+          }
+        });
+      } else {
+        const s = state.inventory.find(x => x.id === document.getElementById('orderSkuId').value);
+        const qty = Math.max(0, Number(document.getElementById('orderQty').value) || 0);
+        const gst = Math.max(0, Number(document.getElementById('orderGstPct')?.value ?? (s?.gstPct ?? 18)));
+        if (s) totalRaw = discountedRate(s.rate, disc) * qty * (1 + gst / 100);
+      }
+      const total = Math.round(totalRaw);
+      document.getElementById('orderPreviewTotal').textContent = formatINR(total) + (orderCart.length ? ` (${orderCart.length} items)` : '') + (disc > 0 ? ` (${disc}% Disc)` : '');
+      renderOrderCart();
       const gate = document.getElementById('creditGateNotice');
       if (d && (d.aging > 30 || (d.due + total) > d.limit)) {
         gate.className = 'mt-2 rounded-lg px-3 py-2 text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35';
@@ -2230,10 +3082,150 @@
     });
 
     document.getElementById('orderDealerId').addEventListener('change', updateOrderPreview);
-    document.getElementById('orderSkuId').addEventListener('change', updateOrderPreview);
+    document.getElementById('orderSkuId').addEventListener('change', () => {
+      const s = state.inventory.find(x => x.id === document.getElementById('orderSkuId').value);
+      const gstInp = document.getElementById('orderGstPct');
+      if (s && gstInp) gstInp.value = Number(s.gstPct ?? 18);
+      updateOrderPreview();
+    });
     document.getElementById('orderQty').addEventListener('input', updateOrderPreview);
+    document.getElementById('orderGstPct')?.addEventListener('input', updateOrderPreview);
+
+    document.body.addEventListener('change', e => {
+      if (e.target.id === 'greetSavedTplSelect') {
+        greetActiveTplId = e.target.value;
+        if (greetActiveTplId !== '__custom') {
+          const tpl = (state.broadcastTemplates || []).find(t => t.id === greetActiveTplId);
+          if (tpl) greetDraftMsg = tpl.text;
+        }
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.id === 'greetPresetSelect' && e.target.value) {
+        greetActiveTplId = '__custom';
+        greetDraftMsg = GREET_TEMPLATES[e.target.value] || greetDraftMsg;
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.id === 'greetAppendTplSelect' && e.target.value) {
+        const tpl = (state.broadcastTemplates || []).find(t => t.id === e.target.value);
+        if (tpl) {
+          greetDraftMsg = (greetDraftMsg ? greetDraftMsg.trim() + '\n\n' : '') + tpl.text;
+          renderNavAndMain();
+        }
+        return;
+      }
+      if (e.target.id === 'greetSelectAllCb') {
+        const q = greetSearchQuery.trim().toLowerCase();
+        const filtered = (state.dealers || []).filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.city || '').toLowerCase().includes(q) || (c.phone || '').includes(q));
+        if (e.target.checked) filtered.forEach(c => greetSelectedIds.add(c.id));
+        else filtered.forEach(c => greetSelectedIds.delete(c.id));
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.classList.contains('greet-cust-cb')) {
+        const id = e.target.dataset.greetId;
+        if (e.target.checked) greetSelectedIds.add(id);
+        else greetSelectedIds.delete(id);
+        renderNavAndMain();
+        return;
+      }
+    });
+
+    document.body.addEventListener('input', e => {
+      if (e.target.id === 'greetMessageInput') {
+        greetDraftMsg = e.target.value;
+      }
+      if (e.target.id === 'greetExtraNumbersInput') {
+        greetExtraNumbersRaw = e.target.value;
+      }
+      if (e.target.id === 'greetSearchInput') {
+        greetSearchQuery = e.target.value;
+        renderNavAndMain();
+        const inp = document.getElementById('greetSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+    });
 
     document.body.addEventListener('click', e => {
+      const waLink = e.target.closest('.btn-greet-wa');
+      if (waLink) {
+        greetSentIds.add(waLink.dataset.greetSent);
+        setTimeout(() => renderNavAndMain(), 250);
+        return;
+      }
+      if (e.target.closest('#btnSaveGreetTemplate')) {
+        const title = document.getElementById('greetNewTplTitle')?.value.trim();
+        const text = (document.getElementById('greetMessageInput')?.value || greetDraftMsg || '').trim();
+        if (!title || !text) return showToast('Enter both a template name and message text.', 'error');
+        state.broadcastTemplates = state.broadcastTemplates || [];
+        const newId = 'tpl_' + Date.now();
+        state.broadcastTemplates.push({ id: newId, title, text });
+        greetActiveTplId = newId;
+        greetDraftMsg = text;
+        saveState();
+        renderNavAndMain();
+        showToast(`Template "${title}" saved!`);
+        return;
+      }
+      if (e.target.closest('#btnDeleteGreetTemplate')) {
+        state.broadcastTemplates = (state.broadcastTemplates || []).filter(t => t.id !== greetActiveTplId);
+        greetActiveTplId = state.broadcastTemplates[0]?.id || '__custom';
+        if (state.broadcastTemplates[0]) greetDraftMsg = state.broadcastTemplates[0].text;
+        saveState();
+        renderNavAndMain();
+        showToast('Template deleted.');
+        return;
+      }
+      if (e.target.closest('#btnGreetSendNext')) {
+        const queue = [...(state.dealers || []).filter(c => greetSelectedIds.has(c.id)), ...parseExtraGreetNumbers(greetExtraNumbersRaw)];
+        const next = queue.find(c => !greetSentIds.has(c.id) && String(c.phone || '').replace(/\D/g, '').length >= 10);
+        if (!next) return showToast('Select at least one unsent dealer or add an extra number.', 'error');
+        const cleanPhone = String(next.phone).replace(/\D/g, '').slice(-10);
+        const personalized = greetDraftMsg.replace(/\{name\}/g, next.name || 'Partner');
+        greetSentIds.add(next.id);
+        window.open(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(personalized)}`, '_blank', 'noopener');
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnGreetCopyAll')) {
+        const queue = [...(state.dealers || []).filter(c => greetSelectedIds.has(c.id)), ...parseExtraGreetNumbers(greetExtraNumbersRaw)];
+        if (!queue.length) return showToast('Tick at least one dealer or enter extra numbers first.', 'error');
+        const txt = `Message:\n${greetDraftMsg}\n\nSelected Recipients (${queue.length}):\n` + queue.map(c => `- ${c.name} (${c.phone || 'No Phone'})`).join('\n');
+        navigator.clipboard?.writeText(txt).then(() => showToast(`Copied message & ${queue.length} recipient(s)!`)).catch(() => showToast('Copy failed — please copy manually.', 'error'));
+        return;
+      }
+      if (e.target.closest('#btnGreetResetSent')) {
+        greetSentIds.clear();
+        renderNavAndMain();
+        return;
+      }
+      const appLeave = e.target.closest('.btn-approve-leave');
+      if (appLeave) {
+        if (session.role !== 'owner') return;
+        const lv = (state.leaveRequests || []).find(x => x.id === appLeave.dataset.leaveId);
+        if (lv) {
+          lv.status = 'Approved';
+          lv.ownerRemark = 'Approved by Owner';
+          saveState();
+          renderNavAndMain();
+          showToast(`Leave approved for ${lv.employee} (${lv.days}d)`);
+        }
+        return;
+      }
+      const rejLeave = e.target.closest('.btn-reject-leave');
+      if (rejLeave) {
+        if (session.role !== 'owner') return;
+        const lv = (state.leaveRequests || []).find(x => x.id === rejLeave.dataset.leaveId);
+        if (lv) {
+          lv.status = 'Rejected';
+          lv.ownerRemark = 'Rejected by Owner';
+          saveState();
+          renderNavAndMain();
+          showToast(`Leave rejected for ${lv.employee}`, 'error');
+        }
+        return;
+      }
       const qPin = e.target.closest('.btn-quick-pin');
       if (qPin) { attemptPinLogin(qPin.dataset.quickPin); return; }
 
@@ -2382,23 +3374,43 @@
       }
 
       if (e.target.closest('#btnPlaceDealerCart')) {
+        const items = Object.entries(dealerCart).filter(([, q]) => q > 0);
+        if (!items.length) return;
+        dealerCheckoutMode = true;
+        dealerPayChoice = 'now';
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnBackToCatalog')) {
+        dealerCheckoutMode = false;
+        renderNavAndMain();
+        return;
+      }
+      const payChoiceBtn = e.target.closest('.btn-pay-choice');
+      if (payChoiceBtn) {
+        dealerPayChoice = payChoiceBtn.dataset.payChoice || 'now';
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnConfirmPayLater')) {
         const d = state.dealers.find(x => x.id === session.dealerId);
         const items = Object.entries(dealerCart).filter(([, q]) => q > 0);
         if (!items.length || !d) return;
         items.forEach(([skuId, qty]) => {
           const sku = state.inventory.find(s => s.id === skuId);
           if (!sku) return;
-          const total = Math.round(discountedRate(sku.rate, d.discountPct) * qty * 1.18);
+          const total = Math.round(discountedRate(sku.rate, d.discountPct) * qty * (1 + Number(sku.gstPct ?? 18) / 100));
           sku.stock = Math.max(0, sku.stock - qty);
           d.due += total;
           state.orders.unshift({
             id: 'ORD-' + (2613 + state.orders.length), date: new Date().toISOString().slice(0, 10),
             dealerId: d.id, dealerName: d.name, skuId: sku.id, skuName: sku.name,
-            qty, total, status: 'Pending', transporter: d.transporter || 'TBD', lr: '', cartons: Math.max(1, Math.ceil(qty / 5)), creditFlag: d.aging > 30 || d.due > d.limit
+            qty, total, status: 'Pending', paymentStatus: 'Pay Later (Credit)',
+            transporter: d.transporter || 'TBD', lr: '', cartons: Math.max(1, Math.ceil(qty / 5)), creditFlag: d.aging > 30 || d.due > d.limit
           });
         });
-        dealerCart = {}; saveState(); setTab('dealerTrack');
-        showToast('Order placed! Track live dispatch status here.');
+        dealerCart = {}; dealerCheckoutMode = false; saveState(); setTab('dealerTrack');
+        showToast('Order placed on Credit! Track live dispatch status here.');
         return;
       }
 
@@ -2450,6 +3462,105 @@
     });
 
     document.body.addEventListener('submit', e => {
+      if (e.target.id === 'dealerPayNowForm') {
+        e.preventDefault();
+        const d = state.dealers.find(x => x.id === session.dealerId);
+        const items = Object.entries(dealerCart).filter(([, q]) => q > 0);
+        if (!items.length || !d) return;
+        const payMode = document.getElementById('dealerPayMode')?.value || 'UPI';
+        const payRef = document.getElementById('dealerPayRef')?.value.trim();
+        const paidAmt = Math.max(0, Number(document.getElementById('dealerPayAmt')?.value) || 0);
+        const payNote = document.getElementById('dealerPayNote')?.value.trim() || '';
+        if (!payRef || payRef.length < 4) return showToast('Please enter a valid UTR / Transaction Ref No.', 'error');
+
+        let remainingPaid = paidAmt;
+        items.forEach(([skuId, qty]) => {
+          const sku = state.inventory.find(s => s.id === skuId);
+          if (!sku) return;
+          const total = Math.round(discountedRate(sku.rate, d.discountPct) * qty * (1 + Number(sku.gstPct ?? 18) / 100));
+          sku.stock = Math.max(0, sku.stock - qty);
+          const appliedPaid = Math.min(total, remainingPaid);
+          remainingPaid = Math.max(0, remainingPaid - appliedPaid);
+          const unpaid = Math.max(0, total - appliedPaid);
+          d.due += unpaid;
+          state.orders.unshift({
+            id: 'ORD-' + (2613 + state.orders.length), date: new Date().toISOString().slice(0, 10),
+            dealerId: d.id, dealerName: d.name, skuId: sku.id, skuName: sku.name,
+            qty, total, status: 'Pending',
+            paymentStatus: unpaid === 0 ? 'Paid (UTR Submitted)' : `Partial Paid (${formatINR(appliedPaid)})`,
+            paymentMode: payMode, paymentRef: payRef, paymentNote: payNote,
+            transporter: d.transporter || 'TBD', lr: '', cartons: Math.max(1, Math.ceil(qty / 5)), creditFlag: unpaid > 0 && (d.aging > 30 || d.due > d.limit)
+          });
+        });
+        dealerCart = {}; dealerCheckoutMode = false; saveState(); setTab('dealerTrack');
+        showToast(`Payment (${payRef}) recorded & Order placed!`);
+        return;
+      }
+      if (e.target.id === 'addEmployeeForm') {
+        e.preventDefault();
+        if (session.role !== 'owner') return;
+        const name = document.getElementById('newEmpName')?.value.trim();
+        const role = document.getElementById('newEmpRole')?.value || 'sales';
+        const pin = document.getElementById('newEmpPin')?.value.trim();
+        const phone = document.getElementById('newEmpPhone')?.value.trim() || '';
+        const region = document.getElementById('newEmpRegion')?.value.trim() || 'Kalaburagi District';
+        const workDays = Math.max(1, Number(document.getElementById('newEmpWorkDays')?.value) || 26);
+        const salesTarget = Math.max(0, Number(document.getElementById('newEmpSalesTgt')?.value) || 200000);
+        const collectionTarget = Math.max(0, Number(document.getElementById('newEmpCollTgt')?.value) || 150000);
+        if (!name || !pin || pin.length < 4) return showToast('Enter employee name and a 4+ digit PIN.', 'error');
+        if ((state.teamUsers || []).some(u => u.pin === pin) || (state.dealers || []).some(d => d.pin === pin)) {
+          return showToast('That PIN is already used by another user or dealer.', 'error');
+        }
+        state.teamUsers = state.teamUsers || [];
+        state.teamUsers.push({ id: 'u_' + Date.now(), name, role, pin, phone, active: true });
+        if (role === 'sales') {
+          state.employeeTargets = state.employeeTargets || [];
+          state.employeeTargets.push({
+            id: 'emp_' + Date.now(),
+            name,
+            region,
+            month: 'Dec 2026',
+            workingDaysTarget: workDays,
+            salesTarget,
+            salesAchieved: 0,
+            collectionTarget,
+            collectionAchieved: 0,
+            visitsTarget: 20,
+            visitsAchieved: 0
+          });
+        }
+        saveState();
+        renderNavAndMain();
+        showToast(`Employee "${name}" added!`);
+        return;
+      }
+      if (e.target.id === 'leaveApplicationForm') {
+        e.preventDefault();
+        const fromDate = document.getElementById('leaveFrom')?.value;
+        const toDate = document.getElementById('leaveTo')?.value || fromDate;
+        const leaveType = document.getElementById('leaveType')?.value || 'Casual Leave';
+        const reason = document.getElementById('leaveReason')?.value.trim();
+        if (!fromDate || !reason) return showToast('Please enter leave dates and reason.', 'error');
+        if (toDate < fromDate) return showToast('To Date cannot be before From Date.', 'error');
+        const days = calcLeaveDays(fromDate, toDate, leaveType);
+        state.leaveRequests = state.leaveRequests || [];
+        state.leaveRequests.push({
+          id: 'LV-' + Math.floor(100 + Math.random() * 900),
+          employee: session.name,
+          fromDate,
+          toDate,
+          days,
+          leaveType,
+          reason,
+          status: 'Pending Approval',
+          appliedOn: new Date().toISOString().slice(0, 10),
+          ownerRemark: ''
+        });
+        saveState();
+        renderNavAndMain();
+        showToast('Leave application submitted for Owner approval!');
+        return;
+      }
       if (e.target.id === 'tourVisitForm') {
         e.preventDefault();
         const nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
@@ -2496,14 +3607,27 @@
       if (e.target.id === 'generateOtpForm') {
         e.preventDefault();
         const code = String(Math.floor(100000 + Math.random() * 900000));
-        state.serviceOtps.unshift({
+        const otpObj = {
           code, createdAt: new Date().toLocaleString('en-IN'),
           prefilledDealer: document.getElementById('otpDealerSelect').value,
           prefilledProduct: document.getElementById('otpProductSelect').value,
+          billNo: (document.getElementById('otpBillNoInput')?.value || '').trim(),
+          whatsapp: (document.getElementById('otpWhatsappInput')?.value || '').trim(),
           note: document.getElementById('otpNoteInput').value.trim(), used: false
-        });
+        };
+        state.serviceOtps.unshift(otpObj);
         saveState(); renderNavAndMain();
-        copyText(code, `Service OTP ${code} generated & copied!`);
+        copyText(code, `Service OTP ${code} generated!`);
+        if (otpObj.whatsapp) {
+          window.open(buildOtpWhatsappUrl(otpObj), '_blank', 'noopener');
+        }
+        return;
+      }
+
+      if (e.target.id === 'publicTicketLookupForm') {
+        e.preventDefault();
+        window._publicTicketLookup = (document.getElementById('publicTicketLookupInput')?.value || '').trim();
+        renderNavAndMain();
         return;
       }
 
@@ -2519,10 +3643,16 @@
           callerName: document.getElementById('custNamePhone').value.trim(),
           dealerName: document.getElementById('custDealerName').value.trim(),
           product: document.getElementById('custProduct').value,
+          billNo: (document.getElementById('custBillNo')?.value || '').trim(),
           issue: document.getElementById('custIssue').value.trim(),
           status: 'Open', resolutionNote: 'Verified via OTP — assigned to V-CONTROL service team'
         };
         state.serviceTickets.unshift(newT);
+        try {
+          const mine = JSON.parse(sessionStorage.getItem('vc_my_tickets') || '[]');
+          mine.unshift(newT.id);
+          sessionStorage.setItem('vc_my_tickets', JSON.stringify(mine));
+        } catch (err) {}
         saveState(); renderNavAndMain();
         showToast(`Service Ticket ${newT.id} opened!`);
       }
@@ -2592,22 +3722,45 @@
     document.getElementById('orderForm').addEventListener('submit', e => {
       e.preventDefault();
       const d = state.dealers.find(x => x.id === document.getElementById('orderDealerId').value);
-      const s = state.inventory.find(x => x.id === document.getElementById('orderSkuId').value);
-      const qty = Math.max(1, Number(document.getElementById('orderQty').value) || 1);
-      if (!d || !s) return;
-      const total = Math.round(discountedRate(s.rate, d.discountPct) * qty * 1.18);
-      s.stock = Math.max(0, s.stock - qty);
+      if (!d) return;
+      const itemsToProcess = orderCart.length ? orderCart : [{
+        skuId: document.getElementById('orderSkuId').value,
+        qty: Math.max(1, Number(document.getElementById('orderQty').value) || 1),
+        gstPct: Math.max(0, Number(document.getElementById('orderGstPct')?.value ?? 18))
+      }];
+      let totalRaw = 0;
+      let totalQty = 0;
+      const itemLabels = [];
+      const orderItems = [];
+      itemsToProcess.forEach(it => {
+        const s = state.inventory.find(x => x.id === it.skuId);
+        if (!s) return;
+        const unit = discountedRate(s.rate, d.discountPct);
+        const gst = it.gstPct !== undefined ? Number(it.gstPct) : Number(s.gstPct ?? 18);
+        totalRaw += unit * it.qty * (1 + gst / 100);
+        totalQty += it.qty;
+        s.stock = Math.max(0, s.stock - it.qty);
+        itemLabels.push(`${it.qty}× ${s.name} (${gst}% GST)`);
+        orderItems.push({ skuId: s.id, skuName: s.name, qty: it.qty, rate: unit, gstPct: gst });
+      });
+      if (!orderItems.length) return;
+      const total = Math.round(totalRaw);
       d.due += total;
       state.orders.unshift({
         id: 'ORD-' + (2613 + state.orders.length), date: new Date().toISOString().slice(0, 10),
-        dealerId: d.id, dealerName: d.name, skuId: s.id, skuName: s.name, qty, total, status: 'Pending',
+        dealerId: d.id, dealerName: d.name,
+        skuId: orderItems[0].skuId,
+        skuName: orderItems.length > 1 ? itemLabels.join(', ') : orderItems[0].skuName,
+        items: orderItems,
+        qty: totalQty, total, status: 'Pending',
         transporter: document.getElementById('orderTransporter').value.trim() || d.transporter || 'TBD',
-        lr: document.getElementById('orderLr').value.trim(), cartons: Math.max(1, Math.ceil(qty / 5)),
+        lr: document.getElementById('orderLr').value.trim(), cartons: Math.max(1, Math.ceil(totalQty / 5)),
         creditFlag: d.aging > 30 || d.due > d.limit
       });
       if (state.monthlyHistory.length) state.monthlyHistory[state.monthlyHistory.length - 1].sales += total;
+      orderCart = [];
       saveState(); closeModal('orderModal'); e.target.reset(); renderNavAndMain();
-      showToast(`Order created (${formatINR(total)}).`);
+      showToast(`Order created with ${orderItems.length} product(s) (${formatINR(total)}).`);
     });
 
     document.getElementById('dispatchForm').addEventListener('submit', e => {
@@ -2652,7 +3805,8 @@
         cost: Math.max(1, Number(document.getElementById('skuCost').value) || 1),
         rate: Math.max(1, Number(document.getElementById('skuRate').value) || 1),
         stock: Math.max(0, Number(document.getElementById('skuStock').value) || 0),
-        reorder: Math.max(1, Number(document.getElementById('skuReorder').value) || 1)
+        reorder: Math.max(1, Number(document.getElementById('skuReorder').value) || 1),
+        gstPct: Math.max(0, Number(document.getElementById('skuGst')?.value ?? 18))
       });
       saveState(); closeModal('skuModal'); e.target.reset(); renderNavAndMain();
       showToast('SKU added.');
@@ -2907,8 +4061,34 @@
       }
     });
 
+    let placeSearchTimer = null;
+    async function fetchPlaceSuggestions(query, boxId, inputId) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const q = (query || '').trim();
+      if (q.length < 3) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=6&q=${encodeURIComponent(q)}`);
+        const items = await res.json();
+        if (!Array.isArray(items) || !items.length) { box.classList.add('hidden'); return; }
+        box.innerHTML = items.map(it => {
+          const cleanName = String(it.display_name || '').split(',').slice(0, 3).map(s => s.trim()).join(', ');
+          return `<button type="button" data-pick-input="${inputId}" data-pick-box="${boxId}" data-pick-val="${esc(cleanName)}" class="btn-pick-place w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-amber-500/20 hover:text-amber-300 border-b border-slate-800 last:border-0">${esc(cleanName)}</button>`;
+        }).join('');
+        box.classList.remove('hidden');
+      } catch (err) {
+        box.classList.add('hidden');
+      }
+    }
+
     document.body.addEventListener('input', e => {
-      if (e.target.id === 'tourFrom' || e.target.id === 'tourTo') syncTourMapPreview(false);
+      if (e.target.id === 'tourFrom' || e.target.id === 'tourTo') {
+        syncTourMapPreview(false);
+        const boxId = e.target.id === 'tourFrom' ? 'tourFromSuggest' : 'tourToSuggest';
+        const val = e.target.value;
+        clearTimeout(placeSearchTimer);
+        placeSearchTimer = setTimeout(() => fetchPlaceSuggestions(val, boxId, e.target.id), 350);
+      }
       if (e.target.id === 'tourLocalFrom' || e.target.id === 'tourLocalTo') syncLocalMapLink();
       if (e.target.id === 'tourDealer') {
         const dName = e.target.value.trim().toLowerCase();
@@ -2925,6 +4105,149 @@
     });
 
     document.body.addEventListener('click', e => {
+      if (e.target.closest('#btnToggleAddEmp')) {
+        document.getElementById('addEmployeeForm')?.classList.toggle('hidden');
+        return;
+      }
+      if (e.target.closest('#btnCancelAddEmp')) {
+        document.getElementById('addEmployeeForm')?.classList.add('hidden');
+        return;
+      }
+      if (e.target.closest('#btnSaveEmpRates')) {
+        if (session.role !== 'owner') return;
+        const daVal = Math.max(0, Number(document.getElementById('ownerEmpDaInput')?.value) || 0);
+        const lodgeVal = Math.max(0, Number(document.getElementById('ownerEmpLodgeInput')?.value) || 0);
+        state.fixedDailyDA = daVal;
+        state.fixedLodgeCharge = lodgeVal;
+        saveState();
+        renderNavAndMain();
+        showToast(`Allowance rates saved: DA ${formatINR(daVal)} · Lodge ${formatINR(lodgeVal)}`);
+        return;
+      }
+      const saveEmpBtn = e.target.closest('.btn-save-emp');
+      if (saveEmpBtn) {
+        if (session.role !== 'owner') return;
+        const card = saveEmpBtn.closest('.emp-edit-card');
+        const uid = saveEmpBtn.dataset.empUid;
+        const user = (state.teamUsers || []).find(u => u.id === uid);
+        if (!card || !user) return;
+        const oldName = user.name;
+        const newName = card.querySelector('.emp-fld-name')?.value.trim();
+        const newPin = card.querySelector('.emp-fld-pin')?.value.trim();
+        const newPhone = card.querySelector('.emp-fld-phone')?.value.trim() || '';
+        const newRole = card.querySelector('.emp-fld-role')?.value || user.role;
+        const newActive = card.querySelector('.emp-fld-active')?.value !== 'false';
+        if (!newName || !newPin || newPin.length < 4) return showToast('Name and 4+ digit PIN are required.', 'error');
+        const pinClash = (state.teamUsers || []).some(u => u.id !== uid && u.pin === newPin) || (state.dealers || []).some(d => d.pin === newPin);
+        if (pinClash) return showToast('PIN already in use by another user/dealer.', 'error');
+
+        user.name = newName;
+        user.pin = newPin;
+        user.phone = newPhone;
+        if (user.role !== 'owner') {
+          user.role = newRole;
+          user.active = newActive;
+        }
+        if (session.role === 'owner' && user.role === 'owner') session.name = newName;
+
+        // Cascade rename across targets, dealers, tourReports, and leaveRequests
+        if (oldName !== newName) {
+          (state.employeeTargets || []).forEach(t => { if (t.name.toLowerCase() === oldName.toLowerCase()) t.name = newName; });
+          (state.dealers || []).forEach(d => { if ((d.assignedTo || '').toLowerCase() === oldName.toLowerCase()) d.assignedTo = newName; });
+          (state.tourReports || []).forEach(r => { if ((r.employee || '').toLowerCase() === oldName.toLowerCase()) r.employee = newName; });
+          (state.leaveRequests || []).forEach(l => { if ((l.employee || '').toLowerCase() === oldName.toLowerCase()) l.employee = newName; });
+        }
+
+        if (user.role === 'sales') {
+          state.employeeTargets = state.employeeTargets || [];
+          let tgt = state.employeeTargets.find(t => t.name.toLowerCase() === newName.toLowerCase());
+          const region = card.querySelector('.emp-fld-region')?.value.trim() || 'Kalaburagi District';
+          const workDays = Math.max(1, Number(card.querySelector('.emp-fld-workdays')?.value) || 26);
+          const visitsTarget = Math.max(0, Number(card.querySelector('.emp-fld-visits')?.value) || 20);
+          const salesTarget = Math.max(0, Number(card.querySelector('.emp-fld-salestgt')?.value) || 0);
+          const collectionTarget = Math.max(0, Number(card.querySelector('.emp-fld-colltgt')?.value) || 0);
+          if (!tgt) {
+            tgt = { id: 'emp_' + Date.now(), name: newName, region, month: 'Dec 2026', workingDaysTarget: workDays, salesTarget, salesAchieved: 0, collectionTarget, collectionAchieved: 0, visitsTarget, visitsAchieved: 0 };
+            state.employeeTargets.push(tgt);
+          } else {
+            tgt.region = region;
+            tgt.workingDaysTarget = workDays;
+            tgt.visitsTarget = visitsTarget;
+            tgt.salesTarget = salesTarget;
+            tgt.collectionTarget = collectionTarget;
+          }
+        }
+        saveState();
+        renderNavAndMain();
+        showToast(`Saved changes for ${newName}!`);
+        return;
+      }
+      const delEmpBtn = e.target.closest('.btn-delete-emp');
+      if (delEmpBtn) {
+        if (session.role !== 'owner') return;
+        const uid = delEmpBtn.dataset.empUid;
+        const user = (state.teamUsers || []).find(u => u.id === uid);
+        if (!user || user.role === 'owner') return;
+        state.teamUsers = (state.teamUsers || []).filter(u => u.id !== uid);
+        state.employeeTargets = (state.employeeTargets || []).filter(t => t.name.toLowerCase() !== user.name.toLowerCase());
+        saveState();
+        renderNavAndMain();
+        showToast(`Removed ${user.name}`);
+        return;
+      }
+      if (e.target.closest('#btnAddBonusSlab')) {
+        if (session.role !== 'owner') return;
+        const slabs = state.bonusSlabs || [];
+        const lastAmt = slabs.length ? Number(slabs[slabs.length - 1].aboveAmount) + 100000 : 100000;
+        const lastPct = slabs.length ? Number(slabs[slabs.length - 1].pct) + 0.5 : 1;
+        slabs.push({ aboveAmount: lastAmt, pct: lastPct });
+        state.bonusSlabs = slabs;
+        saveState(); renderNavAndMain();
+        return;
+      }
+      const delSlab = e.target.closest('.btn-del-slab');
+      if (delSlab) {
+        if (session.role !== 'owner') return;
+        const idx = Number(delSlab.dataset.delSlab);
+        if (!Number.isNaN(idx)) (state.bonusSlabs || []).splice(idx, 1);
+        saveState(); renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnSaveBonusSlabs')) {
+        if (session.role !== 'owner') return;
+        const rows = document.querySelectorAll('#bonusSlabsEditor .bonus-slab-row');
+        const nextSlabs = [];
+        rows.forEach(r => {
+          const amt = Math.max(1, Number(r.querySelector('.slab-amt')?.value) || 0);
+          const pct = Math.max(0, Number(r.querySelector('.slab-pct')?.value) || 0);
+          if (amt > 0) nextSlabs.push({ aboveAmount: amt, pct });
+        });
+        nextSlabs.sort((a, b) => a.aboveAmount - b.aboveAmount);
+        state.bonusSlabs = nextSlabs;
+        saveState(); renderNavAndMain();
+        showToast('Sales Bonus Slabs saved!');
+        return;
+      }
+      if (e.target.closest('#btnAddOrderCartItem')) {
+        const skuId = document.getElementById('orderSkuId')?.value;
+        const qty = Math.max(1, Number(document.getElementById('orderQty')?.value) || 1);
+        const s = state.inventory.find(x => x.id === skuId);
+        const gstPct = Math.max(0, Number(document.getElementById('orderGstPct')?.value ?? (s?.gstPct ?? 18)));
+        if (!skuId) return;
+        const existing = orderCart.find(x => x.skuId === skuId && Number(x.gstPct) === gstPct);
+        if (existing) existing.qty += qty;
+        else orderCart.push({ skuId, qty, gstPct });
+        updateOrderPreview();
+        showToast('Item added to order!');
+        return;
+      }
+      const remCart = e.target.closest('.btn-remove-cart-item');
+      if (remCart) {
+        const idx = Number(remCart.dataset.removeCartIdx);
+        if (!Number.isNaN(idx)) orderCart.splice(idx, 1);
+        updateOrderPreview();
+        return;
+      }
       if (e.target.closest('#btnSaveFixedDa')) {
         if (session.role !== 'owner') return;
         const daVal = Math.max(0, Number(document.getElementById('ownerFixedDaInput')?.value) || 0);
@@ -2935,15 +4258,38 @@
         renderNavAndMain();
         showToast(`Fixed Rates saved: DA ${formatINR(daVal)} · Lodge ${formatINR(lodgeVal)}`);
       }
+      const pickBtn = e.target.closest('.btn-pick-place');
+      if (pickBtn) {
+        const inp = document.getElementById(pickBtn.dataset.pickInput);
+        const box = document.getElementById(pickBtn.dataset.pickBox);
+        if (inp) inp.value = pickBtn.dataset.pickVal;
+        if (box) box.classList.add('hidden');
+        syncTourMapPreview(true);
+        return;
+      }
+      if (!e.target.closest('#tourFrom') && !e.target.closest('#tourFromSuggest')) {
+        document.getElementById('tourFromSuggest')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#tourTo') && !e.target.closest('#tourToSuggest')) {
+        document.getElementById('tourToSuggest')?.classList.add('hidden');
+      }
       if (e.target.closest('#btnUseGpsFrom')) {
         if (!navigator.geolocation) return showToast('GPS not available on this browser.', 'error');
-        navigator.geolocation.getCurrentPosition(pos => {
-          const coords = `${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
+        navigator.geolocation.getCurrentPosition(async pos => {
           const fEl = document.getElementById('tourFrom');
+          let placeLabel = 'Kalaburagi, Karnataka';
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
+            const data = await res.json();
+            const a = data.address || {};
+            const parts = [a.suburb || a.neighbourhood || a.road || a.village || a.town || a.city, a.state_district || a.county || a.city, a.state].filter(Boolean);
+            if (parts.length) placeLabel = Array.from(new Set(parts)).slice(0, 3).join(', ');
+            else if (data.display_name) placeLabel = data.display_name.split(',').slice(0, 3).join(', ');
+          } catch (err) {}
           if (fEl) {
-            fEl.value = coords;
+            fEl.value = placeLabel;
             syncTourMapPreview(true);
-            showToast('Current GPS set as From place!');
+            showToast(`From place set to ${placeLabel}`);
           }
         }, () => showToast('Location permission denied. Type From place manually.', 'error'));
       }
