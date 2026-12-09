@@ -78,7 +78,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.25</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.26</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -926,6 +926,13 @@
       return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
     }
 
+    function formatDateIN(val) {
+      const s = String(val || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return s;
+    }
+
     function esc(str) {
       return String(str == null ? '' : str)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1146,7 +1153,7 @@
                     <span class="text-xs font-bold text-white">${esc(lv.employee)} · ${lv.days}d</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${lv.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : lv.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(lv.status)}</span>
                   </div>
-                  <p class="text-[11px] text-sky-300">${esc(lv.fromDate)}${lv.toDate !== lv.fromDate ? ' → ' + esc(lv.toDate) : ''} · ${esc(lv.leaveType)}</p>
+                  <p class="text-[11px] text-sky-300">${esc(formatDateIN(lv.fromDate))}${lv.toDate !== lv.fromDate ? ' → ' + esc(lv.toDate) : ''} · ${esc(lv.leaveType)}</p>
                   <p class="text-[11px] text-slate-300">${esc(lv.reason)}</p>
                   ${lv.status === 'Pending Approval' ? `
                     <div class="flex items-center gap-2 pt-1">
@@ -1182,7 +1189,7 @@
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${t.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : t.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(t.status)}</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300">
-                  <span>Date: <strong class="text-white">${esc(t.date)}</strong></span>
+                  <span>Date: <strong class="text-white">${esc(formatDateIN(t.date))}</strong></span>
                   <span>Mode: <strong class="text-sky-300">${esc(t.travelMode || 'Field')}</strong> (${Number(t.km) || 0} km)</span>
                   <span>Business: <strong class="text-emerald-300">${formatINR(t.businessAmt)}</strong></span>
                   <span>Total TA/DA: <strong class="text-amber-300">${formatINR(t.expense)}</strong></span>
@@ -1549,7 +1556,7 @@
           <div class="text-right">
             <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Order Approved (A5)</span>
             <p class="text-xs font-bold text-slate-900 mt-1">${esc(o.id)}</p>
-            <p class="text-[10px] text-slate-600">Date: ${esc(o.date)}</p>
+            <p class="text-[10px] text-slate-600">Date: ${esc(formatDateIN(o.date))}</p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded border border-slate-200 text-[11px]">
@@ -1624,7 +1631,7 @@
           <div class="text-right">
             <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">TA/DA Approved (A5)</span>
             <p class="text-xs font-bold text-slate-900 mt-1">${esc(t.id)}</p>
-            <p class="text-[10px] text-slate-600">Date: ${esc(t.date)}</p>
+            <p class="text-[10px] text-slate-600">Date: ${esc(formatDateIN(t.date))}</p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded border border-slate-200 text-[11px]">
@@ -1717,7 +1724,7 @@
                   <div>
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="font-mono text-xs font-bold text-amber-400">${esc(o.id)}</span>
-                      <span class="text-xs text-slate-400">${esc(o.date)}</span>
+                      <span class="text-xs text-slate-400">${esc(formatDateIN(o.date))}</span>
                       ${o.creditFlag ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">Credit Gate</span>' : ''}
                       ${o.paymentStatus ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${String(o.paymentStatus).includes('Paid') ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">${esc(o.paymentStatus)}</span>` : ''}
                     </div>
@@ -1886,11 +1893,11 @@
                 <div class="space-y-0.5">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-bold text-white">${esc(lv.employee)}</span>
-                    <span class="text-xs text-sky-300 font-semibold">${esc(lv.fromDate)}${lv.toDate !== lv.fromDate ? ' → ' + esc(lv.toDate) : ''} (${lv.days} day${Number(lv.days) === 1 ? '' : 's'})</span>
+                    <span class="text-xs text-sky-300 font-semibold">${esc(formatDateIN(lv.fromDate))}${lv.toDate !== lv.fromDate ? ' → ' + esc(lv.toDate) : ''} (${lv.days} day${Number(lv.days) === 1 ? '' : 's'})</span>
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">${esc(lv.leaveType)}</span>
                   </div>
                   <p class="text-xs text-slate-300">Reason: ${esc(lv.reason)}</p>
-                  <p class="text-[10px] text-slate-500">Applied: ${esc(lv.appliedOn || lv.fromDate)}</p>
+                  <p class="text-[10px] text-slate-500">Applied: ${esc(formatDateIN(lv.appliedOn || lv.fromDate))}</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="px-2.5 py-1 rounded-full text-xs font-bold ${lv.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : lv.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(lv.status)}</span>
@@ -2601,7 +2608,7 @@
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <span class="font-mono text-xs font-bold text-amber-400">${esc(t.id)}</span>
-                    <span class="text-xs text-slate-400 ml-1">${esc(t.date)} · ${esc(t.employee)}</span>
+                    <span class="text-xs text-slate-400 ml-1">${esc(formatDateIN(t.date))} · ${esc(t.employee)}</span>
                     <h4 class="text-sm font-bold text-white">${esc(t.dealerName)}</h4>
                   </div>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : t.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(t.status)}</span>
