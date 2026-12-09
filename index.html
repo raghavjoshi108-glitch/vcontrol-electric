@@ -78,7 +78,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.32</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.33</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -999,20 +999,20 @@
       };
 
       const tradeName = pickLine([
-        /Trade\s*Name\s*[:\-\t]+\s*([^\n\r]+)/i,
-        /Trade\s*\/\s*Legal\s*Name\s*[:\-\t]+\s*([^\n\r]+)/i,
-        /Business\s*Name\s*[:\-\t]+\s*([^\n\r]+)/i
+        /Trade\s*Name\s*[:\-\t\r\n]+\s*([^\n\r]+)/i,
+        /Trade\s*\/\s*Legal\s*Name\s*[:\-\t\r\n]+\s*([^\n\r]+)/i,
+        /Business\s*Name\s*[:\-\t\r\n]+\s*([^\n\r]+)/i
       ]);
       const legalName = pickLine([
-        /Legal\s*Name(?:\s*of\s*Business)?\s*[:\-\t]+\s*([^\n\r]+)/i,
-        /Taxpayer\s*Name\s*[:\-\t]+\s*([^\n\r]+)/i
+        /Legal\s*Name(?:\s*of\s*Business)?\s*[:\-\t\r\n]+\s*([^\n\r]+)/i,
+        /Taxpayer\s*Name\s*[:\-\t\r\n]+\s*([^\n\r]+)/i
       ]);
       const addrLine = pickLine([
-        /(?:Principal\s*Place\s*of\s*Business|Address|Location)\s*[:\-\t]+\s*([^\n\r]+)/i,
-        /City\s*\/\s*District\s*[:\-\t]+\s*([^\n\r]+)/i
+        /(?:Principal\s*Place\s*of\s*Business|Address|Location)\s*[:\-\t\r\n]+\s*([^\n\r]+)/i,
+        /City\s*\/\s*District\s*[:\-\t\r\n]+\s*([^\n\r]+)/i
       ]);
       const stateLine = pickLine([
-        /State\s*(?:Jurisdiction|Name)?\s*[:\-\t]+\s*([^\n\r]+)/i
+        /State\s*(?:Jurisdiction|Name)?\s*[:\-\t\r\n]+\s*([^\n\r]+)/i
       ]);
 
       const nameEl = document.getElementById('dealerName');
