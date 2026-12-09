@@ -2196,9 +2196,15 @@
               </div>
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Dealer / Shop Visited *</label>
-              <input id="tourDealer" list="tourDealerList" required placeholder="Select Dealer" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
-              <datalist id="tourDealerList">${state.dealers.map(d => `<option value="${esc(d.name)}"></option>`).join('')}</datalist>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-[11px] text-slate-400">Dealer / Shop / New Prospect <span class="text-slate-500">(Optional for Break Journey / New Place)</span></label>
+                <button type="button" id="btnTourDealerNone" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-amber-300 border border-amber-500/30">Set None / New Place</button>
+              </div>
+              <input id="tourDealer" list="tourDealerList" placeholder="Select dealer, type new shop name, or leave blank (None)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              <datalist id="tourDealerList">
+                <option value="None (Break Journey / New Place)"></option>
+                ${state.dealers.map(d => `<option value="${esc(d.name)}"></option>`).join('')}
+              </datalist>
             </div>
 
             <!-- Live Google Maps Route Preview & 1-Tap Navigation -->
@@ -2258,7 +2264,7 @@
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Outcome</label>
                 <select id="tourPurpose" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                  <option>Order Taken</option><option>Payment Collection</option><option>New Dealer Pitch</option><option>Service Follow-Up</option>
+                  <option>Order Taken</option><option>Payment Collection</option><option>New Dealer Pitch</option><option>Break Journey / Transit</option><option>New Place Survey</option><option>Service Follow-Up</option>
                 </select>
               </div>
               <div>
@@ -3574,7 +3580,7 @@
           toPlace,
           travelMode: document.getElementById('tourTravelMode')?.value || 'Private Vehicle',
           route: `${fromPlace} → ${toPlace}`,
-          dealerName: document.getElementById('tourDealer').value.trim(),
+          dealerName: (document.getElementById('tourDealer').value.trim() || (document.getElementById('tourPurpose').value === 'Break Journey / Transit' ? 'Break Journey / Transit' : `None / New Place (${toPlace || 'Field Visit'})`)),
           purpose: document.getElementById('tourPurpose').value,
           businessAmt: Math.max(0, Number(document.getElementById('tourBizAmt').value) || 0),
           km: Math.max(0, Number(document.getElementById('tourKm').value) || 0),
@@ -3595,7 +3601,7 @@
         state.tourReports.unshift(rec);
         const emp = (state.employeeTargets || []).find(x => x.name.toLowerCase() === rec.employee.toLowerCase());
         if (emp) {
-          emp.visitsAchieved = (Number(emp.visitsAchieved) || 0) + 1;
+          if (rec.purpose !== 'Break Journey / Transit') emp.visitsAchieved = (Number(emp.visitsAchieved) || 0) + 1;
           if (rec.purpose === 'Order Taken') emp.salesAchieved = (Number(emp.salesAchieved) || 0) + rec.businessAmt;
           if (rec.purpose === 'Payment Collection') emp.collectionAchieved = (Number(emp.collectionAchieved) || 0) + rec.businessAmt;
         }
@@ -4272,6 +4278,11 @@
       }
       if (!e.target.closest('#tourTo') && !e.target.closest('#tourToSuggest')) {
         document.getElementById('tourToSuggest')?.classList.add('hidden');
+      }
+      if (e.target.closest('#btnTourDealerNone')) {
+        const td = document.getElementById('tourDealer');
+        if (td) { td.value = 'None (Break Journey / New Place)'; syncLocalMapLink(); }
+        return;
       }
       if (e.target.closest('#btnUseGpsFrom')) {
         if (!navigator.geolocation) return showToast('GPS not available on this browser.', 'error');
