@@ -78,7 +78,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.30</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.32</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -268,10 +268,17 @@
           <div>
             <div class="flex items-center justify-between gap-1 mb-1">
               <label class="block text-xs font-medium text-slate-300">GSTIN</label>
-              <button type="button" id="btnVerifyGstinPortal" class="text-[10px] font-semibold text-sky-300 hover:text-sky-200">Check on GST Portal ↗</button>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnVerifyGstinPortal" class="text-[10px] font-semibold text-sky-300 hover:text-sky-200">Verify GSTIN ↗</button>
+                <button type="button" id="btnPasteGstinDetails" class="text-[10px] font-semibold text-emerald-300 hover:text-emerald-200">Paste Details</button>
+              </div>
             </div>
             <input id="dealerGstin" type="text" maxlength="15" placeholder="29XXXXX..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white uppercase font-mono" />
             <p id="dealerGstinStatus" class="text-[10px] text-slate-400 mt-1 hidden"></p>
+            <div id="gstPasteFallbackWrap" class="hidden mt-2 p-2 rounded-lg bg-slate-950 border border-emerald-500/35 space-y-1.5">
+              <textarea id="gstPasteFallbackInput" rows="2" placeholder="Long-press & paste copied GST details here..." class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white"></textarea>
+              <button type="button" id="btnApplyGstPaste" class="px-2.5 py-1 rounded text-[11px] font-bold bg-emerald-500 text-slate-950">Auto-Fill Dealer Fields</button>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Preferred Transporter</label>
@@ -966,6 +973,72 @@
       const entityMap = { P: 'Proprietorship', C: 'Pvt Ltd / Company', F: 'Partnership Firm', H: 'HUF', T: 'Trust', A: 'AOP' };
       const entityType = entityMap[g[5]] || 'Registered Business';
       return { gstin: g, stateName, pan, entityType, validFormat, validChecksum };
+    }
+
+    function parseAndFillGstText(rawText) {
+      const txt = String(rawText || '').trim();
+      if (!txt) return false;
+      let filled = 0;
+
+      const gstMatch = txt.toUpperCase().match(/[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]/);
+      if (gstMatch) {
+        const gEl = document.getElementById('dealerGstin');
+        if (gEl) {
+          gEl.value = gstMatch[0];
+          gEl.dispatchEvent(new Event('input', { bubbles: true }));
+          filled++;
+        }
+      }
+
+      const pickLine = (patterns) => {
+        for (const re of patterns) {
+          const m = txt.match(re);
+          if (m && m[1] && m[1].trim()) return m[1].trim();
+        }
+        return '';
+      };
+
+      const tradeName = pickLine([
+        /Trade\s*Name\s*[:\-\t]+\s*([^\n\r]+)/i,
+        /Trade\s*\/\s*Legal\s*Name\s*[:\-\t]+\s*([^\n\r]+)/i,
+        /Business\s*Name\s*[:\-\t]+\s*([^\n\r]+)/i
+      ]);
+      const legalName = pickLine([
+        /Legal\s*Name(?:\s*of\s*Business)?\s*[:\-\t]+\s*([^\n\r]+)/i,
+        /Taxpayer\s*Name\s*[:\-\t]+\s*([^\n\r]+)/i
+      ]);
+      const addrLine = pickLine([
+        /(?:Principal\s*Place\s*of\s*Business|Address|Location)\s*[:\-\t]+\s*([^\n\r]+)/i,
+        /City\s*\/\s*District\s*[:\-\t]+\s*([^\n\r]+)/i
+      ]);
+      const stateLine = pickLine([
+        /State\s*(?:Jurisdiction|Name)?\s*[:\-\t]+\s*([^\n\r]+)/i
+      ]);
+
+      const nameEl = document.getElementById('dealerName');
+      const propEl = document.getElementById('dealerProp');
+      const cityEl = document.getElementById('dealerCity');
+
+      if (nameEl && (tradeName || legalName)) {
+        nameEl.value = tradeName || legalName;
+        filled++;
+      }
+      if (propEl && legalName && tradeName && legalName.toLowerCase() !== tradeName.toLowerCase()) {
+        propEl.value = legalName;
+        filled++;
+      }
+      if (cityEl) {
+        if (addrLine) {
+          const parts = addrLine.split(',').map(s => s.trim()).filter(Boolean);
+          const cleanCity = parts.slice(-3, -1).join(', ') || parts[0] || addrLine;
+          cityEl.value = cleanCity;
+          filled++;
+        } else if (stateLine && !cityEl.value.trim()) {
+          cityEl.value = stateLine;
+          filled++;
+        }
+      }
+      return filled > 0;
     }
 
     function formatDateIN(val) {
@@ -3874,11 +3947,39 @@
         return;
       }
 
+      if (e.target.closest('#btnPasteGstinDetails')) {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(txt => {
+            if (parseAndFillGstText(txt)) {
+              document.getElementById('gstPasteFallbackWrap')?.classList.add('hidden');
+              showToast('Dealer fields auto-filled from clipboard!');
+            } else {
+              document.getElementById('gstPasteFallbackWrap')?.classList.remove('hidden');
+              showToast('Paste the copied GST text in the box below.', 'error');
+            }
+          }).catch(() => {
+            document.getElementById('gstPasteFallbackWrap')?.classList.remove('hidden');
+          });
+        } else {
+          document.getElementById('gstPasteFallbackWrap')?.classList.remove('hidden');
+        }
+        return;
+      }
+      if (e.target.closest('#btnApplyGstPaste')) {
+        const txt = document.getElementById('gstPasteFallbackInput')?.value || '';
+        if (parseAndFillGstText(txt)) {
+          document.getElementById('gstPasteFallbackWrap')?.classList.add('hidden');
+          showToast('Dealer fields auto-filled!');
+        } else {
+          showToast('Could not detect GSTIN or Firm Name in pasted text.', 'error');
+        }
+        return;
+      }
       if (e.target.closest('#btnVerifyGstinPortal')) {
         const g = (document.getElementById('dealerGstin')?.value || '').trim().toUpperCase();
         if (g) navigator.clipboard?.writeText(g).catch(() => {});
-        window.open('https://services.gst.gov.in/services/searchtp', '_blank', 'noopener');
-        showToast(g ? `GSTIN ${g} copied! Paste on GST Portal.` : 'Opening official GST Taxpayer Search...');
+        window.open('https://tallysolutions.com/business-tools-templates/gstin-verification-search/', '_blank', 'noopener');
+        showToast(g ? `GSTIN ${g} copied! Paste on GST Portal.` : 'Opening Tally GSTIN Verification...');
         return;
       }
       const copyUpi = e.target.closest('.btn-copy-upi');
