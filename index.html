@@ -127,7 +127,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.37</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.40</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -241,6 +241,25 @@
           <label class="block text-xs font-medium text-slate-300 mb-1">Full Shop Address *</label>
           <textarea id="appAddress" rows="2" required placeholder="Shop No., Market Road, Pincode..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
         </div>
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+          <label class="block text-xs font-semibold text-amber-300">Authorized Pump Brands (Select all that apply)</label>
+          <div class="flex flex-wrap gap-1.5">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Texmo / Taro" class="app-pump-cb accent-amber-500" /><span>Texmo / Taro</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Aquatex" class="app-pump-cb accent-amber-500" /><span>Aquatex</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="V-Guard" class="app-pump-cb accent-amber-500" /><span>V-Guard</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="CRI Pumps" class="app-pump-cb accent-amber-500" /><span>CRI Pumps</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Kirloskar" class="app-pump-cb accent-amber-500" /><span>Kirloskar</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Crompton" class="app-pump-cb accent-amber-500" /><span>Crompton</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Lubi" class="app-pump-cb accent-amber-500" /><span>Lubi</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Suguna" class="app-pump-cb accent-amber-500" /><span>Suguna</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Samudra" class="app-pump-cb accent-amber-500" /><span>Samudra</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="KSB" class="app-pump-cb accent-amber-500" /><span>KSB</span></label>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Other / Local Pump Brands (Optional)</label>
+            <input id="appOtherPumps" type="text" placeholder="e.g. Local Borewell Brand, KSB, Deccan..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+        </div>
         <div class="flex justify-end gap-2 pt-1">
           <button data-close-modal="dealerApplyModal" type="button" class="px-4 py-2 rounded-lg text-sm bg-slate-800 text-slate-200">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Submit Application</button>
@@ -339,6 +358,25 @@
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Dealer 6-Digit Login PIN</label>
             <input id="dealerPin" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 482917" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-300" />
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+          <label class="block text-xs font-semibold text-amber-300">Authorized Pump Brands (Select all that apply)</label>
+          <div class="flex flex-wrap gap-1.5">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Texmo / Taro" class="dealer-pump-cb accent-amber-500" /><span>Texmo / Taro</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Aquatex" class="dealer-pump-cb accent-amber-500" /><span>Aquatex</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="V-Guard" class="dealer-pump-cb accent-amber-500" /><span>V-Guard</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="CRI Pumps" class="dealer-pump-cb accent-amber-500" /><span>CRI Pumps</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Kirloskar" class="dealer-pump-cb accent-amber-500" /><span>Kirloskar</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Crompton" class="dealer-pump-cb accent-amber-500" /><span>Crompton</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Lubi" class="dealer-pump-cb accent-amber-500" /><span>Lubi</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Suguna" class="dealer-pump-cb accent-amber-500" /><span>Suguna</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="Samudra" class="dealer-pump-cb accent-amber-500" /><span>Samudra</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-amber-500/50"><input type="checkbox" value="KSB" class="dealer-pump-cb accent-amber-500" /><span>KSB</span></label>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Other / Local Pump Brands (Optional)</label>
+            <input id="dealerOtherPumps" type="text" placeholder="e.g. Local Borewell Brand, KSB, Deccan..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-3">
@@ -1579,6 +1617,18 @@
     }
 
     // ==================== DEALERS (SCOPED BY ROLE + PENDING APPROVALS) ====================
+    function getDealerPumpTags(obj) {
+      const list = Array.isArray(obj && obj.pumpBrands) ? obj.pumpBrands.filter(Boolean) : [];
+      const extra = String((obj && obj.otherPumps) || '').split(',').map(s => s.trim()).filter(Boolean);
+      return [...new Set([...list, ...extra])];
+    }
+
+    function renderPumpBadges(obj) {
+      const tags = getDealerPumpTags(obj);
+      if (!tags.length) return '';
+      return `<div class="flex flex-wrap items-center gap-1 mt-1"><span class="text-[10px] text-slate-400">Pumps:</span>${tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[10px] font-semibold">${esc(t)}</span>`).join('')}</div>`;
+    }
+
     function viewDealers() {
       const isOwner = session.role === 'owner';
       const isAccounts = session.role === 'accounts';
@@ -1626,6 +1676,7 @@
                     </div>
                   </div>
                   <p class="text-xs text-slate-300">${esc(r.address)} ${r.gstin ? '· GSTIN: ' + esc(r.gstin) : ''}</p>
+                  ${renderPumpBadges(r)}
                   <div class="flex gap-2 pt-1">
                     <button type="button" data-approve-req="${r.id}" class="btn-open-approve flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve & Set PIN / Credit</button>
                     <button type="button" data-reject-req="${r.id}" class="btn-reject-req px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30">Reject</button>
@@ -1651,6 +1702,7 @@
                   <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${over ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300'}">${d.aging}d</span>
                 </div>
                 <p class="text-[11px] text-sky-300">Exec: <strong>${esc(d.assignedTo || 'Unassigned')}</strong> · Transport: ${esc(d.transporter || '-')}${Number(d.discountPct) > 0 ? ' · <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">' + d.discountPct + '% OFF</span>' : ''}${isOwner ? ' · PIN: <span class="font-mono text-amber-300">' + esc(d.pin) + '</span>' : ''}</p>
+                ${renderPumpBadges(d)}
                 <div class="grid grid-cols-2 gap-3 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80">
                   <div>
                     <p class="text-[11px] text-slate-400">Outstanding Due</p>
@@ -1665,9 +1717,11 @@
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  ${isOwner ? `<button type="button" data-disc-dealer="${d.id}" class="btn-open-discount flex-1 min-w-[96px] py-2 px-2.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">${Number(d.discountPct) > 0 ? d.discountPct + '% Disc' : '+ Discount'}</button>` : ''}
-                  ${(isOwner || isAccounts) ? `<button type="button" data-pay-dealer="${d.id}" class="btn-record-pay flex-1 min-w-[96px] py-2 px-2.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">Record Pay</button>` : ''}
-                  <button type="button" data-wa-dealer="${d.id}" class="btn-wa-remind flex-1 min-w-[96px] py-2 px-2.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">WhatsApp</button>
+                  ${isOwner ? `<button type="button" data-edit-dealer="${d.id}" class="btn-edit-dealer flex-1 min-w-[82px] py-2 px-2.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30">Edit</button>` : ''}
+                  ${isOwner ? `<button type="button" data-disc-dealer="${d.id}" class="btn-open-discount flex-1 min-w-[90px] py-2 px-2.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">${Number(d.discountPct) > 0 ? d.discountPct + '% Disc' : '+ Discount'}</button>` : ''}
+                  ${(isOwner || isAccounts) ? `<button type="button" data-pay-dealer="${d.id}" class="btn-record-pay flex-1 min-w-[90px] py-2 px-2.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">Record Pay</button>` : ''}
+                  <button type="button" data-wa-dealer="${d.id}" class="btn-wa-remind flex-1 min-w-[90px] py-2 px-2.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">WhatsApp</button>
+                  ${isOwner ? `<button type="button" data-delete-dealer="${d.id}" class="btn-delete-dealer flex-1 min-w-[82px] py-2 px-2.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30">Delete</button>` : ''}
                 </div>
               </div>
             `;
@@ -1697,6 +1751,7 @@
                         <p class="font-semibold text-white">${esc(d.name)}</p>
                         <p class="text-xs text-slate-400">${esc(d.city)} · ${esc(d.phone)} ${d.gstin ? '· ' + esc(d.gstin) : ''}</p>
                         <p class="text-[11px] text-sky-300 mt-0.5">Exec: <strong>${esc(d.assignedTo || 'Unassigned')}</strong> · Transport: ${esc(d.transporter || '-')}${Number(d.discountPct) > 0 ? ' · <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">' + d.discountPct + '% OFF</span>' : ''}${isOwner ? ' · PIN: <span class="font-mono text-amber-300">' + esc(d.pin) + '</span>' : ''}</p>
+                        ${renderPumpBadges(d)}
                       </td>
                       <td class="py-3.5 px-4">
                         <p class="font-bold ${over ? 'text-rose-400' : 'text-amber-400'}">${formatINR(d.due)}</p>
@@ -1706,10 +1761,12 @@
                       </td>
                       <td class="py-3.5 px-4 text-slate-300">${formatINR(d.limit)} <span class="text-xs text-slate-500">(${pct}%)</span></td>
                       <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${over ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300'}">${d.aging}d</span></td>
-                      <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+                      <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                        ${isOwner ? `<button type="button" data-edit-dealer="${d.id}" class="btn-edit-dealer px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30">Edit</button>` : ''}
                         ${isOwner ? `<button type="button" data-disc-dealer="${d.id}" class="btn-open-discount px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">${Number(d.discountPct) > 0 ? d.discountPct + '% Disc' : '+ Discount'}</button>` : ''}
                         ${(isOwner || isAccounts) ? `<button type="button" data-pay-dealer="${d.id}" class="btn-record-pay px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">Record Pay</button>` : ''}
                         <button type="button" data-wa-dealer="${d.id}" class="btn-wa-remind px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">WhatsApp</button>
+                        ${isOwner ? `<button type="button" data-delete-dealer="${d.id}" class="btn-delete-dealer px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30">Delete</button>` : ''}
                       </td>
                     </tr>
                   `;
@@ -3961,9 +4018,70 @@
 
       if (e.target.closest('.btn-open-order')) { openOrderModal(); return; }
       if (e.target.closest('.btn-open-dealer')) {
+        document.getElementById('dealerForm')?.reset();
+        document.getElementById('dealerEditId').value = '';
+        document.getElementById('dealerModalTitle').textContent = 'Add V-CONTROL Dealer';
         populateExecDropdown('dealerAssignedTo', 'Suresh');
         document.getElementById('dealerPin').value = generateStrong6Pin();
+        document.querySelectorAll('.dealer-pump-cb').forEach(cb => { cb.checked = false; });
+        const othEl = document.getElementById('dealerOtherPumps');
+        if (othEl) othEl.value = '';
+        const stEl = document.getElementById('dealerGstinStatus');
+        if (stEl) { stEl.textContent = ''; stEl.classList.add('hidden'); }
         openModal('dealerModal');
+        return;
+      }
+      const editDealerBtn = e.target.closest('.btn-edit-dealer');
+      if (editDealerBtn) {
+        if (session.role !== 'owner') return showToast('Only Owner can edit dealers.', 'error');
+        const d = (state.dealers || []).find(x => x.id === editDealerBtn.dataset.editDealer);
+        if (!d) return;
+        document.getElementById('dealerEditId').value = d.id;
+        document.getElementById('dealerModalTitle').textContent = `Edit Dealer — ${d.name}`;
+        document.getElementById('dealerName').value = d.name || '';
+        document.getElementById('dealerProp').value = d.proprietor || '';
+        document.getElementById('dealerPhone').value = d.phone || '';
+        document.getElementById('dealerCity').value = d.city || '';
+        document.getElementById('dealerGstin').value = d.gstin || '';
+        document.getElementById('dealerTransport').value = d.transporter || '';
+        populateExecDropdown('dealerAssignedTo', d.assignedTo || 'Suresh');
+        document.getElementById('dealerPin').value = d.pin || '';
+        document.getElementById('dealerLimit').value = Number(d.limit) || 0;
+        document.getElementById('dealerDue').value = Number(d.due) || 0;
+        document.getElementById('dealerAging').value = Number(d.aging) || 0;
+        const savedPumps = new Set(Array.isArray(d.pumpBrands) ? d.pumpBrands : []);
+        document.querySelectorAll('.dealer-pump-cb').forEach(cb => { cb.checked = savedPumps.has(cb.value); });
+        const othEditEl = document.getElementById('dealerOtherPumps');
+        if (othEditEl) othEditEl.value = d.otherPumps || '';
+        const stEl = document.getElementById('dealerGstinStatus');
+        if (stEl) { stEl.textContent = ''; stEl.classList.add('hidden'); }
+        openModal('dealerModal');
+        return;
+      }
+      const delDealerBtn = e.target.closest('.btn-delete-dealer');
+      if (delDealerBtn) {
+        if (session.role !== 'owner') return showToast('Only Owner can delete dealers.', 'error');
+        const dId = delDealerBtn.dataset.deleteDealer;
+        if (delDealerBtn.dataset.armed !== '1') {
+          delDealerBtn.dataset.armed = '1';
+          delDealerBtn.textContent = 'Confirm Delete?';
+          delDealerBtn.classList.remove('bg-rose-500/15', 'text-rose-300');
+          delDealerBtn.classList.add('bg-rose-600', 'text-white');
+          setTimeout(() => {
+            if (delDealerBtn.isConnected && delDealerBtn.dataset.armed === '1') {
+              delDealerBtn.dataset.armed = '0';
+              delDealerBtn.textContent = 'Delete';
+              delDealerBtn.classList.remove('bg-rose-600', 'text-white');
+              delDealerBtn.classList.add('bg-rose-500/15', 'text-rose-300');
+            }
+          }, 4000);
+          return;
+        }
+        const target = (state.dealers || []).find(x => x.id === dId);
+        state.dealers = (state.dealers || []).filter(x => x.id !== dId);
+        saveState();
+        renderNavAndMain();
+        showToast(`Dealer "${target ? target.name : ''}" deleted.`);
         return;
       }
       if (e.target.closest('.btn-open-apply-dealer')) {
@@ -4548,6 +4666,8 @@
         gstin: document.getElementById('appGstin').value.trim().toUpperCase(),
         transporter: document.getElementById('appTransport').value.trim(),
         address: document.getElementById('appAddress').value.trim(),
+        pumpBrands: Array.from(document.querySelectorAll('.app-pump-cb:checked')).map(cb => cb.value),
+        otherPumps: (document.getElementById('appOtherPumps')?.value || '').trim(),
         status: 'Pending Approval'
       });
       saveState(); closeModal('dealerApplyModal'); e.target.reset(); renderNavAndMain();
@@ -4568,7 +4688,9 @@
       state.dealers.unshift({
         id: 'd' + Date.now(), name: req.firm, proprietor: req.proprietor, city: req.city,
         phone: req.phone, gstin: req.gstin, transporter: req.transporter,
-        assignedTo, limit, due: 0, aging: 0, pin
+        assignedTo, limit, due: 0, aging: 0, pin,
+        pumpBrands: Array.isArray(req.pumpBrands) ? req.pumpBrands : [],
+        otherPumps: req.otherPumps || ''
       });
       req.status = 'Approved';
       saveState(); closeModal('approveDealerModal'); renderNavAndMain();
@@ -4577,11 +4699,14 @@
 
     document.getElementById('dealerForm').addEventListener('submit', e => {
       e.preventDefault();
-      const dPin = document.getElementById('dealerPin').value.trim() || generateStrong6Pin();
-      const dPinErr = validateRoleCredential('dealer', dPin);
-      if (dPinErr) return showToast(dPinErr, 'error');
-      state.dealers.unshift({
-        id: 'd' + Date.now(),
+      const editId = (document.getElementById('dealerEditId')?.value || '').trim();
+      const existing = editId ? (state.dealers || []).find(x => x.id === editId) : null;
+      const dPin = document.getElementById('dealerPin').value.trim() || (existing ? existing.pin : generateStrong6Pin());
+      if (!existing || dPin !== existing.pin) {
+        const dPinErr = validateRoleCredential('dealer', dPin);
+        if (dPinErr) return showToast(dPinErr, 'error');
+      }
+      const payload = {
         name: document.getElementById('dealerName').value.trim(),
         proprietor: document.getElementById('dealerProp').value.trim(),
         phone: document.getElementById('dealerPhone').value.trim(),
@@ -4592,10 +4717,18 @@
         pin: dPin,
         limit: Math.max(0, Number(document.getElementById('dealerLimit').value) || 0),
         due: Math.max(0, Number(document.getElementById('dealerDue').value) || 0),
-        aging: Math.max(0, Number(document.getElementById('dealerAging').value) || 0)
-      });
+        aging: Math.max(0, Number(document.getElementById('dealerAging').value) || 0),
+        pumpBrands: Array.from(document.querySelectorAll('.dealer-pump-cb:checked')).map(cb => cb.value),
+        otherPumps: (document.getElementById('dealerOtherPumps')?.value || '').trim()
+      };
+      if (existing) {
+        Object.assign(existing, payload);
+      } else {
+        state.dealers.unshift({ id: 'd' + Date.now(), discountPct: 0, ...payload });
+      }
+      document.getElementById('dealerEditId').value = '';
       saveState(); closeModal('dealerModal'); e.target.reset(); renderNavAndMain();
-      showToast('Dealer added.');
+      showToast(existing ? `Dealer "${payload.name}" updated.` : 'Dealer added.');
     });
 
     document.getElementById('orderForm').addEventListener('submit', e => {
