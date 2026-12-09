@@ -80,7 +80,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.44</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.45</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -129,7 +129,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.44</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.45</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -961,7 +961,7 @@
 
     const ROLE_TABS = {
       public: [
-        { id: 'publicService', label: 'Service & OTP', short: 'Service & OTP', icon: 'phone-call' },
+        { id: 'publicService', label: 'Service Help', short: 'Service Help', icon: 'phone-call' },
         { id: 'publicVideos', label: 'Install & Promo Videos', short: 'Videos', icon: 'play-circle' }
       ],
       owner: [
@@ -986,7 +986,7 @@
         { id: 'inventory', label: 'Godown Stock', short: 'Stock', icon: 'package' }
       ],
       service: [
-        { id: 'serviceDesk', label: 'Service & OTP', short: 'Service OTP', icon: 'headphones' },
+        { id: 'serviceDesk', label: 'Service Help', short: 'Service OTP', icon: 'headphones' },
         { id: 'publicVideos', label: 'Install Videos', short: 'Videos', icon: 'play-circle' }
       ],
       dealer: [
@@ -3161,18 +3161,23 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${state.serviceTickets.map(t => {
               const isRes = t.status === 'Resolved';
-              const nextMap = { 'Open': 'Under Inspection', 'Under Inspection': 'Repaired / Replaced', 'Repaired / Replaced': 'Resolved' };
+              const nextMap = { 'Pending Review': 'Open', 'Open': 'Under Inspection', 'Under Inspection': 'Repaired / Replaced', 'Repaired / Replaced': 'Resolved' };
               const nextS = nextMap[t.status];
+              const cMob = normPhone10(t.callerPhone || t.callerName);
               return `
-                <div class="p-4 rounded-xl bg-slate-900/90 border ${isRes ? 'border-emerald-500/30' : 'border-rose-500/40'} space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="font-mono text-xs font-bold text-amber-400">${esc(t.id)} · OTP ${esc(t.otpUsed)}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isRes ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${esc(t.status)}</span>
+                <div class="p-4 rounded-xl bg-slate-900/90 border ${isRes ? 'border-emerald-500/30' : (t.status === 'Pending Review' ? 'border-amber-500/45' : 'border-rose-500/40')} space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-bold text-amber-400">${esc(t.id)} · ${t.otpUsed && t.otpUsed !== 'Direct' ? 'OTP ' + esc(t.otpUsed) : 'Direct'}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isRes ? 'bg-emerald-500/20 text-emerald-300' : (t.status === 'Pending Review' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300')}">${esc(t.status)}</span>
                   </div>
                   <p class="text-sm font-bold text-white">${esc(t.product)}${t.billNo ? ' · <span class="text-sky-300 text-xs">Bill/SN: ' + esc(t.billNo) + '</span>' : ''}</p>
                   <p class="text-xs text-slate-300">${esc(t.issue)}</p>
-                  <p class="text-[11px] text-slate-400">Dealer: <strong class="text-amber-300">${esc(t.dealerName)}</strong> · ${esc(t.callerName)}</p>
-                  ${nextS ? `<button type="button" data-adv-ticket="${t.id}" data-next-t="${nextS}" class="btn-adv-ticket w-full mt-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950">Move to: ${nextS} →</button>` : ''}
+                  <p class="text-[11px] text-slate-400">Dealer: <strong class="text-amber-300">${esc(t.dealerName || 'Direct Customer')}</strong> · ${esc(t.callerName)}</p>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${nextS ? `<button type="button" data-adv-ticket="${t.id}" data-next-t="${nextS}" class="btn-adv-ticket flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">${t.status === 'Pending Review' ? 'Verify & Open →' : 'Move to: ' + nextS + ' →'}</button>` : ''}
+                    ${cMob.length === 10 ? `<button type="button" data-wa-cust-ticket="${t.id}" class="btn-wa-cust-ticket px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</button>` : ''}
+                    <button type="button" data-del-ticket="${t.id}" class="btn-delete-ticket px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30">Delete</button>
+                  </div>
                 </div>
               `;
             }).join('')}
@@ -3460,8 +3465,13 @@
       const myIds = JSON.parse(sessionStorage.getItem('vc_my_tickets') || '[]');
       const myTickets = state.serviceTickets.filter(t => myIds.includes(t.id));
       const lookupVal = (window._publicTicketLookup || '').trim().toUpperCase();
+      const lookupMob = normPhone10(lookupVal);
       const matchedTicket = lookupVal
-        ? state.serviceTickets.find(t => t.id.toUpperCase() === lookupVal || String(t.otpUsed || '').toUpperCase() === lookupVal)
+        ? state.serviceTickets.find(t =>
+            t.id.toUpperCase() === lookupVal ||
+            (lookupMob.length === 10 && normPhone10(t.callerPhone || t.callerName) === lookupMob) ||
+            (t.otpUsed && String(t.otpUsed).toUpperCase() === lookupVal)
+          )
         : null;
 
       return `
@@ -3470,9 +3480,12 @@
             <div class="space-y-1">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-slate-950">V-CONTROL ELECTRIC Service Desk</span>
               <h2 class="text-xl font-extrabold text-white">Need Product Service or Warranty Help?</h2>
-              <p class="text-xs text-slate-300">Call our Service Team, receive your <strong>6-digit Service OTP</strong> on WhatsApp, and enter it with your <strong>Dealer Name</strong> & <strong>Bill / Product No.</strong> below.</p>
+              <p class="text-xs text-slate-300">Submit your service request below in <strong>15 seconds (no OTP needed)</strong>, or tap <strong>WhatsApp Service Desk</strong> to send a photo or voice note directly.</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnPublicWaService" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Service Desk
+              </button>
               <a href="${telHref}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">
                 <i data-lucide="phone-call" class="w-4 h-4"></i> ${esc(state.settings.helpline)}
               </a>
@@ -3493,76 +3506,80 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="glass-card rounded-2xl p-5 space-y-4">
             <div>
-              <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i> Open Service Issue with OTP</h3>
-              <p class="text-xs text-slate-400">Enter the 6-digit OTP sent to your WhatsApp by our Service Team.</p>
+              <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="wrench" class="w-4 h-4 text-amber-400"></i> Quick Service Request (No OTP Needed)</h3>
+              <p class="text-xs text-slate-400">Fill 3 quick details and get your instant Service Ticket ID right away.</p>
             </div>
             <form id="customerOtpForm" class="space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-medium text-slate-300 mb-1">6-Digit Service OTP *</label>
-                  <input id="custOtp" type="text" maxlength="6" required placeholder="Enter 6-digit OTP" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-widest text-amber-300" />
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Your Name *</label>
+                  <input id="custName" type="text" required placeholder="e.g. Basavaraj" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-slate-300 mb-1">Your Name & Mobile *</label>
-                  <input id="custNamePhone" type="text" required placeholder="Name · 98XXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+                  <label class="block text-xs font-medium text-slate-300 mb-1">10-Digit Mobile / WhatsApp *</label>
+                  <input id="custPhone" type="tel" inputmode="numeric" required placeholder="e.g. 98XXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-white" />
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Dealer Name *</label>
-                <input id="custDealerName" list="dealerNameSuggestions" required placeholder="Select or type Dealer Name" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
-                <datalist id="dealerNameSuggestions">${state.dealers.map(d => `<option value="${esc(d.name)}"></option>`).join('')}</datalist>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Product Model *</label>
+                <select id="custProduct" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+                  ${state.inventory.map(i => `<option value="${esc(i.name)}">${esc(i.code)} — ${esc(i.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-xs font-medium text-slate-300">What is the problem? * <span class="text-[11px] text-slate-400">(Tap a quick option or type)</span></label>
+                <div class="flex flex-wrap gap-1.5">
+                  ${['No Power / Dead', 'Dry-Run / Motor Trip', 'Display Blank / Error', 'Auto-Start Issue', 'Warranty Claim'].map(lbl => `<button type="button" data-quick-issue="${lbl}" class="btn-quick-issue px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500/40 text-[11px] text-slate-200">${lbl}</button>`).join('')}
+                </div>
+                <textarea id="custIssue" rows="2" required placeholder="Describe the issue briefly..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-medium text-slate-300 mb-1">Product Model *</label>
-                  <select id="custProduct" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-                    ${state.inventory.map(i => `<option value="${esc(i.name)}">${esc(i.code)} — ${esc(i.name)}</option>`).join('')}
-                  </select>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">Dealer / Shop Name (Optional)</label>
+                  <input id="custDealerName" list="dealerNameSuggestions" placeholder="Select or type shop name" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+                  <datalist id="dealerNameSuggestions">${state.dealers.map(d => `<option value="${esc(d.name)}"></option>`).join('')}</datalist>
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-slate-300 mb-1">Bill No. / Product Serial No. *</label>
-                  <input id="custBillNo" type="text" required placeholder="e.g. INV-1042 / SN-8821" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+                  <label class="block text-xs font-medium text-slate-400 mb-1">Bill / Serial No. (Optional)</label>
+                  <input id="custBillNo" type="text" placeholder="e.g. INV-1042 / SN-8821" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
                 </div>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Problem Summary *</label>
-                <textarea id="custIssue" rows="2" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Verify OTP & Open Service Issue</button>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Submit Service Request (Instant Ticket ID)</button>
             </form>
           </div>
 
           <div class="glass-card rounded-2xl p-5 space-y-4">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Track Your Service Ticket (Private)</h3>
-              <p class="text-xs text-slate-400">For customer privacy, open tickets are hidden from public view. Enter your Ticket ID (e.g. SRV-105) or your 6-digit OTP to check only your ticket.</p>
+              <p class="text-xs text-slate-400">For customer privacy, open tickets are hidden from public view. Enter your <strong>10-digit Mobile Number</strong> or <strong>Ticket ID</strong> (e.g. SRV-105) to check only your ticket.</p>
             </div>
             <form id="publicTicketLookupForm" class="flex gap-2">
-              <input id="publicTicketLookupInput" type="text" value="${esc(window._publicTicketLookup || '')}" placeholder="Enter Ticket ID or 6-digit OTP" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+              <input id="publicTicketLookupInput" type="text" value="${esc(window._publicTicketLookup || '')}" placeholder="Enter Mobile Number or Ticket ID" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
               <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Check Status</button>
             </form>
             ${matchedTicket ? `
-              <div class="p-3.5 rounded-xl bg-slate-900/90 border ${matchedTicket.status === 'Resolved' ? 'border-emerald-500/35' : 'border-amber-500/40'} space-y-1">
+              <div class="p-3.5 rounded-xl bg-slate-900/90 border ${matchedTicket.status === 'Resolved' ? 'border-emerald-500/35' : 'border-amber-500/40'} space-y-1.5">
                 <div class="flex items-center justify-between">
                   <span class="font-mono text-xs font-bold text-amber-400">${esc(matchedTicket.id)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${matchedTicket.status === 'Resolved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${esc(matchedTicket.status)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${matchedTicket.status === 'Resolved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${esc(matchedTicket.status)}</span>
                 </div>
                 <p class="text-sm font-bold text-white">${esc(matchedTicket.product)}${matchedTicket.billNo ? ' · <span class="text-sky-300 text-xs">Bill/SN: ' + esc(matchedTicket.billNo) + '</span>' : ''}</p>
                 <p class="text-xs text-slate-300">${esc(matchedTicket.issue)}</p>
-                <p class="text-[11px] text-slate-400">Dealer: <strong class="text-amber-300">${esc(matchedTicket.dealerName)}</strong> · ${esc(matchedTicket.openedDate)}</p>
+                <p class="text-[11px] text-slate-400">Dealer: <strong class="text-amber-300">${esc(matchedTicket.dealerName || 'Direct Customer')}</strong> · ${esc(formatDateIN(matchedTicket.openedDate))}</p>
               </div>
-            ` : (lookupVal ? '<p class="text-xs text-rose-300">No ticket matched that Ticket ID or OTP.</p>' : '')}
+            ` : (lookupVal ? '<p class="text-xs text-rose-300">No ticket matched that Mobile Number or Ticket ID.</p>' : '')}
             ${myTickets.length ? `
               <div class="space-y-2 pt-2 border-t border-slate-800">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Your Ticket Opened in This Session</p>
                 ${myTickets.map(t => `
-                  <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-1">
+                  <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-1.5">
                     <div class="flex items-center justify-between">
                       <span class="font-mono text-xs font-bold text-amber-400">${esc(t.id)}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">${esc(t.status)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">${esc(t.status)}</span>
                     </div>
                     <p class="text-xs font-bold text-white">${esc(t.product)} ${t.billNo ? '· Bill/SN: ' + esc(t.billNo) : ''}</p>
-                    <p class="text-[11px] text-slate-400">${esc(t.dealerName)} · ${esc(t.openedDate)}</p>
+                    <p class="text-[11px] text-slate-400">${esc(t.dealerName || 'Direct Customer')} · ${esc(formatDateIN(t.openedDate))}</p>
+                    <button type="button" data-wa-ticket-id="${esc(t.id)}" class="btn-public-wa-ticket w-full py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35">Send Ticket + Photo on WhatsApp</button>
                   </div>
                 `).join('')}
               </div>
@@ -4355,6 +4372,65 @@
         return;
       }
 
+      if (e.target.closest('#btnPublicWaService')) {
+        const msg = 'Hello V-CONTROL ELECTRIC Service Team, I need help with my product.\nName: \nTown: \nProduct Model: \nProblem: ';
+        openWhatsAppDirect(state.settings.helpline, msg);
+        return;
+      }
+      const quickIssueBtn = e.target.closest('.btn-quick-issue');
+      if (quickIssueBtn) {
+        const ta = document.getElementById('custIssue');
+        if (ta) {
+          const val = quickIssueBtn.dataset.quickIssue || '';
+          ta.value = ta.value.trim() ? (ta.value.includes(val) ? ta.value : ta.value.trim() + ' — ' + val) : val;
+          ta.focus();
+        }
+        return;
+      }
+      const pubWaTkt = e.target.closest('.btn-public-wa-ticket');
+      if (pubWaTkt) {
+        const t = (state.serviceTickets || []).find(x => x.id === pubWaTkt.dataset.waTicketId);
+        if (t) {
+          const msg = `V-CONTROL Service Ticket ${t.id}\nName/Mobile: ${t.callerName}\nProduct: ${t.product}${t.billNo ? '\nBill/SN: ' + t.billNo : ''}\nProblem: ${t.issue}\n(Attaching photo/video below)`;
+          openWhatsAppDirect(state.settings.helpline, msg);
+        }
+        return;
+      }
+      const staffWaTkt = e.target.closest('.btn-wa-cust-ticket');
+      if (staffWaTkt) {
+        const t = (state.serviceTickets || []).find(x => x.id === staffWaTkt.dataset.waCustTicket);
+        if (t) {
+          const mob = normPhone10(t.callerPhone || t.callerName);
+          const msg = `Hello from V-CONTROL ELECTRIC Service Desk regarding your Ticket ${t.id} (${t.product}). Current Status: ${t.status}.`;
+          openWhatsAppDirect(mob, msg);
+        }
+        return;
+      }
+      const delTktBtn = e.target.closest('.btn-delete-ticket');
+      if (delTktBtn) {
+        if (session.role !== 'owner' && session.role !== 'service') return;
+        const tid = delTktBtn.dataset.delTicket;
+        if (delTktBtn.dataset.armed !== '1') {
+          delTktBtn.dataset.armed = '1';
+          delTktBtn.textContent = 'Confirm?';
+          delTktBtn.classList.remove('bg-rose-500/15', 'text-rose-300');
+          delTktBtn.classList.add('bg-rose-600', 'text-white');
+          setTimeout(() => {
+            if (delTktBtn.isConnected && delTktBtn.dataset.armed === '1') {
+              delTktBtn.dataset.armed = '0';
+              delTktBtn.textContent = 'Delete';
+              delTktBtn.classList.remove('bg-rose-600', 'text-white');
+              delTktBtn.classList.add('bg-rose-500/15', 'text-rose-300');
+            }
+          }, 4000);
+          return;
+        }
+        state.serviceTickets = (state.serviceTickets || []).filter(x => x.id !== tid);
+        saveState();
+        renderNavAndMain();
+        showToast(`Ticket ${tid} deleted.`);
+        return;
+      }
       if (e.target.closest('#btnTriggerA5Print')) {
         window.print();
         return;
@@ -4728,28 +4804,34 @@
 
       if (e.target.id === 'customerOtpForm') {
         e.preventDefault();
-        const entered = document.getElementById('custOtp').value.trim();
-        const otpRec = state.serviceOtps.find(x => x.code === entered && !x.used);
-        if (!otpRec) { showToast('Invalid or already-used OTP. Call Helpline first.', 'error'); return; }
-        otpRec.used = true;
+        const cName = (document.getElementById('custName')?.value || '').trim();
+        const cPhoneRaw = (document.getElementById('custPhone')?.value || '').trim();
+        const cPhone10 = normPhone10(cPhoneRaw);
+        if (!cName || cPhone10.length !== 10) {
+          return showToast('Please enter your name and a valid 10-digit mobile number.', 'error');
+        }
         const newT = {
-          id: 'SRV-' + (105 + state.serviceTickets.length), otpUsed: entered,
+          id: 'SRV-' + (105 + state.serviceTickets.length),
+          otpUsed: 'Direct',
           openedDate: new Date().toISOString().slice(0, 10),
-          callerName: document.getElementById('custNamePhone').value.trim(),
-          dealerName: document.getElementById('custDealerName').value.trim(),
+          callerName: `${cName} · ${cPhone10}`,
+          callerPhone: cPhone10,
+          dealerName: (document.getElementById('custDealerName')?.value || '').trim() || 'Direct Customer',
           product: document.getElementById('custProduct').value,
           billNo: (document.getElementById('custBillNo')?.value || '').trim(),
           issue: document.getElementById('custIssue').value.trim(),
-          status: 'Open', resolutionNote: 'Verified via OTP — assigned to V-CONTROL service team'
+          status: 'Pending Review',
+          resolutionNote: 'Submitted directly via Service Help — awaiting Service Desk review'
         };
         state.serviceTickets.unshift(newT);
+        window._publicTicketLookup = newT.id;
         try {
           const mine = JSON.parse(sessionStorage.getItem('vc_my_tickets') || '[]');
           mine.unshift(newT.id);
           sessionStorage.setItem('vc_my_tickets', JSON.stringify(mine));
         } catch (err) {}
         saveState(); renderNavAndMain();
-        showToast(`Service Ticket ${newT.id} opened!`);
+        showToast(`Service Ticket ${newT.id} created! Track anytime with your mobile number.`);
       }
     });
 
