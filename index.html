@@ -78,7 +78,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.26</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.29</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -651,6 +651,9 @@
           </button>
           <button id="btnExportInventoryCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
             <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Inventory CSV
+          </button>
+          <button id="btnExportOrdersTallyCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-sky-500/40">
+            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i> Approved Orders (Tally CSV)
           </button>
           <button id="btnExportToursCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
             <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Tour Reports CSV
@@ -1447,6 +1450,7 @@
                   <div>
                     <p class="text-[11px] text-slate-400">Dealer Rate</p>
                     <p class="text-sm font-bold text-white">${formatINR(i.rate)}</p>
+                    <p class="text-[10px] text-sky-300">GST: ${Number(i.gstPct ?? 18)}%</p>
                   </div>
                   <div>
                     <p class="text-[11px] text-slate-400">Godown Stock</p>
@@ -1455,9 +1459,14 @@
                   </div>
                 </div>
                 ${isOwner ? `
-                  <div class="flex items-center gap-2">
-                    <button type="button" data-stock-id="${i.id}" data-delta="-5" class="btn-stock-adj flex-1 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">-5 Units</button>
-                    <button type="button" data-stock-id="${i.id}" data-delta="10" class="btn-stock-adj flex-1 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">+10 Units</button>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
+                      <span class="text-[10px] text-slate-400">GST%</span>
+                      <input type="number" min="0" max="100" step="0.5" value="${Number(i.gstPct ?? 18)}" data-gst-input="${i.id}" class="sku-gst-input w-12 bg-transparent text-xs font-bold text-sky-300 focus:outline-none" />
+                      <button type="button" data-save-gst="${i.id}" class="btn-save-sku-gst px-2 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-bold">Save</button>
+                    </div>
+                    <button type="button" data-stock-id="${i.id}" data-delta="-5" class="btn-stock-adj flex-1 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">-5</button>
+                    <button type="button" data-stock-id="${i.id}" data-delta="10" class="btn-stock-adj flex-1 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">+10</button>
                   </div>
                 ` : ''}
               </div>
@@ -1491,9 +1500,9 @@
                         <p class="text-xs text-slate-400 mt-0.5">${esc(i.category)}</p>
                       </td>
                       ${isOwner ? `
-                        <td class="py-3.5 px-4 text-slate-300"><span class="text-xs text-slate-500">Cost:</span> ${formatINR(i.cost)}<br/><span class="text-xs text-slate-500">Dealer:</span> <strong class="text-white">${formatINR(i.rate)}</strong></td>
+                        <td class="py-3.5 px-4 text-slate-300"><span class="text-xs text-slate-500">Cost:</span> ${formatINR(i.cost)}<br/><span class="text-xs text-slate-500">Dealer:</span> <strong class="text-white">${formatINR(i.rate)}</strong> <span class="inline-flex items-center gap-1 ml-1 text-xs text-sky-300">· GST <input type="number" min="0" max="100" step="0.5" value="${Number(i.gstPct ?? 18)}" data-gst-input="${i.id}" class="sku-gst-input w-12 px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-xs font-bold text-sky-300" />% <button type="button" data-save-gst="${i.id}" class="btn-save-sku-gst px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-bold">Save</button></span></td>
                         <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${mPct >= 25 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${mPct}%</span></td>
-                      ` : `<td class="py-3.5 px-4 font-semibold text-white">${formatINR(i.rate)}</td>`}
+                      ` : `<td class="py-3.5 px-4 font-semibold text-white">${formatINR(i.rate)} <span class="text-xs font-normal text-sky-300">(${Number(i.gstPct ?? 18)}% GST)</span></td>`}
                       <td class="py-3.5 px-4">
                         <span class="font-bold ${low ? 'text-rose-400' : 'text-white'}">${i.stock} units</span>
                         <p class="text-[11px] ${low ? 'text-rose-400' : 'text-slate-400'}">${low ? 'Low Stock' : 'Available'}</p>
@@ -1516,11 +1525,17 @@
 
     // ==================== ORDERS & DISPATCH ====================
     function getOrderLineRows(o) {
+      const dealer = (state.dealers || []).find(d => d.id === o.dealerId || d.name === o.dealerName) || {};
+      const disc = Number(dealer.discountPct) || 0;
       if (Array.isArray(o.items) && o.items.length) {
         return o.items.map(it => {
           const gst = it.gstPct !== undefined ? Number(it.gstPct) : 18;
-          const rate = Number(it.rate) || 0;
           const qty = Number(it.qty) || 1;
+          let rate = Number(it.rate) || 0;
+          if (!rate) {
+            const inv = (state.inventory || []).find(s => s.id === it.skuId || s.name.toLowerCase() === String(it.skuName || '').toLowerCase());
+            if (inv) rate = discountedRate(inv.rate, disc);
+          }
           return { name: it.skuName || it.name || 'Item', qty, rate, gst, total: Math.round(rate * qty * (1 + gst / 100)) };
         });
       }
@@ -1533,12 +1548,16 @@
           const name = m ? m[2].trim() : p;
           const gst = m && m[3] ? Number(m[3]) : 18;
           const inv = (state.inventory || []).find(s => s.name.toLowerCase() === name.toLowerCase());
-          const rate = inv ? Number(inv.rate) : 0;
+          const rate = inv ? discountedRate(inv.rate, disc) : 0;
           const lineTotal = rate ? Math.round(rate * qty * (1 + gst / 100)) : null;
           return { name, qty, rate, gst, total: lineTotal };
         });
       }
-      return [{ name: raw || 'Order Item', qty: Number(o.qty) || 1, rate: 0, gst: 18, total: Number(o.total) || 0 }];
+      const qty = Number(o.qty) || 1;
+      const inv = (state.inventory || []).find(s => s.id === o.skuId || s.name.toLowerCase() === raw.toLowerCase());
+      const gst = Number(inv?.gstPct ?? 18);
+      const rate = inv ? discountedRate(inv.rate, disc) : Math.round((Number(o.total) || 0) / (qty * (1 + gst / 100)));
+      return [{ name: raw || 'Order Item', qty, rate, gst, total: Number(o.total) || 0 }];
     }
 
     function openA5OrderVoucher(o, autoPrint = false) {
@@ -1579,6 +1598,7 @@
               <th class="p-1.5 text-left">#</th>
               <th class="p-1.5 text-left">Product</th>
               <th class="p-1.5 text-center">Qty</th>
+              <th class="p-1.5 text-right">Rate (₹)</th>
               <th class="p-1.5 text-center">GST</th>
               <th class="p-1.5 text-right">Amount</th>
             </tr>
@@ -1589,6 +1609,7 @@
                 <td class="p-1.5">${idx + 1}</td>
                 <td class="p-1.5 font-semibold">${esc(r.name)}</td>
                 <td class="p-1.5 text-center">${r.qty}</td>
+                <td class="p-1.5 text-right">${r.rate ? formatINR(r.rate) : '—'}</td>
                 <td class="p-1.5 text-center">${r.gst}%</td>
                 <td class="p-1.5 text-right font-bold">${r.total != null ? formatINR(r.total) : '—'}</td>
               </tr>
@@ -1596,7 +1617,7 @@
           </tbody>
           <tfoot>
             <tr class="bg-slate-100 border border-slate-300 font-extrabold text-xs">
-              <td colspan="2" class="p-1.5">Total Qty: ${o.qty} units</td>
+              <td colspan="3" class="p-1.5">Total Qty: ${o.qty} units</td>
               <td colspan="2" class="p-1.5 text-right">Grand Total:</td>
               <td class="p-1.5 text-right">${formatINR(o.total)}</td>
             </tr>
@@ -1739,8 +1760,9 @@
                     <thead class="bg-slate-900 text-slate-400 text-[10px] uppercase">
                       <tr>
                         <th class="px-2.5 py-1.5">Product</th>
-                        <th class="px-2 py-1.5 text-center">Qty</th>
-                        <th class="px-2 py-1.5 text-center">GST</th>
+                        <th class="px-1.5 py-1.5 text-center">Qty</th>
+                        <th class="px-1.5 py-1.5 text-right">Rate</th>
+                        <th class="px-1.5 py-1.5 text-center">GST</th>
                         <th class="px-2.5 py-1.5 text-right">Amount</th>
                       </tr>
                     </thead>
@@ -1748,16 +1770,17 @@
                       ${rows.map(r => `
                         <tr>
                           <td class="px-2.5 py-1.5 font-medium">${esc(r.name)}</td>
-                          <td class="px-2 py-1.5 text-center font-bold">${r.qty}</td>
-                          <td class="px-2 py-1.5 text-center text-sky-300">${r.gst}%</td>
+                          <td class="px-1.5 py-1.5 text-center font-bold">${r.qty}</td>
+                          <td class="px-1.5 py-1.5 text-right text-slate-300">${r.rate ? formatINR(r.rate) : '—'}</td>
+                          <td class="px-1.5 py-1.5 text-center text-sky-300">${r.gst}%</td>
                           <td class="px-2.5 py-1.5 text-right font-semibold">${r.total != null ? formatINR(r.total) : '—'}</td>
                         </tr>
                       `).join('')}
                     </tbody>
                     <tfoot class="bg-slate-900/70 border-t border-slate-800 text-[11px]">
                       <tr>
-                        <td colspan="2" class="px-2.5 py-1.5 text-slate-400">Qty: <strong class="text-white">${o.qty}</strong> · ${esc(o.transporter || 'TBD')}${o.lr ? ' · LR: <strong class="text-amber-300">' + esc(o.lr) + '</strong>' : ''}</td>
-                        <td class="px-2 py-1.5 text-right text-slate-400">Total:</td>
+                        <td colspan="3" class="px-2.5 py-1.5 text-slate-400">Qty: <strong class="text-white">${o.qty}</strong> · ${esc(o.transporter || 'TBD')}${o.lr ? ' · LR: <strong class="text-amber-300">' + esc(o.lr) + '</strong>' : ''}</td>
+                        <td class="px-1.5 py-1.5 text-right text-slate-400">Total:</td>
                         <td class="px-2.5 py-1.5 text-right font-extrabold text-amber-400">${formatINR(o.total)}</td>
                       </tr>
                     </tfoot>
@@ -2825,6 +2848,7 @@
                       </div>
                       <p class="text-base font-extrabold text-emerald-400">${formatINR(finalRate)}</p>
                     ` : `<p class="text-base font-extrabold text-amber-400">${formatINR(s.rate)}</p>`}
+                    <p class="text-[10px] text-sky-300 font-semibold">+ ${Number(s.gstPct ?? 18)}% GST (Fixed by Owner)</p>
                   </div>
                   <div class="flex items-center gap-2">
                     <button type="button" data-cart-sku="${s.id}" data-cart-delta="-5" class="btn-cart-adj w-8 h-8 rounded-lg bg-slate-800 text-white font-bold">-5</button>
@@ -3271,7 +3295,13 @@
       document.getElementById('orderSkuId').innerHTML = state.inventory.map(s => `<option value="${s.id}">${esc(s.code)} — ${esc(s.name)} (${formatINR(s.rate)} · ${Number(s.gstPct ?? 18)}% GST)</option>`).join('');
       const firstSku = state.inventory[0];
       const gstInp = document.getElementById('orderGstPct');
-      if (gstInp && firstSku) gstInp.value = Number(firstSku.gstPct ?? 18);
+      if (gstInp) {
+        if (firstSku) gstInp.value = Number(firstSku.gstPct ?? 18);
+        const isOwner = session.role === 'owner';
+        gstInp.readOnly = !isOwner;
+        gstInp.disabled = !isOwner;
+        gstInp.title = isOwner ? 'Owner can override GST %' : 'GST % is locked by Owner';
+      }
       updateOrderPreview();
       openModal('orderModal');
     }
@@ -3605,6 +3635,22 @@
         return;
       }
 
+      const saveGstBtn = e.target.closest('.btn-save-sku-gst');
+      if (saveGstBtn) {
+        if (session.role !== 'owner') return showToast('Only Owner can modify product GST rates.', 'error');
+        const skuId = saveGstBtn.dataset.saveGst;
+        const cardOrRow = saveGstBtn.closest('div.glass-card, tr');
+        const inp = cardOrRow?.querySelector(`input[data-gst-input="${skuId}"]`);
+        const newGst = Math.max(0, Math.min(100, Number(inp?.value ?? 18)));
+        const sku = (state.inventory || []).find(x => x.id === skuId);
+        if (sku) {
+          sku.gstPct = newGst;
+          saveState();
+          renderNavAndMain();
+          showToast(`${sku.code} GST updated to ${newGst}%`);
+        }
+        return;
+      }
       const stockBtn = e.target.closest('.btn-stock-adj');
       if (stockBtn && session.role === 'owner') {
         const sku = state.inventory.find(x => x.id === stockBtn.dataset.stockId);
@@ -4052,7 +4098,7 @@
       const itemsToProcess = orderCart.length ? orderCart : [{
         skuId: document.getElementById('orderSkuId').value,
         qty: Math.max(1, Number(document.getElementById('orderQty').value) || 1),
-        gstPct: Math.max(0, Number(document.getElementById('orderGstPct')?.value ?? 18))
+        gstPct: session.role === 'owner' ? Math.max(0, Number(document.getElementById('orderGstPct')?.value ?? 18)) : undefined
       }];
       let totalRaw = 0;
       let totalQty = 0;
@@ -4206,6 +4252,28 @@
       downloadFile('vcontrol_service_tickets.csv', csv, 'text/csv');
     });
 
+    document.getElementById('btnExportOrdersTallyCsv')?.addEventListener('click', () => {
+      const approved = (state.orders || []).filter(o => o.status !== 'Pending');
+      if (!approved.length) return showToast('No approved orders to export yet.', 'error');
+      const rows = [['Voucher Date', 'Voucher Type', 'Voucher No', 'Party Name', 'GSTIN', 'Item Name', 'Qty', 'Rate', 'GST %', 'Taxable Value', 'GST Amount', 'Total Amount', 'Payment Status', 'UTR Ref', 'Transporter', 'LR No']];
+      approved.forEach(o => {
+        const d = (state.dealers || []).find(x => x.id === o.dealerId || x.name === o.dealerName) || {};
+        getOrderLineRows(o).forEach(r => {
+          const taxable = Math.round((Number(r.rate) || 0) * (Number(r.qty) || 1));
+          const gstAmt = Math.round(taxable * ((Number(r.gst) || 18) / 100));
+          const lineTotal = r.total != null ? r.total : (taxable + gstAmt);
+          rows.push([
+            formatDateIN(o.date), 'Sales', o.id, o.dealerName, d.gstin || '',
+            r.name, r.qty, r.rate || 0, r.gst, taxable, gstAmt, lineTotal,
+            o.paymentStatus || 'Credit', o.paymentRef || '', o.transporter || '', o.lr || ''
+          ]);
+        });
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile('vcontrol_tally_orders.csv', csv, 'text/csv');
+      showToast(`Exported ${approved.length} approved order(s) for TallyPrime!`);
+    });
+
     document.getElementById('btnExportJson').addEventListener('click', () => {
       downloadFile('vcontrol_electric_backup.json', JSON.stringify(state, null, 2), 'application/json');
     });
@@ -4220,23 +4288,77 @@
           if (f.name.endsWith('.json')) {
             const p = JSON.parse(text);
             if (Array.isArray(p.dealers)) { state = p; saveState(); closeModal('settingsModal'); renderNavAndMain(); showToast('Backup restored.'); return; }
-          } else if (f.name.endsWith('.csv')) {
-            const lines = text.trim().split(/\r?\n/).slice(1);
-            let added = 0;
-            lines.forEach(line => {
-              const c = line.split(',').map(x => x.replace(/^"|"$/g, '').trim());
-              if (c.length >= 4 && c[0]) {
-                state.dealers.unshift({
-                  id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
-                  name: c[0], proprietor: c[1] || '', city: c[2] || '', phone: c[3] || '',
-                  gstin: c[4] || '', transporter: c[5] || '', assignedTo: c[6] || 'Suresh',
-                  limit: Number(c[7]) || 100000, due: Number(c[8]) || 0, aging: Number(c[9]) || 0,
-                  pin: String(6001 + state.dealers.length)
-                });
-                added++;
+          } else if (f.name.toLowerCase().endsWith('.csv')) {
+            const parseCsvLine = (row) => {
+              const out = []; let cur = ''; let inQ = false;
+              for (let i = 0; i < row.length; i++) {
+                const ch = row[i];
+                if (ch === '"' && row[i + 1] === '"') { cur += '"'; i++; }
+                else if (ch === '"') inQ = !inQ;
+                else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+                else cur += ch;
               }
-            });
-            if (added > 0) { saveState(); closeModal('settingsModal'); renderNavAndMain(); showToast(`Imported ${added} dealer(s) from CSV!`); return; }
+              out.push(cur.trim());
+              return out;
+            };
+            const rawLines = text.trim().split(/\r?\n/).filter(Boolean);
+            if (rawLines.length < 2) return showToast('CSV has no data rows.', 'error');
+            const headers = parseCsvLine(rawLines[0]).map(h => h.toLowerCase());
+            const isInventoryCsv = headers.some(h => h.includes('sku') || h.includes('code') || h.includes('stock') || h.includes('item'));
+            const rows = rawLines.slice(1).map(parseCsvLine);
+            let updated = 0, added = 0;
+
+            if (isInventoryCsv) {
+              rows.forEach(c => {
+                if (!c[0] && !c[1]) return;
+                const code = c[0] || ('VC-' + Math.floor(100 + Math.random() * 900));
+                const name = c[1] || code;
+                const existing = (state.inventory || []).find(s => s.code.toLowerCase() === code.toLowerCase() || s.name.toLowerCase() === name.toLowerCase());
+                if (existing) {
+                  if (c[2]) existing.category = c[2];
+                  if (c[3] !== undefined && c[3] !== '') existing.cost = Number(c[3]) || existing.cost;
+                  if (c[4] !== undefined && c[4] !== '') existing.rate = Number(c[4]) || existing.rate;
+                  if (c[5] !== undefined && c[5] !== '') existing.gstPct = Number(c[5]) ?? existing.gstPct;
+                  if (c[6] !== undefined && c[6] !== '') existing.stock = Number(c[6]) ?? existing.stock;
+                  updated++;
+                } else {
+                  state.inventory.push({
+                    id: 'sku' + Date.now() + Math.random().toString(36).slice(2, 5),
+                    code, name, category: c[2] || 'General',
+                    cost: Number(c[3]) || 0, rate: Number(c[4]) || 0,
+                    gstPct: c[5] !== undefined && c[5] !== '' ? Number(c[5]) : 18,
+                    stock: Number(c[6]) || 0, reorder: Number(c[7]) || 10
+                  });
+                  added++;
+                }
+              });
+              if (updated + added > 0) { saveState(); closeModal('settingsModal'); renderNavAndMain(); showToast(`Tally Stock Sync: ${updated} updated, ${added} added!`); return; }
+            } else {
+              rows.forEach(c => {
+                if (!c[0]) return;
+                const existing = (state.dealers || []).find(d => d.name.toLowerCase() === c[0].toLowerCase());
+                if (existing) {
+                  if (c[1]) existing.proprietor = c[1];
+                  if (c[2]) existing.city = c[2];
+                  if (c[3]) existing.phone = c[3];
+                  if (c[4]) existing.gstin = c[4];
+                  if (c[7] !== undefined && c[7] !== '') existing.limit = Number(c[7]) || existing.limit;
+                  if (c[8] !== undefined && c[8] !== '') existing.due = Number(c[8]) ?? existing.due;
+                  if (c[9] !== undefined && c[9] !== '') existing.aging = Number(c[9]) ?? existing.aging;
+                  updated++;
+                } else {
+                  state.dealers.unshift({
+                    id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
+                    name: c[0], proprietor: c[1] || '', city: c[2] || '', phone: c[3] || '',
+                    gstin: c[4] || '', transporter: c[5] || '', assignedTo: c[6] || 'Suresh',
+                    limit: Number(c[7]) || 100000, due: Number(c[8]) || 0, aging: Number(c[9]) || 0,
+                    pin: String(6001 + state.dealers.length), discountPct: 0
+                  });
+                  added++;
+                }
+              });
+              if (updated + added > 0) { saveState(); closeModal('settingsModal'); renderNavAndMain(); showToast(`Tally Dealer Sync: ${updated} updated, ${added} added!`); return; }
+            }
           }
           showToast('Invalid file format.', 'error');
         } catch (err) { showToast('Import failed.', 'error'); }
@@ -4558,7 +4680,7 @@
         const skuId = document.getElementById('orderSkuId')?.value;
         const qty = Math.max(1, Number(document.getElementById('orderQty')?.value) || 1);
         const s = state.inventory.find(x => x.id === skuId);
-        const gstPct = Math.max(0, Number(document.getElementById('orderGstPct')?.value ?? (s?.gstPct ?? 18)));
+        const gstPct = session.role === 'owner' ? Math.max(0, Number(document.getElementById('orderGstPct')?.value ?? (s?.gstPct ?? 18))) : Number(s?.gstPct ?? 18);
         if (!skuId) return;
         const existing = orderCart.find(x => x.skuId === skuId && Number(x.gstPct) === gstPct);
         if (existing) existing.qty += qty;
