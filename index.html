@@ -17,6 +17,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- A5 Print / Save PDF Modal -->
+  <div id="a5PrintModal" class="fixed inset-0 z-[70] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-[580px] space-y-3 my-4">
+      <div class="no-print flex items-center justify-between gap-2 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5">
+        <span class="text-xs font-bold text-amber-300">A5 Print / Save as PDF (148 × 210 mm)</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnTriggerA5Print" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Print / Save A5 PDF</button>
+          <button type="button" data-close-modal="a5PrintModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200">Close</button>
+        </div>
+      </div>
+      <div id="a5PrintSheet" class="bg-white text-slate-900 rounded-xl shadow-2xl p-5 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       theme: {
@@ -44,6 +58,13 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0B1120; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    @media print {
+      body > *:not(#a5PrintModal) { display: none !important; }
+      #a5PrintModal { position: static !important; inset: auto !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      #a5PrintModal .no-print { display: none !important; }
+      #a5PrintSheet { box-shadow: none !important; border-radius: 0 !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; }
+      @page { size: A5; margin: 8mm; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -57,7 +78,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.24</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.25</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1169,10 +1190,14 @@
                 ${t.notes ? `<p class="text-[11px] text-slate-400 line-clamp-2">${esc(t.notes)}</p>` : ''}
                 ${t.status === 'Pending Approval' ? `
                   <div class="flex items-center gap-2 pt-1">
-                    <button type="button" data-tour-approve="${esc(t.id)}" data-tour-state="Approved" class="btn-tour-decision flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve TA/DA</button>
+                    <button type="button" data-tour-approve="${esc(t.id)}" data-tour-state="Approved" class="btn-tour-decision flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve TA/DA &amp; A5 PDF</button>
                     <button type="button" data-tour-approve="${esc(t.id)}" data-tour-state="Rejected" class="btn-tour-decision px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Reject</button>
                   </div>
-                ` : ''}
+                ` : (t.status === 'Approved' ? `
+                  <div class="pt-1">
+                    <button type="button" data-print-tour="${esc(t.id)}" class="btn-print-tour px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30">Print A5 TA/DA PDF</button>
+                  </div>
+                ` : '')}
               </div>
             `).join('') : '<p class="text-xs text-slate-400 py-4 text-center md:col-span-2">No tour visit reports submitted yet.</p>'}
           </div>
@@ -1483,6 +1508,187 @@
     }
 
     // ==================== ORDERS & DISPATCH ====================
+    function getOrderLineRows(o) {
+      if (Array.isArray(o.items) && o.items.length) {
+        return o.items.map(it => {
+          const gst = it.gstPct !== undefined ? Number(it.gstPct) : 18;
+          const rate = Number(it.rate) || 0;
+          const qty = Number(it.qty) || 1;
+          return { name: it.skuName || it.name || 'Item', qty, rate, gst, total: Math.round(rate * qty * (1 + gst / 100)) };
+        });
+      }
+      const raw = String(o.skuName || '').trim();
+      const parts = raw.includes('×') ? raw.split(/,\s*(?=\d+×)/) : [raw];
+      if (parts.length > 1 || /^\d+×/.test(raw)) {
+        return parts.map(p => {
+          const m = p.match(/^(\d+)×\s*(.+?)(?:\s*\((\d+(?:\.\d+)?)%\s*GST\))?$/);
+          const qty = m ? Number(m[1]) : (Number(o.qty) || 1);
+          const name = m ? m[2].trim() : p;
+          const gst = m && m[3] ? Number(m[3]) : 18;
+          const inv = (state.inventory || []).find(s => s.name.toLowerCase() === name.toLowerCase());
+          const rate = inv ? Number(inv.rate) : 0;
+          const lineTotal = rate ? Math.round(rate * qty * (1 + gst / 100)) : null;
+          return { name, qty, rate, gst, total: lineTotal };
+        });
+      }
+      return [{ name: raw || 'Order Item', qty: Number(o.qty) || 1, rate: 0, gst: 18, total: Number(o.total) || 0 }];
+    }
+
+    function openA5OrderVoucher(o, autoPrint = false) {
+      const dealer = (state.dealers || []).find(d => d.id === o.dealerId || d.name === o.dealerName) || {};
+      const rows = getOrderLineRows(o);
+      const sheet = document.getElementById('a5PrintSheet');
+      if (!sheet) return;
+      sheet.innerHTML = `
+        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5">
+          <div>
+            <p class="text-base font-black tracking-tight text-slate-900">V-CONTROL ELECTRIC</p>
+            <p class="text-[11px] font-semibold text-slate-600">Nakshatra Marketing · Kalaburagi, KA</p>
+            <p class="text-[10px] text-slate-500">Helpline: ${esc(state.settings?.helpline || '+91 9886015571')} · UPI: ${esc(state.settings?.upiId || 'vcontrol.nakshatra@sbi')}</p>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Order Approved (A5)</span>
+            <p class="text-xs font-bold text-slate-900 mt-1">${esc(o.id)}</p>
+            <p class="text-[10px] text-slate-600">Date: ${esc(o.date)}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded border border-slate-200 text-[11px]">
+          <div>
+            <p class="text-[9px] font-bold uppercase text-slate-500">Dealer</p>
+            <p class="font-bold text-slate-900">${esc(o.dealerName)}</p>
+            ${dealer.city ? `<p class="text-slate-600">${esc(dealer.city)} · ${esc(dealer.phone || '')}</p>` : ''}
+            ${dealer.gstin ? `<p class="text-slate-600">GSTIN: ${esc(dealer.gstin)}</p>` : ''}
+          </div>
+          <div class="text-right">
+            <p class="text-[9px] font-bold uppercase text-slate-500">Dispatch &amp; Payment</p>
+            <p class="font-semibold text-slate-800">Transport: ${esc(o.transporter || 'TBD')}${o.lr ? ' · LR: ' + esc(o.lr) : ''}</p>
+            <p class="text-slate-600">Cartons: ${Number(o.cartons) || 1} · ${esc(o.paymentStatus || 'Credit Ledger')}</p>
+            <p class="text-emerald-700 font-bold">Stage: ${esc(o.status)}</p>
+          </div>
+        </div>
+        <table class="w-full border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="p-1.5 text-left">#</th>
+              <th class="p-1.5 text-left">Product</th>
+              <th class="p-1.5 text-center">Qty</th>
+              <th class="p-1.5 text-center">GST</th>
+              <th class="p-1.5 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 border border-slate-200">
+            ${rows.map((r, idx) => `
+              <tr>
+                <td class="p-1.5">${idx + 1}</td>
+                <td class="p-1.5 font-semibold">${esc(r.name)}</td>
+                <td class="p-1.5 text-center">${r.qty}</td>
+                <td class="p-1.5 text-center">${r.gst}%</td>
+                <td class="p-1.5 text-right font-bold">${r.total != null ? formatINR(r.total) : '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-100 border border-slate-300 font-extrabold text-xs">
+              <td colspan="2" class="p-1.5">Total Qty: ${o.qty} units</td>
+              <td colspan="2" class="p-1.5 text-right">Grand Total:</td>
+              <td class="p-1.5 text-right">${formatINR(o.total)}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="pt-5 flex items-end justify-between text-[10px] text-slate-600 border-t border-slate-200">
+          <span>Prepared By: __________________</span>
+          <div class="text-right">
+            <p class="font-bold text-slate-900">Nakshatra Marketing</p>
+            <p class="mt-4">Authorised Signatory</p>
+          </div>
+        </div>
+      `;
+      openModal('a5PrintModal');
+      if (autoPrint) setTimeout(() => window.print(), 250);
+    }
+
+    function openA5TourVoucher(t, autoPrint = false) {
+      const sheet = document.getElementById('a5PrintSheet');
+      if (!sheet) return;
+      const mainFare = Number(t.mainExpense ?? t.expense ?? 0);
+      const localFare = Number(t.localFare || 0);
+      const da = Number(t.fixedDA ?? state.fixedDailyDA ?? 250);
+      const lodge = Number(t.lodgeCharge || 0);
+      const grand = Number(t.expense) || (mainFare + localFare + da + lodge);
+      sheet.innerHTML = `
+        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5">
+          <div>
+            <p class="text-base font-black tracking-tight text-slate-900">V-CONTROL ELECTRIC</p>
+            <p class="text-[11px] font-semibold text-slate-600">Nakshatra Marketing · Field Tour &amp; TA/DA Voucher</p>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">TA/DA Approved (A5)</span>
+            <p class="text-xs font-bold text-slate-900 mt-1">${esc(t.id)}</p>
+            <p class="text-[10px] text-slate-600">Date: ${esc(t.date)}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded border border-slate-200 text-[11px]">
+          <div class="space-y-0.5">
+            <p><span class="text-slate-500">Employee:</span> <strong class="text-slate-900">${esc(t.employee)}</strong></p>
+            <p><span class="text-slate-500">Route:</span> <strong>${esc(t.route || (t.fromPlace + ' → ' + t.toPlace))}</strong></p>
+            <p><span class="text-slate-500">Mode:</span> <strong>${esc(t.travelMode || 'Field')} (${Number(t.km) || 0} km)</strong></p>
+          </div>
+          <div class="space-y-0.5 text-right">
+            <p><span class="text-slate-500">Visited:</span> <strong>${esc(t.dealerName)}</strong></p>
+            <p><span class="text-slate-500">Outcome:</span> <strong>${esc(t.purpose)} (${formatINR(t.businessAmt)})</strong></p>
+            <p><span class="text-slate-500">GPS:</span> <strong>${esc(t.gps || 'Verified')}</strong></p>
+          </div>
+        </div>
+        <table class="w-full border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="p-1.5 text-left">Expense Head</th>
+              <th class="p-1.5 text-left">Details</th>
+              <th class="p-1.5 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 border border-slate-200">
+            <tr>
+              <td class="p-1.5 font-semibold">Main Route Fare / Fuel</td>
+              <td class="p-1.5 text-slate-600">${esc(t.travelMode || 'Field')} (${Number(t.km) || 0} km)</td>
+              <td class="p-1.5 text-right font-semibold">${formatINR(mainFare)}</td>
+            </tr>
+            <tr>
+              <td class="p-1.5 font-semibold">Local Last-Mile Travel</td>
+              <td class="p-1.5 text-slate-600">${esc(t.localMode || 'None')}${t.localFrom ? ' (' + esc(t.localFrom) + ' → ' + esc(t.localTo) + ')' : ''}</td>
+              <td class="p-1.5 text-right font-semibold">${formatINR(localFare)}</td>
+            </tr>
+            <tr>
+              <td class="p-1.5 font-semibold">Fixed Daily Allowance (DA)</td>
+              <td class="p-1.5 text-slate-600">Owner-Locked Rate</td>
+              <td class="p-1.5 text-right font-semibold">${formatINR(da)}</td>
+            </tr>
+            <tr>
+              <td class="p-1.5 font-semibold">Night Stay / Lodge</td>
+              <td class="p-1.5 text-slate-600">${t.lodgeStay ? 'Overnight Stay' : 'Same-Day Return'}</td>
+              <td class="p-1.5 text-right font-semibold">${formatINR(lodge)}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-100 border border-slate-300 font-extrabold text-xs">
+              <td colspan="2" class="p-1.5 text-right">Total Approved TA/DA Payable:</td>
+              <td class="p-1.5 text-right">${formatINR(grand)}</td>
+            </tr>
+          </tfoot>
+        </table>
+        ${t.notes ? `<p class="text-[10px] text-slate-600 bg-slate-50 p-2 rounded border border-slate-200"><strong>Notes:</strong> ${esc(t.notes)}</p>` : ''}
+        <div class="pt-5 flex items-end justify-between text-[10px] text-slate-600 border-t border-slate-200">
+          <span>Employee Sign: __________________</span>
+          <div class="text-right">
+            <p class="font-bold text-slate-900">Approved By: Owner</p>
+            <p class="mt-4">Authorised Signatory</p>
+          </div>
+        </div>
+      `;
+      openModal('a5PrintModal');
+      if (autoPrint) setTimeout(() => window.print(), 250);
+    }
+
     function viewOrders() {
       const badge = {
         Pending: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
@@ -1491,44 +1697,78 @@
         Dispatched: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
         Delivered: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
       };
+      const canApprove = session.role === 'owner' || session.role === 'accounts';
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white">Orders & Transport Dispatch</h2>
-            <p class="text-xs text-slate-400">Approve dealer orders, enter LR/Cartons, and copy WhatsApp dispatch slips</p>
+            <p class="text-xs text-slate-400">Approve dealer orders (auto-opens A5 PDF), enter LR/Cartons, and copy WhatsApp slips</p>
           </div>
           <button type="button" class="btn-open-order inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">
             <i data-lucide="plus-circle" class="w-4 h-4"></i> New Order
           </button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${state.orders.map(o => `
-            <div class="glass-card rounded-2xl p-4 space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="font-mono text-xs font-bold text-amber-400">${esc(o.id)}</span>
-                    <span class="text-xs text-slate-400">${esc(o.date)}</span>
-                    ${o.creditFlag ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">Credit Gate</span>' : ''}
+          ${state.orders.map(o => {
+            const rows = getOrderLineRows(o);
+            return `
+              <div class="glass-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-amber-400">${esc(o.id)}</span>
+                      <span class="text-xs text-slate-400">${esc(o.date)}</span>
+                      ${o.creditFlag ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">Credit Gate</span>' : ''}
+                      ${o.paymentStatus ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${String(o.paymentStatus).includes('Paid') ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">${esc(o.paymentStatus)}</span>` : ''}
+                    </div>
+                    <h3 class="text-sm font-bold text-white mt-0.5">${esc(o.dealerName)}</h3>
                   </div>
-                  <h3 class="text-sm font-bold text-white mt-0.5">${esc(o.dealerName)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badge[o.status] || 'bg-slate-800 text-slate-300'}">${esc(o.status)}</span>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badge[o.status] || 'bg-slate-800 text-slate-300'}">${esc(o.status)}</span>
-              </div>
-              <div class="text-xs text-slate-300 bg-slate-900/80 rounded-xl p-3 space-y-1 border border-slate-800">
-                <p class="font-medium text-white">${esc(o.skuName)}</p>
-                <div class="flex items-center justify-between text-slate-400">
-                  <span>Qty: <strong class="text-slate-200">${o.qty} units</strong></span>
-                  <span>Total (incl. GST): <strong class="text-amber-400">${formatINR(o.total)}</strong></span>
+
+                <!-- Mini Table inside Order Box -->
+                <div class="rounded-xl bg-slate-950/90 border border-slate-800 overflow-hidden">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-900 text-slate-400 text-[10px] uppercase">
+                      <tr>
+                        <th class="px-2.5 py-1.5">Product</th>
+                        <th class="px-2 py-1.5 text-center">Qty</th>
+                        <th class="px-2 py-1.5 text-center">GST</th>
+                        <th class="px-2.5 py-1.5 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/80 text-slate-200">
+                      ${rows.map(r => `
+                        <tr>
+                          <td class="px-2.5 py-1.5 font-medium">${esc(r.name)}</td>
+                          <td class="px-2 py-1.5 text-center font-bold">${r.qty}</td>
+                          <td class="px-2 py-1.5 text-center text-sky-300">${r.gst}%</td>
+                          <td class="px-2.5 py-1.5 text-right font-semibold">${r.total != null ? formatINR(r.total) : '—'}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                    <tfoot class="bg-slate-900/70 border-t border-slate-800 text-[11px]">
+                      <tr>
+                        <td colspan="2" class="px-2.5 py-1.5 text-slate-400">Qty: <strong class="text-white">${o.qty}</strong> · ${esc(o.transporter || 'TBD')}${o.lr ? ' · LR: <strong class="text-amber-300">' + esc(o.lr) + '</strong>' : ''}</td>
+                        <td class="px-2 py-1.5 text-right text-slate-400">Total:</td>
+                        <td class="px-2.5 py-1.5 text-right font-extrabold text-amber-400">${formatINR(o.total)}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
                 </div>
-                <p class="text-slate-400">Transport: <strong class="text-slate-200">${esc(o.transporter || 'TBD')}</strong> ${o.lr ? '· LR: <strong class="text-amber-300">' + esc(o.lr) + '</strong>' : ''}</p>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button type="button" data-slip-id="${o.id}" class="btn-copy-slip text-xs font-semibold text-emerald-400 hover:text-emerald-300">Copy WhatsApp Slip</button>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${o.status === 'Pending' && canApprove
+                      ? `<button type="button" data-approve-order="${o.id}" class="btn-approve-order px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve &amp; A5 PDF</button>`
+                      : `<button type="button" data-print-order="${o.id}" class="btn-print-order px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30">A5 PDF</button>`}
+                    <button type="button" data-edit-dispatch="${o.id}" class="btn-edit-dispatch px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Update Stage / LR</button>
+                  </div>
+                </div>
               </div>
-              <div class="flex items-center justify-between gap-2 pt-1">
-                <button type="button" data-slip-id="${o.id}" class="btn-copy-slip text-xs font-semibold text-emerald-400 hover:text-emerald-300">Copy WhatsApp Slip</button>
-                <button type="button" data-edit-dispatch="${o.id}" class="btn-edit-dispatch px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Update Stage / LR</button>
-              </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       `;
     }
@@ -3480,10 +3720,44 @@
         return;
       }
 
+      if (e.target.closest('#btnTriggerA5Print')) {
+        window.print();
+        return;
+      }
+      const appOrder = e.target.closest('.btn-approve-order');
+      if (appOrder) {
+        const o = (state.orders || []).find(x => x.id === appOrder.dataset.approveOrder);
+        if (o) {
+          o.status = 'Approved';
+          saveState();
+          renderNavAndMain();
+          showToast(`Order ${o.id} approved!`);
+          openA5OrderVoucher(o, true);
+        }
+        return;
+      }
+      const prtOrder = e.target.closest('.btn-print-order');
+      if (prtOrder) {
+        const o = (state.orders || []).find(x => x.id === prtOrder.dataset.printOrder);
+        if (o) openA5OrderVoucher(o, false);
+        return;
+      }
+      const prtTour = e.target.closest('.btn-print-tour');
+      if (prtTour) {
+        const t = (state.tourReports || []).find(x => x.id === prtTour.dataset.printTour);
+        if (t) openA5TourVoucher(t, false);
+        return;
+      }
       const tourDec = e.target.closest('.btn-tour-decision');
       if (tourDec) {
         const t = (state.tourReports || []).find(x => x.id === tourDec.dataset.tourApprove);
-        if (t) { t.status = tourDec.dataset.tourState; saveState(); renderNavAndMain(); showToast(`Tour ${t.id} marked ${t.status}.`); }
+        if (t) {
+          t.status = tourDec.dataset.tourState;
+          saveState();
+          renderNavAndMain();
+          showToast(`Tour ${t.id} marked ${t.status}.`);
+          if (t.status === 'Approved') openA5TourVoucher(t, true);
+        }
         return;
       }
 
