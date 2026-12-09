@@ -128,17 +128,27 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold text-white">V-CONTROL ELECTRIC Login</h3>
-          <p class="text-xs text-slate-400">Enter your 4-digit PIN to open your department or dealer portal</p>
+          <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
+      <div id="loginLockoutBanner" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold"></div>
+
       <form id="pinLoginForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">4-Digit Access PIN</label>
-          <input id="pinInput" type="password" inputmode="numeric" maxlength="6" required placeholder="Enter your 4-digit PIN" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-amber-500/40 text-center text-xl font-mono tracking-[0.4em] text-amber-300 focus:outline-none focus:border-amber-400" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Registered 10-Digit Mobile Number</label>
+          <input id="loginMobileInput" type="tel" inputmode="numeric" maxlength="14" placeholder="e.g. 9886015571" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-amber-400" />
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Unlock Portal</button>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-medium text-slate-300">Password (Owner/Accounts) or 6-Digit PIN</label>
+            <button id="btnTogglePinVis" type="button" class="text-[11px] text-amber-400 hover:text-amber-300 font-semibold">Show</button>
+          </div>
+          <input id="pinInput" type="password" maxlength="32" required placeholder="Enter Password or 6-Digit PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-wider text-amber-300 focus:outline-none focus:border-amber-400" />
+        </div>
+        <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Unlock Portal</button>
+        <p class="text-[11px] text-slate-400 text-center">Protected by 5-attempt / 15-minute lockout</p>
       </form>
 
       <div id="loggedInSessionBox" class="hidden pt-2 border-t border-slate-800 flex items-center justify-between">
@@ -147,6 +157,42 @@
       </div>
 
 
+    </div>
+  </div>
+
+
+  <!-- MODAL: OWNER SECURITY & PASSWORD -->
+  <div id="ownerSecurityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Owner Account Security</h3>
+          <p class="text-xs text-slate-400">Set your registered mobile &amp; strong password (8+ chars, letters + numbers)</p>
+        </div>
+        <button data-close-modal="ownerSecurityModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="ownerSecurityForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Current PIN / Password *</label>
+          <input id="secCurrentPin" type="password" required placeholder="Enter current PIN or password" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Owner Registered 10-Digit Mobile *</label>
+          <input id="secOwnerMobile" type="tel" inputmode="numeric" required placeholder="e.g. 9886015571" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">New Strong Password (8+ chars, letters &amp; numbers) *</label>
+          <input id="secNewPassword" type="password" required minlength="8" placeholder="e.g. Vcontrol2026" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-sm text-amber-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Confirm New Password *</label>
+          <input id="secConfirmPassword" type="password" required minlength="8" placeholder="Re-enter new password" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close-modal="ownerSecurityModal" type="button" class="px-4 py-2 rounded-lg text-sm bg-slate-800 text-slate-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Update Security</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -223,8 +269,8 @@
             <input id="approveLimit" type="number" min="0" value="50000" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Dealer Login PIN</label>
-            <input id="approvePin" type="text" maxlength="6" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-300" />
+            <label class="block text-xs font-medium text-slate-300 mb-1">Dealer 6-Digit Login PIN</label>
+            <input id="approvePin" type="text" inputmode="numeric" maxlength="6" required placeholder="e.g. 482917" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-300" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -291,8 +337,8 @@
             <select id="dealerAssignedTo" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Dealer Login PIN</label>
-            <input id="dealerPin" type="text" maxlength="6" placeholder="e.g. 6006" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-300" />
+            <label class="block text-xs font-medium text-slate-300 mb-1">Dealer 6-Digit Login PIN</label>
+            <input id="dealerPin" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 482917" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-300" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-3">
@@ -1113,33 +1159,170 @@
       renderNavAndMain();
     }
 
-    function attemptPinLogin(pin) {
-      const clean = String(pin || '').trim();
-      const staff = (state.teamUsers || []).find(u => u.pin === clean);
+    const LOGIN_LOCK_KEY = 'vcontrol_login_lock_v1';
+    const MAX_LOGIN_ATTEMPTS = 5;
+    const LOCKOUT_MS = 15 * 60 * 1000;
+
+    function normPhone10(p) {
+      const d = String(p || '').replace(/\D/g, '');
+      return d.length >= 10 ? d.slice(-10) : d;
+    }
+
+    function isWeakPin(pin) {
+      const s = String(pin || '').trim();
+      if (/^(\d)\1+$/.test(s)) return true;
+      const weak = new Set(['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','4321','000000','111111','222222','333333','444444','555555','666666','777777','888888','999999','123456','654321','123123','112233','102030']);
+      return weak.has(s);
+    }
+
+    function isStrongPassword(pw) {
+      const s = String(pw || '').trim();
+      return s.length >= 8 && /[A-Za-z]/.test(s) && /[0-9]/.test(s);
+    }
+
+    function validateRoleCredential(role, secret) {
+      const s = String(secret || '').trim();
+      if (role === 'owner' || role === 'accounts') {
+        if (!isStrongPassword(s)) return 'Owner & Accounts require a strong password (8+ chars with letters & numbers).';
+        return '';
+      }
+      if (!/^\d{6}$/.test(s)) return 'Sales, Service & Dealer accounts require a 6-digit numeric PIN.';
+      if (isWeakPin(s)) return 'PIN is too easy to guess (avoid repeated or 123456 patterns).';
+      return '';
+    }
+
+    function generateStrong6Pin() {
+      const used = new Set([
+        ...(state.teamUsers || []).map(u => String(u.pin || '')),
+        ...(state.dealers || []).map(d => String(d.pin || ''))
+      ]);
+      for (let k = 0; k < 50; k++) {
+        const cand = String(Math.floor(100000 + Math.random() * 900000));
+        if (!isWeakPin(cand) && !used.has(cand)) return cand;
+      }
+      return String(Math.floor(200000 + Math.random() * 799999));
+    }
+
+    function getLoginLockState() {
+      try {
+        const raw = localStorage.getItem(LOGIN_LOCK_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj.attempts === 'number') return obj;
+        }
+      } catch (e) {}
+      return { attempts: 0, lockedUntil: 0 };
+    }
+
+    function saveLoginLockState(obj) {
+      try { localStorage.setItem(LOGIN_LOCK_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function updateLockoutBanner() {
+      const banner = document.getElementById('loginLockoutBanner');
+      const btn = document.getElementById('btnLoginSubmit');
+      if (!banner) return false;
+      const st = getLoginLockState();
+      const rem = (st.lockedUntil || 0) - Date.now();
+      if (rem > 0) {
+        const mins = Math.ceil(rem / 60000);
+        banner.textContent = `Too many failed attempts. Login locked for ${mins} min(s).`;
+        banner.classList.remove('hidden');
+        if (btn) btn.disabled = true;
+        return true;
+      }
+      if (st.lockedUntil && rem <= 0) {
+        saveLoginLockState({ attempts: 0, lockedUntil: 0 });
+      }
+      banner.classList.add('hidden');
+      if (btn) btn.disabled = false;
+      return false;
+    }
+
+    function recordFailedLogin() {
+      const st = getLoginLockState();
+      st.attempts = (st.attempts || 0) + 1;
+      if (st.attempts >= MAX_LOGIN_ATTEMPTS) {
+        st.lockedUntil = Date.now() + LOCKOUT_MS;
+        saveLoginLockState(st);
+        updateLockoutBanner();
+        showToast('5 failed attempts — login locked for 15 minutes.', 'error');
+      } else {
+        saveLoginLockState(st);
+        const left = MAX_LOGIN_ATTEMPTS - st.attempts;
+        showToast(`Invalid Mobile or PIN/Password. ${left} attempt(s) left before lockout.`, 'error');
+      }
+    }
+
+    function attemptPinLogin(mobileRaw, secretRaw) {
+      if (updateLockoutBanner()) {
+        showToast('Login is temporarily locked. Please wait.', 'error');
+        return false;
+      }
+      const mobile10 = normPhone10(mobileRaw);
+      const clean = String(secretRaw || '').trim();
+      if (!clean) {
+        showToast('Enter your Password or PIN.', 'error');
+        return false;
+      }
+
+      // Match staff: require matching 10-digit mobile whenever phone is set on account
+      const staff = (state.teamUsers || []).find(u => {
+        if (u.pin !== clean) return false;
+        const uMob = normPhone10(u.phone);
+        if (uMob.length === 10) return uMob === mobile10;
+        return true; // legacy account without phone set yet (smooth upgrade)
+      });
+
       if (staff) {
         if (staff.active === false) {
           showToast('This account is disabled. Contact Owner.', 'error');
           return false;
         }
+        saveLoginLockState({ attempts: 0, lockedUntil: 0 });
+        updateLockoutBanner();
         applySession({ role: staff.role, name: staff.name, dealerId: null });
         closeModal('loginModal');
-        showToast(`Logged in as ${staff.name}`);
+        const needsUpgrade = (staff.role === 'owner' || staff.role === 'accounts')
+          ? (!isStrongPassword(staff.pin) || normPhone10(staff.phone).length !== 10)
+          : (normPhone10(staff.phone).length !== 10);
+        if (needsUpgrade && staff.role === 'owner') {
+          showToast(`Logged in as ${staff.name}. Tip: Set your mobile & strong password in Account Security.`);
+        } else {
+          showToast(`Logged in as ${staff.name}`);
+        }
         return true;
       }
-      const dealer = (state.dealers || []).find(d => d.pin === clean);
+
+      // Match dealer: require matching 10-digit mobile whenever phone is set
+      const dealer = (state.dealers || []).find(d => {
+        if (d.pin !== clean) return false;
+        const dMob = normPhone10(d.phone);
+        if (dMob.length === 10) return dMob === mobile10;
+        return true;
+      });
+
       if (dealer) {
+        saveLoginLockState({ attempts: 0, lockedUntil: 0 });
+        updateLockoutBanner();
         applySession({ role: 'dealer', name: dealer.name, dealerId: dealer.id });
         closeModal('loginModal');
         showToast(`Welcome, ${dealer.name}!`);
         return true;
       }
-      showToast('Invalid PIN. Please check with Owner.', 'error');
+
+      recordFailedLogin();
       return false;
     }
 
     function renderQuickLogins() {
+      const mobEl = document.getElementById('loginMobileInput');
       const pinEl = document.getElementById('pinInput');
-      if (pinEl) pinEl.value = '';
+      if (mobEl) mobEl.value = '';
+      if (pinEl) { pinEl.value = ''; pinEl.type = 'password'; }
+      const visBtn = document.getElementById('btnTogglePinVis');
+      if (visBtn) visBtn.textContent = 'Show';
+      updateLockoutBanner();
       const sessBox = document.getElementById('loggedInSessionBox');
       if (session.role !== 'public') {
         sessBox.classList.remove('hidden');
@@ -1202,7 +1385,19 @@
       const overdueList = [...state.dealers].filter(d => Number(d.due) > 0).sort((a, b) => Number(b.aging) - Number(a.aging)).slice(0, 4);
       const lowSkus = state.inventory.filter(i => Number(i.stock) <= Number(i.reorder));
 
+      const ownerAcc = (state.teamUsers || []).find(u => u.role === 'owner') || {};
+      const ownerSecured = isStrongPassword(ownerAcc.pin) && normPhone10(ownerAcc.phone).length === 10;
       return `
+        <div class="glass-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border ${ownerSecured ? 'border-emerald-500/30' : 'border-amber-500/45 bg-amber-500/5'}">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="${ownerSecured ? 'shield-check' : 'shield-alert'}" class="w-5 h-5 ${ownerSecured ? 'text-emerald-400' : 'text-amber-400'} shrink-0"></i>
+            <div>
+              <p class="text-xs font-bold ${ownerSecured ? 'text-emerald-300' : 'text-amber-300'}">${ownerSecured ? 'Owner Security Active (Mobile + Strong Password)' : 'Security Upgrade Recommended: Set Your Mobile & Strong Password'}</p>
+              <p class="text-[11px] text-slate-400">${ownerSecured ? `Registered Mobile: ${esc(ownerAcc.phone)} · 5-attempt lockout enabled` : 'Replace default 4-digit PIN with an 8+ character password (letters + numbers) & 10-digit mobile'}</p>
+            </div>
+          </div>
+          <button type="button" class="btn-open-owner-security shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold ${ownerSecured ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">Change My Password</button>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           ${kpiCard('Total Receivables', formatINR(totalDue), `${overdueCnt} dealer(s) > 30 days`, 'text-amber-400', 'indian-rupee')}
           ${kpiCard('Warehouse Stock Value', formatINR(stockVal), `${state.inventory.length} active V-CONTROL SKUs`, 'text-emerald-400', 'boxes')}
@@ -2180,12 +2375,12 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Login PIN (4+ digits) *</label>
-                <input id="newEmpPin" type="text" required minlength="4" placeholder="e.g. 6666" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-mono" />
+                <label class="block text-[11px] text-slate-400 mb-1">6-Digit PIN / Accounts Password *</label>
+                <input id="newEmpPin" type="text" required minlength="6" placeholder="6-digit PIN (or 8+ pw for Accounts)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-mono" />
               </div>
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Mobile / WhatsApp</label>
-                <input id="newEmpPhone" type="text" placeholder="10-digit mobile" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <label class="block text-[11px] text-slate-400 mb-1">10-Digit Mobile (Login ID) *</label>
+                <input id="newEmpPhone" type="tel" required placeholder="10-digit mobile" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Territory / Region</label>
@@ -2276,7 +2471,7 @@
                       <input type="text" value="${esc(u.name)}" class="emp-fld-name w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
                     </div>
                     <div>
-                      <label class="block text-[10px] text-slate-400 mb-0.5">Login PIN</label>
+                      <label class="block text-[10px] text-slate-400 mb-0.5">${(u.role === 'owner' || u.role === 'accounts') ? 'Password (8+ A-Z & 0-9)' : '6-Digit Login PIN'}</label>
                       <input type="text" value="${esc(u.pin)}" class="emp-fld-pin w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono font-bold text-amber-300" />
                     </div>
                     <div>
@@ -3529,7 +3724,42 @@
 
     document.getElementById('pinLoginForm').addEventListener('submit', e => {
       e.preventDefault();
-      attemptPinLogin(document.getElementById('pinInput').value);
+      attemptPinLogin(
+        document.getElementById('loginMobileInput')?.value || '',
+        document.getElementById('pinInput')?.value || ''
+      );
+    });
+
+    document.getElementById('btnTogglePinVis')?.addEventListener('click', () => {
+      const inp = document.getElementById('pinInput');
+      const btn = document.getElementById('btnTogglePinVis');
+      if (!inp || !btn) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    });
+
+    document.getElementById('ownerSecurityForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      if (session.role !== 'owner') return;
+      const owner = (state.teamUsers || []).find(u => u.role === 'owner');
+      if (!owner) return;
+      const cur = document.getElementById('secCurrentPin').value.trim();
+      const mob = normPhone10(document.getElementById('secOwnerMobile').value);
+      const pw1 = document.getElementById('secNewPassword').value.trim();
+      const pw2 = document.getElementById('secConfirmPassword').value.trim();
+      if (cur !== owner.pin) return showToast('Current PIN / Password is incorrect.', 'error');
+      if (mob.length !== 10) return showToast('Enter a valid 10-digit mobile number.', 'error');
+      const err = validateRoleCredential('owner', pw1);
+      if (err) return showToast(err, 'error');
+      if (pw1 !== pw2) return showToast('New passwords do not match.', 'error');
+      owner.phone = mob;
+      owner.pin = pw1;
+      saveState();
+      closeModal('ownerSecurityModal');
+      e.target.reset();
+      renderNavAndMain();
+      showToast('Owner mobile & strong password updated!');
     });
 
     document.getElementById('btnLogoutPublic').addEventListener('click', () => {
@@ -3732,7 +3962,7 @@
       if (e.target.closest('.btn-open-order')) { openOrderModal(); return; }
       if (e.target.closest('.btn-open-dealer')) {
         populateExecDropdown('dealerAssignedTo', 'Suresh');
-        document.getElementById('dealerPin').value = String(6001 + state.dealers.length);
+        document.getElementById('dealerPin').value = generateStrong6Pin();
         openModal('dealerModal');
         return;
       }
@@ -3744,6 +3974,15 @@
         return;
       }
       if (e.target.closest('.btn-open-sku')) { openModal('skuModal'); return; }
+      if (e.target.closest('.btn-open-owner-security')) {
+        const ownerAcc = (state.teamUsers || []).find(u => u.role === 'owner') || {};
+        const mobEl = document.getElementById('secOwnerMobile');
+        if (mobEl) mobEl.value = ownerAcc.phone || '';
+        document.getElementById('ownerSecurityForm')?.reset();
+        if (mobEl) mobEl.value = ownerAcc.phone || '';
+        openModal('ownerSecurityModal');
+        return;
+      }
       if (e.target.closest('.btn-open-offer')) { openModal('offerModal'); return; }
       if (e.target.closest('.btn-open-video')) { openModal('videoModal'); return; }
       if (e.target.closest('.btn-open-target')) { openModal('targetModal'); return; }
@@ -3755,7 +3994,7 @@
           document.getElementById('approveReqId').value = req.id;
           document.getElementById('approveDealerLabel').textContent = `${req.firm} (${req.city}) · ${req.source}`;
           populateExecDropdown('approveAssignedTo', req.source.includes('Mahesh') ? 'Mahesh' : 'Suresh');
-          document.getElementById('approvePin').value = String(6001 + state.dealers.length);
+          document.getElementById('approvePin').value = generateStrong6Pin();
           openModal('approveDealerModal');
         }
         return;
@@ -4139,9 +4378,12 @@
         const workDays = Math.max(1, Number(document.getElementById('newEmpWorkDays')?.value) || 26);
         const salesTarget = Math.max(0, Number(document.getElementById('newEmpSalesTgt')?.value) || 200000);
         const collectionTarget = Math.max(0, Number(document.getElementById('newEmpCollTgt')?.value) || 150000);
-        if (!name || !pin || pin.length < 4) return showToast('Enter employee name and a 4+ digit PIN.', 'error');
-        if ((state.teamUsers || []).some(u => u.pin === pin) || (state.dealers || []).some(d => d.pin === pin)) {
-          return showToast('That PIN is already used by another user or dealer.', 'error');
+        if (!name) return showToast('Enter employee name.', 'error');
+        if (normPhone10(phone).length !== 10) return showToast('Enter a valid 10-digit mobile number for login.', 'error');
+        const credErr = validateRoleCredential(role, pin);
+        if (credErr) return showToast(credErr, 'error');
+        if ((state.teamUsers || []).some(u => normPhone10(u.phone) === normPhone10(phone))) {
+          return showToast('That mobile number is already assigned to another employee.', 'error');
         }
         state.teamUsers = state.teamUsers || [];
         state.teamUsers.push({ id: 'u_' + Date.now(), name, role, pin, phone, active: true });
@@ -4319,7 +4561,9 @@
       if (!req) return;
       const assignedTo = document.getElementById('approveAssignedTo').value;
       const limit = Math.max(0, Number(document.getElementById('approveLimit').value) || 0);
-      const pin = document.getElementById('approvePin').value.trim();
+      const pin = document.getElementById('approvePin').value.trim() || generateStrong6Pin();
+      const pinErr = validateRoleCredential('dealer', pin);
+      if (pinErr) return showToast(pinErr, 'error');
 
       state.dealers.unshift({
         id: 'd' + Date.now(), name: req.firm, proprietor: req.proprietor, city: req.city,
@@ -4328,11 +4572,14 @@
       });
       req.status = 'Approved';
       saveState(); closeModal('approveDealerModal'); renderNavAndMain();
-      copyText(`Welcome to V-CONTROL ELECTRIC, ${req.firm}! Your Dealer Portal is active on app.vcontrol.in. Your Login PIN is: ${pin} (Credit Limit: ${formatINR(limit)}).`, `Approved ${req.firm}! Welcome & PIN copied for WhatsApp.`);
+      copyText(`Welcome to V-CONTROL ELECTRIC, ${req.firm}! Your Dealer Portal is active on app.vcontrol.in. Login Mobile: ${req.phone} | 6-Digit PIN: ${pin} (Credit Limit: ${formatINR(limit)}).`, `Approved ${req.firm}! Welcome & login details copied for WhatsApp.`);
     });
 
     document.getElementById('dealerForm').addEventListener('submit', e => {
       e.preventDefault();
+      const dPin = document.getElementById('dealerPin').value.trim() || generateStrong6Pin();
+      const dPinErr = validateRoleCredential('dealer', dPin);
+      if (dPinErr) return showToast(dPinErr, 'error');
       state.dealers.unshift({
         id: 'd' + Date.now(),
         name: document.getElementById('dealerName').value.trim(),
@@ -4342,7 +4589,7 @@
         gstin: document.getElementById('dealerGstin').value.trim().toUpperCase(),
         transporter: document.getElementById('dealerTransport').value.trim(),
         assignedTo: document.getElementById('dealerAssignedTo').value,
-        pin: document.getElementById('dealerPin').value.trim() || String(6001 + state.dealers.length),
+        pin: dPin,
         limit: Math.max(0, Number(document.getElementById('dealerLimit').value) || 0),
         due: Math.max(0, Number(document.getElementById('dealerDue').value) || 0),
         aging: Math.max(0, Number(document.getElementById('dealerAging').value) || 0)
@@ -4872,9 +5119,15 @@
         const newPhone = card.querySelector('.emp-fld-phone')?.value.trim() || '';
         const newRole = card.querySelector('.emp-fld-role')?.value || user.role;
         const newActive = card.querySelector('.emp-fld-active')?.value !== 'false';
-        if (!newName || !newPin || newPin.length < 4) return showToast('Name and 4+ digit PIN are required.', 'error');
-        const pinClash = (state.teamUsers || []).some(u => u.id !== uid && u.pin === newPin) || (state.dealers || []).some(d => d.pin === newPin);
-        if (pinClash) return showToast('PIN already in use by another user/dealer.', 'error');
+        if (!newName || !newPin) return showToast('Name and PIN/Password are required.', 'error');
+        const targetRole = user.role === 'owner' ? 'owner' : newRole;
+        if (newPin !== user.pin) {
+          const credErr = validateRoleCredential(targetRole, newPin);
+          if (credErr) return showToast(credErr, 'error');
+        }
+        if (newPhone && normPhone10(newPhone).length !== 10) {
+          return showToast('Enter a valid 10-digit mobile number.', 'error');
+        }
 
         user.name = newName;
         user.pin = newPin;
