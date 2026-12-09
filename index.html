@@ -78,7 +78,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.33</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.34</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -325,6 +325,7 @@
         <button data-close-modal="orderModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="orderForm" class="space-y-3">
+        <input id="orderEditId" type="hidden" />
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">Dealer</label>
           <select id="orderDealerId" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></select>
@@ -1835,7 +1836,8 @@
         Approved: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
         Packed: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
         Dispatched: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-        Delivered: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+        Delivered: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        Rejected: 'bg-rose-500/20 text-rose-300 border-rose-500/30'
       };
       const canApprove = session.role === 'owner' || session.role === 'accounts';
       return `
@@ -1900,12 +1902,17 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <button type="button" data-slip-id="${o.id}" class="btn-copy-slip text-xs font-semibold text-emerald-400 hover:text-emerald-300">Copy WhatsApp Slip</button>
-                  <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" data-slip-id="${o.id}" class="btn-copy-slip text-xs font-semibold text-emerald-400 hover:text-emerald-300">Copy Slip</button>
+                    <button type="button" data-edit-order="${o.id}" class="btn-edit-order text-xs font-semibold text-sky-300 hover:text-sky-200">Edit Order</button>
+                    ${canApprove ? `<button type="button" data-delete-order="${o.id}" class="btn-delete-order text-xs font-semibold text-rose-400 hover:text-rose-300">Delete</button>` : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
                     ${o.status === 'Pending' && canApprove
-                      ? `<button type="button" data-approve-order="${o.id}" class="btn-approve-order px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve &amp; A5 PDF</button>`
-                      : `<button type="button" data-print-order="${o.id}" class="btn-print-order px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30">A5 PDF</button>`}
-                    <button type="button" data-edit-dispatch="${o.id}" class="btn-edit-dispatch px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Update Stage / LR</button>
+                      ? `<button type="button" data-approve-order="${o.id}" class="btn-approve-order px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve &amp; A5</button>
+                         <button type="button" data-reject-order="${o.id}" class="btn-reject-order px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Reject</button>`
+                      : `<button type="button" data-print-order="${o.id}" class="btn-print-order px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30">A5 PDF</button>`}
+                    <button type="button" data-edit-dispatch="${o.id}" class="btn-edit-dispatch px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Stage / LR</button>
                   </div>
                 </div>
               </div>
@@ -3398,7 +3405,9 @@
       }).join('');
     }
 
-    function openOrderModal() {
+    function openOrderModal(existingOrder = null) {
+      const editEl = document.getElementById('orderEditId');
+      if (editEl) editEl.value = existingOrder ? existingOrder.id : '';
       orderCart = [];
       const dealers = session.role === 'sales'
         ? state.dealers.filter(d => (d.assignedTo || '').toLowerCase() === session.name.toLowerCase())
@@ -3413,6 +3422,24 @@
         gstInp.readOnly = !isOwner;
         gstInp.disabled = !isOwner;
         gstInp.title = isOwner ? 'Owner can override GST %' : 'GST % is locked by Owner';
+      }
+      if (existingOrder) {
+        const dEl = document.getElementById('orderDealerId');
+        if (dEl) dEl.value = existingOrder.dealerId;
+        const trEl = document.getElementById('orderTransporter');
+        if (trEl) trEl.value = existingOrder.transporter || '';
+        const lrEl = document.getElementById('orderLr');
+        if (lrEl) lrEl.value = existingOrder.lr || '';
+        const rows = getOrderLineRows(existingOrder);
+        rows.forEach(r => {
+          const inv = (state.inventory || []).find(s => s.name.toLowerCase() === String(r.name || '').toLowerCase());
+          if (inv) orderCart.push({ skuId: inv.id, qty: r.qty, gstPct: r.gst });
+        });
+      } else {
+        const trEl = document.getElementById('orderTransporter');
+        if (trEl) trEl.value = '';
+        const lrEl = document.getElementById('orderLr');
+        if (lrEl) lrEl.value = '';
       }
       updateOrderPreview();
       openModal('orderModal');
@@ -3910,6 +3937,50 @@
         window.print();
         return;
       }
+      const editOrderBtn = e.target.closest('.btn-edit-order');
+      if (editOrderBtn) {
+        const o = (state.orders || []).find(x => x.id === editOrderBtn.dataset.editOrder);
+        if (o) openOrderModal(o);
+        return;
+      }
+      const rejOrderBtn = e.target.closest('.btn-reject-order');
+      if (rejOrderBtn) {
+        const o = (state.orders || []).find(x => x.id === rejOrderBtn.dataset.rejectOrder);
+        if (o && o.status !== 'Rejected') {
+          if (o.status !== 'Rejected') {
+            getOrderLineRows(o).forEach(r => {
+              const inv = (state.inventory || []).find(s => s.name.toLowerCase() === String(r.name || '').toLowerCase());
+              if (inv) inv.stock = (Number(inv.stock) || 0) + (Number(r.qty) || 0);
+            });
+            const d = (state.dealers || []).find(x => x.id === o.dealerId || x.name === o.dealerName);
+            if (d && !String(o.paymentStatus || '').includes('Paid (UTR')) d.due = Math.max(0, (Number(d.due) || 0) - (Number(o.total) || 0));
+          }
+          o.status = 'Rejected';
+          saveState();
+          renderNavAndMain();
+          showToast(`Order ${o.id} rejected — stock & dealer due restored.`);
+        }
+        return;
+      }
+      const delOrderBtn = e.target.closest('.btn-delete-order');
+      if (delOrderBtn) {
+        const o = (state.orders || []).find(x => x.id === delOrderBtn.dataset.deleteOrder);
+        if (o && confirm(`Delete order ${o.id} (${o.dealerName})? Stock & due will be adjusted.`)) {
+          if (o.status !== 'Rejected') {
+            getOrderLineRows(o).forEach(r => {
+              const inv = (state.inventory || []).find(s => s.name.toLowerCase() === String(r.name || '').toLowerCase());
+              if (inv) inv.stock = (Number(inv.stock) || 0) + (Number(r.qty) || 0);
+            });
+            const d = (state.dealers || []).find(x => x.id === o.dealerId || x.name === o.dealerName);
+            if (d && !String(o.paymentStatus || '').includes('Paid (UTR')) d.due = Math.max(0, (Number(d.due) || 0) - (Number(o.total) || 0));
+          }
+          state.orders = (state.orders || []).filter(x => x.id !== o.id);
+          saveState();
+          renderNavAndMain();
+          showToast(`Order ${o.id} deleted.`);
+        }
+        return;
+      }
       const appOrder = e.target.closest('.btn-approve-order');
       if (appOrder) {
         const o = (state.orders || []).find(x => x.id === appOrder.dataset.approveOrder);
@@ -4261,6 +4332,18 @@
 
     document.getElementById('orderForm').addEventListener('submit', e => {
       e.preventDefault();
+      const editId = document.getElementById('orderEditId')?.value || '';
+      const existingOrder = editId ? (state.orders || []).find(x => x.id === editId) : null;
+      if (existingOrder && existingOrder.status !== 'Rejected') {
+        getOrderLineRows(existingOrder).forEach(r => {
+          const inv = (state.inventory || []).find(s => s.name.toLowerCase() === String(r.name || '').toLowerCase());
+          if (inv) inv.stock = (Number(inv.stock) || 0) + (Number(r.qty) || 0);
+        });
+        const prevDealer = (state.dealers || []).find(x => x.id === existingOrder.dealerId || x.name === existingOrder.dealerName);
+        if (prevDealer && !String(existingOrder.paymentStatus || '').includes('Paid (UTR')) {
+          prevDealer.due = Math.max(0, (Number(prevDealer.due) || 0) - (Number(existingOrder.total) || 0));
+        }
+      }
       const d = state.dealers.find(x => x.id === document.getElementById('orderDealerId').value);
       if (!d) return;
       const itemsToProcess = orderCart.length ? orderCart : [{
@@ -4286,21 +4369,36 @@
       if (!orderItems.length) return;
       const total = Math.round(totalRaw);
       d.due += total;
-      state.orders.unshift({
-        id: 'ORD-' + (2613 + state.orders.length), date: new Date().toISOString().slice(0, 10),
-        dealerId: d.id, dealerName: d.name,
-        skuId: orderItems[0].skuId,
-        skuName: orderItems.length > 1 ? itemLabels.join(', ') : orderItems[0].skuName,
-        items: orderItems,
-        qty: totalQty, total, status: 'Pending',
-        transporter: document.getElementById('orderTransporter').value.trim() || d.transporter || 'TBD',
-        lr: document.getElementById('orderLr').value.trim(), cartons: Math.max(1, Math.ceil(totalQty / 5)),
-        creditFlag: d.aging > 30 || d.due > d.limit
-      });
-      if (state.monthlyHistory.length) state.monthlyHistory[state.monthlyHistory.length - 1].sales += total;
+      if (existingOrder) {
+        existingOrder.dealerId = d.id;
+        existingOrder.dealerName = d.name;
+        existingOrder.skuId = orderItems[0].skuId;
+        existingOrder.skuName = orderItems.length > 1 ? itemLabels.join(', ') : orderItems[0].skuName;
+        existingOrder.items = orderItems;
+        existingOrder.qty = totalQty;
+        existingOrder.total = total;
+        existingOrder.transporter = document.getElementById('orderTransporter').value.trim() || d.transporter || 'TBD';
+        existingOrder.lr = document.getElementById('orderLr').value.trim();
+        existingOrder.cartons = Math.max(1, Math.ceil(totalQty / 5));
+        existingOrder.creditFlag = d.aging > 30 || d.due > d.limit;
+      } else {
+        state.orders.unshift({
+          id: 'ORD-' + (2613 + state.orders.length), date: new Date().toISOString().slice(0, 10),
+          dealerId: d.id, dealerName: d.name,
+          skuId: orderItems[0].skuId,
+          skuName: orderItems.length > 1 ? itemLabels.join(', ') : orderItems[0].skuName,
+          items: orderItems,
+          qty: totalQty, total, status: 'Pending',
+          transporter: document.getElementById('orderTransporter').value.trim() || d.transporter || 'TBD',
+          lr: document.getElementById('orderLr').value.trim(), cartons: Math.max(1, Math.ceil(totalQty / 5)),
+          creditFlag: d.aging > 30 || d.due > d.limit
+        });
+        if (state.monthlyHistory.length) state.monthlyHistory[state.monthlyHistory.length - 1].sales += total;
+      }
       orderCart = [];
+      if (document.getElementById('orderEditId')) document.getElementById('orderEditId').value = '';
       saveState(); closeModal('orderModal'); e.target.reset(); renderNavAndMain();
-      showToast(`Order created with ${orderItems.length} product(s) (${formatINR(total)}).`);
+      showToast(existingOrder ? `Order ${existingOrder.id} updated (${formatINR(total)})!` : `Order created with ${orderItems.length} product(s) (${formatINR(total)}).`);
     });
 
     document.getElementById('dispatchForm').addEventListener('submit', e => {
