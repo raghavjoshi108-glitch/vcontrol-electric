@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vcontrol-electric-v2.36';
+const CACHE_NAME = 'vcontrol-electric-v2.37';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/privacy.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/logo-header.png'];
 
 self.addEventListener('install', (e) => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
   const isDoc = e.request.mode === 'navigate' || e.request.url.endsWith('/') || e.request.url.endsWith('.html');
   if (isDoc) {
     e.respondWith(
-      fetch(e.request).then((res) => {
+      fetch(e.request, { cache: 'no-store' }).then((res) => {
         if (res && res.status === 200) {
           const cp = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(e.request, cp));
