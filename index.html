@@ -80,7 +80,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.45</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.46</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -129,7 +129,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.45</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.46</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -479,8 +479,11 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">LR / Waybill No.</label>
-            <input id="dispatchLr" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label class="block text-xs font-medium text-slate-300">LR / Waybill No.</label>
+              <button type="button" id="btnTrackVrlModal" class="text-[10px] font-bold text-sky-300 hover:text-sky-200">Track VRL ↗</button>
+            </div>
+            <input id="dispatchLr" type="text" placeholder="Enter VRL LR No." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-white" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Cartons</label>
@@ -1233,6 +1236,34 @@
       return url;
     }
 
+    const VRL_TRACK_URL = 'https://www.vrlgroup.in/Tracking/TrackShipment';
+
+    function isVrlOrder(o) {
+      return String((o && o.transporter) || '').toLowerCase().includes('vrl');
+    }
+
+    function trackVrlLr(lrRaw) {
+      const lr = String(lrRaw || '').trim();
+      if (lr) {
+        try { navigator.clipboard?.writeText(lr).catch(() => {}); } catch (err) {}
+        showToast(`LR "${lr}" copied! Paste in VRL box & tap Track.`);
+      } else {
+        showToast('Opening VRL Tracking portal...');
+      }
+      const a = document.createElement('a');
+      a.href = VRL_TRACK_URL;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function buildDispatchSlipText(o) {
+      const vrlLine = isVrlOrder(o) && o.lr ? `\nTrack VRL Shipment: ${VRL_TRACK_URL}\n(Paste LR: ${o.lr})` : '';
+      return `V-CONTROL ELECTRIC Dispatch\nOrder: ${o.id} (${o.status})\nDealer: ${o.dealerName}\nItem: ${o.skuName} × ${o.qty}\nTotal: ${formatINR(o.total)}\nCartons: ${Number(o.cartons) || 1}\nTransport: ${o.transporter || 'TBD'}${o.lr ? ' | LR: ' + o.lr : ''}${vrlLine}`;
+    }
+
     function normPhone10(p) {
       const d = String(p || '').replace(/\D/g, '');
       return d.length >= 10 ? d.slice(-10) : d;
@@ -1980,7 +2011,7 @@
         filename: `VCONTROL_Order_${String(o.id || 'Voucher').replace(/[^A-Za-z0-9_-]/g, '')}.pdf`,
         title: `V-CONTROL Order ${o.id}`,
         phone: dealer.phone || '',
-        summary: `V-CONTROL ELECTRIC Order ${o.id} (${formatDateIN(o.date)})\nDealer: ${o.dealerName}\nTotal: ${formatINR(o.total)} (incl. GST)\nStage: ${o.status}\nTransport: ${o.transporter || 'TBD'}`
+        summary: `V-CONTROL ELECTRIC Order ${o.id} (${formatDateIN(o.date)})\nDealer: ${o.dealerName}\nTotal: ${formatINR(o.total)} (incl. GST)\nStage: ${o.status}\nTransport: ${o.transporter || 'TBD'}${o.lr ? ' | LR: ' + o.lr : ''}${isVrlOrder(o) && o.lr ? '\nTrack VRL: ' + VRL_TRACK_URL : ''}`
       };
       sheet.innerHTML = `
         <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5">
@@ -2004,7 +2035,7 @@
           </div>
           <div class="text-right">
             <p class="text-[9px] font-bold uppercase text-slate-500">Dispatch &amp; Payment</p>
-            <p class="font-semibold text-slate-800">Transport: ${esc(o.transporter || 'TBD')}${o.lr ? ' · LR: ' + esc(o.lr) : ''}</p>
+            <p class="font-semibold text-slate-800">Transport: ${esc(o.transporter || 'TBD')}${o.lr ? ' · LR: ' + esc(o.lr) : ''}</p>${isVrlOrder(o) && o.lr ? '<p class="text-[9px] text-sky-700">Track VRL: vrlgroup.in/Tracking/TrackShipment</p>' : ''}
             <p class="text-slate-600">Cartons: ${Number(o.cartons) || 1} · ${esc(o.paymentStatus || 'Credit Ledger')}</p>
             <p class="text-emerald-700 font-bold">Stage: ${esc(o.status)}</p>
           </div>
@@ -2204,7 +2235,7 @@
                     </tbody>
                     <tfoot class="bg-slate-900/70 border-t border-slate-800 text-[11px]">
                       <tr>
-                        <td colspan="3" class="px-2.5 py-1.5 text-slate-400">Qty: <strong class="text-white">${o.qty}</strong> · ${esc(o.transporter || 'TBD')}${o.lr ? ' · LR: <strong class="text-amber-300">' + esc(o.lr) + '</strong>' : ''}</td>
+                        <td colspan="3" class="px-2.5 py-1.5 text-slate-400">Qty: <strong class="text-white">${o.qty}</strong> · ${esc(o.transporter || 'TBD')}${o.lr ? ' · LR: <strong class="text-amber-300">' + esc(o.lr) + '</strong>' : ''}${isVrlOrder(o) && o.lr ? ` <button type="button" data-vrl-lr="${esc(o.lr)}" class="btn-track-vrl ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35 text-[10px] font-bold">Track VRL ↗</button>` : ''}</td>
                         <td class="px-1.5 py-1.5 text-right text-slate-400">Total:</td>
                         <td class="px-2.5 py-1.5 text-right font-extrabold text-amber-400">${formatINR(o.total)}</td>
                       </tr>
@@ -2214,7 +2245,8 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div class="flex flex-wrap items-center gap-2.5">
-                    <button type="button" data-slip-id="${o.id}" class="btn-copy-slip text-xs font-semibold text-emerald-400 hover:text-emerald-300">Copy Slip</button>
+                    <button type="button" data-wa-dispatch-id="${o.id}" class="btn-wa-dispatch text-xs font-semibold text-emerald-400 hover:text-emerald-300">WhatsApp LR</button>
+                    <button type="button" data-slip-id="${o.id}" class="btn-copy-slip text-xs font-semibold text-slate-300 hover:text-white">Copy Slip</button>
                     <button type="button" data-edit-order="${o.id}" class="btn-edit-order text-xs font-semibold text-sky-300 hover:text-sky-200">Edit Order</button>
                     ${canApprove ? `<button type="button" data-delete-order="${o.id}" class="btn-delete-order text-xs font-semibold text-rose-400 hover:text-rose-300">Delete</button>` : ''}
                   </div>
@@ -3451,7 +3483,10 @@
                     </div>
                   `).join('')}
                 </div>
-                <p class="text-xs text-slate-300">Transport: <strong>${esc(o.transporter || 'Pending')}</strong> · LR: <strong class="text-amber-400">${esc(o.lr || 'Updating soon')}</strong></p>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-xs text-slate-300">Transport: <strong>${esc(o.transporter || 'Pending')}</strong> · LR: <strong class="text-amber-400">${esc(o.lr || 'Updating soon')}</strong></p>
+                  ${isVrlOrder(o) && o.lr ? `<button type="button" data-vrl-lr="${esc(o.lr)}" class="btn-track-vrl px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35">Track VRL Shipment ↗</button>` : ''}
+                </div>
               </div>
             `;
           }).join('') : '<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">No orders placed yet.</div>'}
@@ -4280,8 +4315,32 @@
       if (slipBtn) {
         const o = state.orders.find(x => x.id === slipBtn.dataset.slipId);
         if (o) {
-          copyText(`V-CONTROL ELECTRIC Dispatch\nOrder: ${o.id} (${o.status})\nDealer: ${o.dealerName}\nItem: ${o.skuName} × ${o.qty}\nTotal: ${formatINR(o.total)}\nTransport: ${o.transporter || 'TBD'}${o.lr ? ' | LR: ' + o.lr : ''}`, `Slip copied for ${o.id}`);
+          copyText(buildDispatchSlipText(o), `Slip copied for ${o.id}`);
         }
+        return;
+      }
+
+      const waDispBtn = e.target.closest('.btn-wa-dispatch');
+      if (waDispBtn) {
+        const o = state.orders.find(x => x.id === waDispBtn.dataset.waDispatchId);
+        if (o) {
+          const d = (state.dealers || []).find(x => x.id === o.dealerId || x.name === o.dealerName) || {};
+          const msg = buildDispatchSlipText(o);
+          try { navigator.clipboard?.writeText(msg).catch(() => {}); } catch (err) {}
+          openWhatsAppDirect(d.phone || '', msg);
+          showToast(`Opening WhatsApp with LR & tracking for ${o.dealerName}...`);
+        }
+        return;
+      }
+
+      const vrlBtn = e.target.closest('.btn-track-vrl');
+      if (vrlBtn) {
+        trackVrlLr(vrlBtn.dataset.vrlLr || '');
+        return;
+      }
+
+      if (e.target.closest('#btnTrackVrlModal')) {
+        trackVrlLr(document.getElementById('dispatchLr')?.value || '');
         return;
       }
 
