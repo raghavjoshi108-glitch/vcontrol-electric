@@ -127,7 +127,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.40</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.42</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1201,6 +1201,36 @@
     const MAX_LOGIN_ATTEMPTS = 5;
     const LOCKOUT_MS = 15 * 60 * 1000;
 
+    function isAndroidDevice() {
+      return /Android/i.test(navigator.userAgent || '');
+    }
+
+    function buildWhatsappUrl(phoneRaw, message) {
+      const digits = String(phoneRaw || '').replace(/\D/g, '');
+      const phone = digits.length === 10 ? ('91' + digits) : (digits.length > 10 ? digits : '');
+      const txt = encodeURIComponent(message || '');
+      if (isAndroidDevice()) {
+        return phone ? `whatsapp://send?phone=${phone}&text=${txt}` : `whatsapp://send?text=${txt}`;
+      }
+      return phone ? `https://wa.me/${phone}?text=${txt}` : `https://wa.me/?text=${txt}`;
+    }
+
+    function openWhatsAppDirect(phoneRaw, message) {
+      const url = buildWhatsappUrl(phoneRaw, message);
+      if (isAndroidDevice()) {
+        window.location.href = url;
+      } else {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      return url;
+    }
+
     function normPhone10(p) {
       const d = String(p || '').replace(/\D/g, '');
       return d.length >= 10 ? d.slice(-10) : d;
@@ -1573,7 +1603,7 @@
                 </div>
                 <div class="text-right shrink-0">
                   <p class="text-sm font-bold ${d.aging > 30 ? 'text-rose-400' : 'text-amber-400'}">${formatINR(d.due)}</p>
-                  <button type="button" data-wa-dealer="${d.id}" class="btn-wa-remind text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">Copy WhatsApp</button>
+                  <button type="button" data-wa-dealer="${d.id}" class="btn-wa-remind text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">Send WhatsApp</button>
                 </div>
               </div>
             `).join('')}
@@ -2687,7 +2717,7 @@
                 const sent = greetSentIds.has(c.id);
                 const cleanPhone = String(c.phone || '').replace(/\D/g, '').slice(-10);
                 const personalized = greetDraftMsg.replace(/\{name\}/g, c.name || 'Partner');
-                const waHref = cleanPhone ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(personalized)}` : '#';
+                const waHref = cleanPhone ? buildWhatsappUrl(cleanPhone, personalized) : '#';
                 return `
                   <div class="p-3.5 rounded-xl bg-slate-900/85 border ${checked ? 'border-amber-500/50' : 'border-slate-800'} flex items-center justify-between gap-3">
                     <label class="flex items-start gap-2.5 min-w-0 cursor-pointer flex-1">
@@ -2697,7 +2727,7 @@
                         <p class="text-[11px] text-slate-400">${esc(c.city || '')} · ${esc(c.phone || 'No Phone')}</p>
                       </div>
                     </label>
-                    ${cleanPhone ? `<a href="${waHref}" target="_blank" rel="noopener" data-greet-sent="${esc(c.id)}" class="btn-greet-wa shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</a>` : '<span class="text-[10px] text-slate-500 shrink-0">No Phone</span>'}
+                    ${cleanPhone ? `<a href="${waHref}" ${isAndroidDevice() ? '' : 'target="_blank" rel="noopener"'} data-greet-sent="${esc(c.id)}" class="btn-greet-wa shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</a>` : '<span class="text-[10px] text-slate-500 shrink-0">No Phone</span>'}
                   </div>
                 `;
               }).join('') : '<p class="text-xs text-slate-400 py-6 text-center md:col-span-2">No customers match your search.</p>'}
@@ -2710,14 +2740,14 @@
                   ${extraContacts.map(c => {
                     const sent = greetSentIds.has(c.id);
                     const personalized = greetDraftMsg.replace(/\{name\}/g, c.name || 'Partner');
-                    const waHref = `https://wa.me/91${c.phone}?text=${encodeURIComponent(personalized)}`;
+                    const waHref = buildWhatsappUrl(c.phone, personalized);
                     return `
                       <div class="p-3 rounded-xl bg-slate-900/85 border border-sky-500/30 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                           <p class="text-xs font-bold text-white truncate">${esc(c.name)} ${sent ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Sent</span>' : ''}</p>
                           <p class="text-[11px] text-sky-300">${esc(c.phone)}</p>
                         </div>
-                        <a href="${waHref}" target="_blank" rel="noopener" data-greet-sent="${esc(c.id)}" class="btn-greet-wa shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</a>
+                        <a href="${waHref}" ${isAndroidDevice() ? '' : 'target="_blank" rel="noopener"'} data-greet-sent="${esc(c.id)}" class="btn-greet-wa shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</a>
                       </div>
                     `;
                   }).join('')}
@@ -3052,10 +3082,8 @@
 
     // ==================== SERVICE DESK (OWNER & SERVICE TEAM) ====================
     function buildOtpWhatsappUrl(o) {
-      const cleanPhone = String(o.whatsapp || '').replace(/\D/g, '');
-      const phone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
       const msg = `V-CONTROL ELECTRIC Service OTP: ${o.code}\nDealer: ${o.prefilledDealer}\nProduct: ${o.prefilledProduct}${o.billNo ? '\nBill/Serial No: ' + o.billNo : ''}\n\nPlease enter this 6-digit OTP at https://app.vcontrol.in to open your service ticket.`;
-      return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      return buildWhatsappUrl(o.whatsapp || '', msg);
     }
 
     function viewServiceDeskPanel() {
@@ -3105,7 +3133,7 @@
                     ${o.whatsapp ? `<p class="text-[11px] text-emerald-300">WhatsApp: ${esc(o.whatsapp)}</p>` : ''}
                   </div>
                   <div class="flex items-center gap-2">
-                    <a href="${buildOtpWhatsappUrl(o)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Send WhatsApp</a>
+                    <a href="${buildOtpWhatsappUrl(o)}" ${isAndroidDevice() ? '' : 'target="_blank" rel="noopener"'} class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Send WhatsApp</a>
                     <button type="button" data-copy-otp="${o.code}" class="btn-copy-otp px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300">Copy</button>
                   </div>
                 </div>
@@ -3965,7 +3993,7 @@
         const cleanPhone = String(next.phone).replace(/\D/g, '').slice(-10);
         const personalized = greetDraftMsg.replace(/\{name\}/g, next.name || 'Partner');
         greetSentIds.add(next.id);
-        window.open(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(personalized)}`, '_blank', 'noopener');
+        openWhatsAppDirect(cleanPhone, personalized);
         renderNavAndMain();
         return;
       }
@@ -4129,7 +4157,12 @@
       const waBtn = e.target.closest('.btn-wa-remind');
       if (waBtn) {
         const d = state.dealers.find(x => x.id === waBtn.dataset.waDealer);
-        if (d) copyText(buildWhatsAppReminder(d), `WhatsApp reminder copied for ${d.name}`);
+        if (d) {
+          const msg = buildWhatsAppReminder(d);
+          try { navigator.clipboard?.writeText(msg).catch(() => {}); } catch (err) {}
+          openWhatsAppDirect(d.phone, msg);
+          showToast(`Opening WhatsApp for ${d.name}...`);
+        }
         return;
       }
 
@@ -4611,7 +4644,8 @@
         saveState(); renderNavAndMain();
         copyText(code, `Service OTP ${code} generated!`);
         if (otpObj.whatsapp) {
-          window.open(buildOtpWhatsappUrl(otpObj), '_blank', 'noopener');
+          const otpMsg = `V-CONTROL ELECTRIC Service OTP: ${otpObj.code}\nDealer: ${otpObj.prefilledDealer}\nProduct: ${otpObj.prefilledProduct}${otpObj.billNo ? '\nBill/Serial No: ' + otpObj.billNo : ''}\n\nPlease enter this 6-digit OTP at https://app.vcontrol.in to open your service ticket.`;
+          openWhatsAppDirect(otpObj.whatsapp, otpMsg);
         }
         return;
       }
