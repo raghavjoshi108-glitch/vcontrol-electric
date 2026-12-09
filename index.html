@@ -14,16 +14,18 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- A5 Print / Save PDF Modal -->
   <div id="a5PrintModal" class="fixed inset-0 z-[70] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
     <div class="w-full max-w-[580px] space-y-3 my-4">
-      <div class="no-print flex items-center justify-between gap-2 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5">
-        <span class="text-xs font-bold text-amber-300">A5 Print / Save as PDF (148 × 210 mm)</span>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btnTriggerA5Print" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Print / Save A5 PDF</button>
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5">
+        <span class="text-xs font-bold text-amber-300">A5 Print / Save &amp; WhatsApp PDF (148 × 210 mm)</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnShareA5PdfWa" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Share PDF on WhatsApp</button>
+          <button type="button" id="btnTriggerA5Print" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Print / Save A5 PDF</button>
           <button type="button" data-close-modal="a5PrintModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200">Close</button>
         </div>
       </div>
@@ -127,7 +129,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.42</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.43</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1967,11 +1969,19 @@
       return [{ name: raw || 'Order Item', qty, rate, gst, total: Number(o.total) || 0 }];
     }
 
+    let currentA5Meta = { filename: 'VCONTROL_Voucher.pdf', title: 'V-CONTROL Voucher', phone: '', summary: '' };
+
     function openA5OrderVoucher(o, autoPrint = false) {
       const dealer = (state.dealers || []).find(d => d.id === o.dealerId || d.name === o.dealerName) || {};
       const rows = getOrderLineRows(o);
       const sheet = document.getElementById('a5PrintSheet');
       if (!sheet) return;
+      currentA5Meta = {
+        filename: `VCONTROL_Order_${String(o.id || 'Voucher').replace(/[^A-Za-z0-9_-]/g, '')}.pdf`,
+        title: `V-CONTROL Order ${o.id}`,
+        phone: dealer.phone || '',
+        summary: `V-CONTROL ELECTRIC Order ${o.id} (${formatDateIN(o.date)})\nDealer: ${o.dealerName}\nTotal: ${formatINR(o.total)} (incl. GST)\nStage: ${o.status}\nTransport: ${o.transporter || 'TBD'}`
+      };
       sheet.innerHTML = `
         <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5">
           <div>
@@ -2050,6 +2060,13 @@
       const da = Number(t.fixedDA ?? state.fixedDailyDA ?? 250);
       const lodge = Number(t.lodgeCharge || 0);
       const grand = Number(t.expense) || (mainFare + localFare + da + lodge);
+      const empUser = (state.teamUsers || []).find(u => (u.name || '').toLowerCase() === String(t.employee || '').toLowerCase()) || {};
+      currentA5Meta = {
+        filename: `VCONTROL_TADA_${String(t.id || 'Tour').replace(/[^A-Za-z0-9_-]/g, '')}.pdf`,
+        title: `V-CONTROL Tour TA/DA ${t.id}`,
+        phone: empUser.phone || '',
+        summary: `V-CONTROL ELECTRIC Tour TA/DA ${t.id} (${formatDateIN(t.date)})\nEmployee: ${t.employee}\nRoute: ${t.route || (t.fromPlace + ' -> ' + t.toPlace)}\nApproved Total: ${formatINR(grand)}`
+      };
       sheet.innerHTML = `
         <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5">
           <div>
@@ -4340,6 +4357,58 @@
 
       if (e.target.closest('#btnTriggerA5Print')) {
         window.print();
+        return;
+      }
+      const shareA5Btn = e.target.closest('#btnShareA5PdfWa');
+      if (shareA5Btn) {
+        const sheet = document.getElementById('a5PrintSheet');
+        if (!sheet) return;
+        const origText = shareA5Btn.textContent;
+        shareA5Btn.disabled = true;
+        shareA5Btn.textContent = 'Generating PDF...';
+        (async () => {
+          try {
+            if (typeof html2pdf === 'undefined') {
+              openWhatsAppDirect(currentA5Meta.phone, currentA5Meta.summary);
+              showToast('PDF library offline — opened WhatsApp with summary.');
+              return;
+            }
+            const blob = await html2pdf().set({
+              margin: 6,
+              filename: currentA5Meta.filename,
+              image: { type: 'jpeg', quality: 0.96 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+              jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' }
+            }).from(sheet).outputPdf('blob');
+            const pdfFile = new File([blob], currentA5Meta.filename, { type: 'application/pdf' });
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+              await navigator.share({
+                files: [pdfFile],
+                title: currentA5Meta.title,
+                text: currentA5Meta.summary
+              });
+              showToast('A5 PDF ready to send on WhatsApp!');
+            } else {
+              const dlUrl = URL.createObjectURL(blob);
+              const dlA = document.createElement('a');
+              dlA.href = dlUrl;
+              dlA.download = currentA5Meta.filename;
+              document.body.appendChild(dlA);
+              dlA.click();
+              dlA.remove();
+              setTimeout(() => URL.revokeObjectURL(dlUrl), 5000);
+              openWhatsAppDirect(currentA5Meta.phone, currentA5Meta.summary);
+              showToast('A5 PDF downloaded & WhatsApp opened — attach the downloaded PDF.');
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            openWhatsAppDirect(currentA5Meta.phone, currentA5Meta.summary);
+            showToast('Opened WhatsApp with voucher summary.');
+          } finally {
+            shareA5Btn.disabled = false;
+            shareA5Btn.textContent = origText;
+          }
+        })();
         return;
       }
       const editOrderBtn = e.target.closest('.btn-edit-order');
