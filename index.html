@@ -80,7 +80,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.50</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.51</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -129,7 +129,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.50</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.51</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -2497,8 +2497,49 @@
     }
 
     const COACH_STATE_KEY = 'vcontrol_daily_coach_v1';
-    let coachLang = 'en-IN';
+    let coachLang = 'kn-IN';
     let coachSpeaking = false;
+    let coachLoadingVoice = false;
+    let coachAudioEl = null;
+    let coachAudioUrl = null;
+
+    function stopCoachAudio() {
+      if (coachAudioEl) {
+        try { coachAudioEl.pause(); coachAudioEl.src = ''; } catch (e) {}
+        coachAudioEl = null;
+      }
+      if (coachAudioUrl) {
+        try { URL.revokeObjectURL(coachAudioUrl); } catch (e) {}
+        coachAudioUrl = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      coachSpeaking = false;
+      coachLoadingVoice = false;
+    }
+
+    function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
+      const bin = atob(b64);
+      const pcmLen = bin.length;
+      const buf = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmLen, true);
+      const bytes = new Uint8Array(buf, 44);
+      for (let i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
 
     function getIstParts() {
       const now = new Date();
@@ -2583,7 +2624,13 @@
         : 'no overdue accounts today';
 
       if (lang === 'kn-IN') {
-        return `ಶುಭೋದಯ ${empName}. ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಮಾರ್ಗದರ್ಶನ: ನಿಮ್ಮ ಬಾಕಿ ಮಾರಾಟ ಗುರಿ ${formatINR(sRem)} (ದಿನಕ್ಕೆ ಸುಮಾರು ${formatINR(dailyNeed)}). ಇಂದು ಆರ್ಡರ್‌ಗಾಗಿ ಮೊದಲು ಈ ಡೀಲರ್‌ಗಳನ್ನು ಭೇಟಿ ಮಾಡಿ: ${prospectStr}. ವಸೂಲಾತಿಗಾಗಿ ಗಮನಿಸಿ: ${collectStr}. ಇಂದು ಉತ್ತಮ ಪ್ರಯತ್ನ ಮಾಡಿ, ಗುರಿ ಖಂಡಿತ ಸಾಧಿಸಬಹುದು!`;
+        const knProspects = orderProspects.length
+          ? orderProspects.map(d => `${d.name} (${formatINR(d.freeCredit)} ಕ್ರೆಡಿಟ್ ಲಭ್ಯ)`).join(', ')
+          : 'ನಿಮ್ಮ ಏರಿಯಾದ ಹೊಸ ಎಲೆಕ್ಟ್ರಿಕಲ್ ಡೀಲರ್‌ಗಳು';
+        const knCollect = overdueCollect.length
+          ? overdueCollect.map(d => `${d.name} (${formatINR(d.due)}, ${d.aging} ದಿನ)`).join(' ಮತ್ತು ')
+          : 'ಇಂದು ಯಾವುದೇ ಬಾಕಿ ಒತ್ತಡ ಇಲ್ಲ';
+        return `ನಮಸ್ಕಾರ ${empName} ಅವರೇ, ಶುಭೋದಯ! ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಪ್ಲಾನ್ ಕೇಳಿ. ಈ ತಿಂಗಳು ನಿಮ್ಮ ಬಾಕಿ ಸೇಲ್ಸ್ ಟಾರ್ಗೆಟ್ ${formatINR(sRem)} ಇದೆ — ಅಂದರೆ ದಿನಕ್ಕೆ ಸುಮಾರು ${formatINR(dailyNeed)} ಮಾಡಿದರೆ ಟಾರ್ಗೆಟ್ ಆರಾಮಾಗಿ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ. ಇಂದು ಹೊಸ ಆರ್ಡರ್ ಸಿಗುವ ಒಳ್ಳೆಯ ಚಾನ್ಸ್ ಇರುವ ನಿಮ್ಮ ಡೀಲರ್‌ಗಳು: ${knProspects}. ಇವರನ್ನು ಮೊದಲು ಭೇಟಿ ಮಾಡಿ ವಿ-ಕಂಟ್ರೋಲ್ ಪ್ಯಾನಲ್ ಬಗ್ಗೆ ತಿಳಿಸಿ. ಹಾಗೆಯೇ ಪೇಮೆಂಟ್ ಫಾಲೋ-ಅಪ್‌ಗಾಗಿ ಗಮನಿಸಿ: ${knCollect}. ಒಳ್ಳೆಯ ಪ್ಲಾನ್‌ನಿಂದ ಇಂದಿನ ಕೆಲಸ ಶುರು ಮಾಡಿ, ನಿಮ್ಮ ಬೋನಸ್ ಗುರಿ ಖಂಡಿತ ಸಿಗುತ್ತದೆ — ಆಲ್ ದಿ ಬೆಸ್ಟ್!`;
       }
       if (lang === 'hi-IN') {
         return `नमस्ते ${empName}. आज का V-CONTROL टारगेट गाइड: आपका बाकी सेल्स टारगेट ${formatINR(sRem)} है (रोज़ लगभग ${formatINR(dailyNeed)}). आज ऑर्डर के लिए पहले इन डीलर्स से मिलें: ${prospectStr}. कलेक्शन के लिए फॉलो-अप करें: ${collectStr}. आज अच्छा प्रयास करें, टारगेट आसानी से पूरा होगा!`;
@@ -2602,7 +2649,7 @@
           </div>
         `;
       }
-      if (mins >= 1350 || isCoachDismissedToday(empName)) {
+      if (mins >= 1350) {
         return '';
       }
       const msg = buildDailyCoachText(empName, coachLang);
@@ -2611,18 +2658,17 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">🎙️ 10:30 AM Daily Target Voice Coach</p>
-              <p class="text-[11px] text-slate-400">Auto-deletes immediately after listening/reading, or at 10:30 PM IST</p>
+              <p class="text-[11px] text-slate-400">Available 10:30 AM – 10:30 PM IST · Replay anytime · Auto-deletes automatically at 10:30 PM IST</p>
             </div>
             <select id="coachLangSelect" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-indigo-500/35 text-[11px] font-semibold text-indigo-200">
+              <option value="kn-IN" ${coachLang === 'kn-IN' ? 'selected' : ''}>ಕನ್ನಡ (Kannada Voice)</option>
               <option value="en-IN" ${coachLang === 'en-IN' ? 'selected' : ''}>English (IN)</option>
-              <option value="kn-IN" ${coachLang === 'kn-IN' ? 'selected' : ''}>ಕನ್ನಡ (Kannada)</option>
               <option value="hi-IN" ${coachLang === 'hi-IN' ? 'selected' : ''}>हिन्दी (Hindi)</option>
             </select>
           </div>
           <p id="dailyCoachScriptText" class="text-xs text-slate-200 leading-relaxed bg-slate-950/70 p-3 rounded-xl border border-slate-800">${esc(msg)}</p>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnPlayCoachVoice" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white">${coachSpeaking ? '⏹ Stop Voice' : '▶ Play Voice Note'}</button>
-            <button type="button" id="btnDismissCoachNote" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Mark Read &amp; Auto-Delete</button>
+            <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Generating Realistic Voice…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Realistic Voice Note')}</button>
           </div>
         </div>
       `;
@@ -4695,39 +4741,84 @@
       }
 
       if (e.target.closest('#btnPlayCoachVoice')) {
-        if (!('speechSynthesis' in window)) {
-          showToast('Voice playback not supported in this browser — please read the note above.', 'error');
-          return;
-        }
-        if (coachSpeaking) {
-          window.speechSynthesis.cancel();
-          coachSpeaking = false;
+        if (coachSpeaking || coachLoadingVoice) {
+          stopCoachAudio();
           renderNavAndMain();
           return;
         }
         const txt = document.getElementById('dailyCoachScriptText')?.textContent?.trim() || buildDailyCoachText(session.name, coachLang);
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(txt);
-        utter.lang = coachLang;
-        utter.rate = 0.96;
-        coachSpeaking = true;
+        const playBrowserFallback = () => {
+          if (!('speechSynthesis' in window)) {
+            showToast('Deploy gemini-tts in Supabase for realistic Kannada voice.', 'error');
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(txt);
+          utter.lang = coachLang;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const best = voices.find(v => v.lang.toLowerCase() === coachLang.toLowerCase() && /google|natural|neural/i.test(v.name))
+            || voices.find(v => v.lang.toLowerCase().startsWith(coachLang.slice(0, 2).toLowerCase()));
+          if (best) utter.voice = best;
+          utter.rate = 0.94;
+          coachSpeaking = true;
+          renderNavAndMain();
+          utter.onend = () => {
+            stopCoachAudio();
+            renderNavAndMain();
+          };
+          utter.onerror = () => { stopCoachAudio(); renderNavAndMain(); };
+          window.speechSynthesis.speak(utter);
+        };
+
+        coachLoadingVoice = true;
         renderNavAndMain();
-        utter.onend = () => {
-          coachSpeaking = false;
-          markCoachDeletedToday(session.name);
-          renderNavAndMain();
-          showToast("Today's 10:30 AM voice note finished & auto-deleted!");
-        };
-        utter.onerror = () => {
-          coachSpeaking = false;
-          renderNavAndMain();
-        };
-        window.speechSynthesis.speak(utter);
+        (async () => {
+          try {
+            let cfg = DEFAULT_SUPA_CFG;
+            try { const saved = localStorage.getItem(SUPA_CFG_KEY); if (saved) cfg = JSON.parse(saved); } catch (er) {}
+            const endpoint = `${String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '')}/functions/v1/gemini-tts`;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': cfg.key || DEFAULT_SUPA_CFG.key,
+                'Authorization': `Bearer ${cfg.key || DEFAULT_SUPA_CFG.key}`
+              },
+              body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Orus' })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.audioBase64) {
+                coachAudioUrl = pcmBase64ToWavUrl(data.audioBase64, Number(data.sampleRate) || 24000);
+                coachAudioEl = new Audio(coachAudioUrl);
+                coachLoadingVoice = false;
+                coachSpeaking = true;
+                renderNavAndMain();
+                coachAudioEl.onended = () => {
+                  stopCoachAudio();
+                  renderNavAndMain();
+                };
+                coachAudioEl.onerror = () => {
+                  stopCoachAudio();
+                  playBrowserFallback();
+                };
+                await coachAudioEl.play();
+                return;
+              }
+            }
+            coachLoadingVoice = false;
+            showToast('Using device Kannada voice — deploy gemini-tts in Supabase for lifelike Gemini AI voice.');
+            playBrowserFallback();
+          } catch (err) {
+            coachLoadingVoice = false;
+            showToast('Using device Kannada voice — deploy gemini-tts in Supabase for lifelike Gemini AI voice.');
+            playBrowserFallback();
+          }
+        })();
         return;
       }
       if (e.target.closest('#btnDismissCoachNote')) {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        coachSpeaking = false;
+        stopCoachAudio();
         markCoachDeletedToday(session.name);
         renderNavAndMain();
         showToast("Today's coaching note auto-deleted from storage.");
@@ -5007,8 +5098,7 @@
       if (e.target.id === 'vidCatFilter') { serviceVideoCat = e.target.value; renderNavAndMain(); }
       if (e.target.id === 'vidLangFilter') { serviceVideoLang = e.target.value; renderNavAndMain(); }
       if (e.target.id === 'coachLangSelect') {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        coachSpeaking = false;
+        stopCoachAudio();
         coachLang = e.target.value || 'en-IN';
         renderNavAndMain();
         return;
