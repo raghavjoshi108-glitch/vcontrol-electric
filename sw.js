@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vcontrol-electric-v2.50';
+const CACHE_NAME = 'vcontrol-electric-v2.51';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/privacy.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/logo-header.png'];
 
 self.addEventListener('install', (e) => {
