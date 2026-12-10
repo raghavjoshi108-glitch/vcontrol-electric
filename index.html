@@ -80,7 +80,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.48</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.50</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -129,7 +129,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.48</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.50</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1264,6 +1264,95 @@
       return `V-CONTROL ELECTRIC Dispatch\nOrder: ${o.id} (${o.status})\nDealer: ${o.dealerName}\nItem: ${o.skuName} × ${o.qty}\nTotal: ${formatINR(o.total)}\nCartons: ${Number(o.cartons) || 1}\nTransport: ${o.transporter || 'TBD'}${o.lr ? ' | LR: ' + o.lr : ''}${vrlLine}`;
     }
 
+    function polishTextLocal(raw) {
+      let s = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!s) return '';
+      const rep = [
+        [/\bpcs\b/gi, 'units'], [/\bpc\b/gi, 'unit'], [/\bamt\b/gi, 'amount'],
+        [/\btmrw\b/gi, 'tomorrow'], [/\bpls\b/gi, 'please'], [/\bplz\b/gi, 'please'],
+        [/\bu\b/gi, 'you'], [/\bur\b/gi, 'your'], [/\bdlr\b/gi, 'dealer'],
+        [/\bmsg\b/gi, 'message'], [/\bph\b/gi, 'phone'], [/\bapprox\b/gi, 'approximately']
+      ];
+      rep.forEach(([rx, val]) => { s = s.replace(rx, val); });
+      s = s.charAt(0).toUpperCase() + s.slice(1);
+      if (!/[.!?]$/.test(s)) s += '.';
+      return s;
+    }
+
+    function startVoiceInput(targetId, btn) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Voice typing not supported in this browser — tap the mic icon on your phone keyboard.', 'error');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'en-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Listening...';
+      rec.onresult = (ev) => {
+        const spoken = ev.results?.[0]?.[0]?.transcript?.trim() || '';
+        if (spoken) {
+          el.value = el.value.trim() ? (el.value.trim() + ' ' + spoken) : spoken;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          showToast('Voice text added!');
+        }
+      };
+      rec.onerror = () => { showToast('Could not hear clearly — please try again or use keyboard mic.', 'error'); };
+      rec.onend = () => { btn.disabled = false; btn.textContent = orig; };
+      try { rec.start(); } catch (err) { btn.disabled = false; btn.textContent = orig; }
+    }
+
+    async function fixEnglishWithGemini(targetId, contextLabel, btn) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const raw = el.value.trim();
+      if (!raw) return showToast('Type or speak a rough note first, then tap Fix English.', 'error');
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Fixing...';
+      try {
+        let cfg = DEFAULT_SUPA_CFG;
+        try {
+          const saved = localStorage.getItem(SUPA_CFG_KEY);
+          if (saved) cfg = JSON.parse(saved);
+        } catch (e) {}
+        const endpoint = `${String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '')}/functions/v1/gemini-fix`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': cfg.key || DEFAULT_SUPA_CFG.key,
+            'Authorization': `Bearer ${cfg.key || DEFAULT_SUPA_CFG.key}`
+          },
+          body: JSON.stringify({ text: raw, context: contextLabel })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.fixed) {
+            el.value = String(data.fixed).trim();
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            showToast('Polished with Gemini AI!');
+            return;
+          }
+        }
+        el.value = polishTextLocal(raw);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast('Polished! (Connect free Gemini key in Supabase for Kannada/Hindi → English AI)');
+      } catch (err) {
+        el.value = polishTextLocal(raw);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast('Polished! (Connect free Gemini key in Supabase for full AI)');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
     function normPhone10(p) {
       const d = String(p || '').replace(/\D/g, '');
       return d.length >= 10 ? d.slice(-10) : d;
@@ -2363,9 +2452,22 @@
                   </select>
                 </div>
               </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Reason for Leave *</label>
-                <textarea id="leaveReason" rows="2" required placeholder="Explain reason clearly for Owner approval..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="block text-[11px] text-slate-400">Reason for Leave *</label>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-voice-target="leaveReason" class="btn-voice-type px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300 border border-sky-500/30">🎤 Speak</button>
+                    <button type="button" data-ai-target="leaveReason" data-ai-ctx="Employee leave request reason" class="btn-ai-fix px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/30 text-[10px] font-bold text-indigo-300 border border-indigo-500/35">✨ Fix English</button>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${[
+                    'Personal family work — requesting leave for the selected dates.',
+                    'Not feeling well (medical rest) — will resume duty once recovered.',
+                    'Urgent domestic work at hometown — reachable on phone if needed.'
+                  ].map(p => `<button type="button" data-phrase-target="leaveReason" data-phrase-text="${p}" class="btn-quick-phrase px-2 py-0.5 rounded bg-slate-900 hover:bg-amber-500/20 border border-slate-700 text-[10px] text-slate-300">${p.slice(0, 38)}…</button>`).join('')}
+                </div>
+                <textarea id="leaveReason" rows="2" required placeholder="Tap a quick sentence, speak, or type rough notes & tap ✨ Fix English..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
               </div>
               <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Submit Leave Application</button>
             </form>
@@ -2394,6 +2496,143 @@
       `;
     }
 
+    const COACH_STATE_KEY = 'vcontrol_daily_coach_v1';
+    let coachLang = 'en-IN';
+    let coachSpeaking = false;
+
+    function getIstParts() {
+      const now = new Date();
+      const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const ist = new Date(utcMs + (5.5 * 3600000));
+      const yyyy = ist.getFullYear();
+      const mm = String(ist.getMonth() + 1).padStart(2, '0');
+      const dd = String(ist.getDate()).padStart(2, '0');
+      const mins = ist.getHours() * 60 + ist.getMinutes();
+      const daysInMonth = new Date(yyyy, ist.getMonth() + 1, 0).getDate();
+      const remDays = Math.max(1, daysInMonth - ist.getDate() + 1);
+      return { dateKey: `${yyyy}-${mm}-${dd}`, mins, remDays };
+    }
+
+    function getCoachStorage() {
+      try { return JSON.parse(localStorage.getItem(COACH_STATE_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    function saveCoachStorage(obj) {
+      try { localStorage.setItem(COACH_STATE_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function purgeExpiredCoachNotes() {
+      const { dateKey, mins } = getIstParts();
+      const store = getCoachStorage();
+      let changed = false;
+      Object.keys(store).forEach(k => {
+        const rec = store[k];
+        if (!rec || rec.dateKey !== dateKey || mins >= 1350) {
+          delete store[k];
+          changed = true;
+        }
+      });
+      if (changed) saveCoachStorage(store);
+      return store;
+    }
+
+    function isCoachDismissedToday(empName) {
+      const { dateKey } = getIstParts();
+      const store = purgeExpiredCoachNotes();
+      const key = String(empName || '').toLowerCase();
+      return !!(store[key] && store[key].dateKey === dateKey && store[key].dismissed);
+    }
+
+    function markCoachDeletedToday(empName) {
+      const { dateKey } = getIstParts();
+      const store = purgeExpiredCoachNotes();
+      const key = String(empName || '').toLowerCase();
+      // Keep only a tiny date+dismissed flag until 10:30 PM IST (and purge actual message text immediately!)
+      store[key] = { dateKey, dismissed: true };
+      saveCoachStorage(store);
+    }
+
+    function buildDailyCoachText(empName, lang) {
+      const { remDays } = getIstParts();
+      const emp = (state.employeeTargets || []).find(t => t.name.toLowerCase() === String(empName || '').toLowerCase());
+      const myDealers = (state.dealers || []).filter(d => String(d.assignedTo || '').toLowerCase() === String(empName || '').toLowerCase());
+      const sRem = emp ? Math.max(0, (Number(emp.salesTarget) || 0) - (Number(emp.salesAchieved) || 0)) : 0;
+      const cRem = emp ? Math.max(0, (Number(emp.collectionTarget) || 0) - (Number(emp.collectionAchieved) || 0)) : 0;
+      const dailyNeed = Math.round(sRem / Math.max(1, remDays));
+
+      const orderProspects = [...myDealers]
+        .map(d => ({ ...d, freeCredit: Math.max(0, (Number(d.limit) || 0) - (Number(d.due) || 0)) }))
+        .filter(d => d.freeCredit > 0)
+        .sort((a, b) => b.freeCredit - a.freeCredit)
+        .slice(0, 3);
+
+      const overdueCollect = [...myDealers]
+        .filter(d => Number(d.due) > 0)
+        .sort((a, b) => (Number(b.aging) || 0) - (Number(a.aging) || 0))
+        .slice(0, 2);
+
+      const prospectStr = orderProspects.length
+        ? orderProspects.map(d => {
+            const p = getDealerPumpTags(d).slice(0, 2).join('/');
+            return `${d.name}${p ? ' (' + p + ')' : ''} with ${formatINR(d.freeCredit)} open credit`;
+          }).join(', ')
+        : 'new electrical shops in your territory';
+
+      const collectStr = overdueCollect.length
+        ? overdueCollect.map(d => `${d.name} (${formatINR(d.due)}, ${d.aging} days)`).join(' and ')
+        : 'no overdue accounts today';
+
+      if (lang === 'kn-IN') {
+        return `ಶುಭೋದಯ ${empName}. ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಮಾರ್ಗದರ್ಶನ: ನಿಮ್ಮ ಬಾಕಿ ಮಾರಾಟ ಗುರಿ ${formatINR(sRem)} (ದಿನಕ್ಕೆ ಸುಮಾರು ${formatINR(dailyNeed)}). ಇಂದು ಆರ್ಡರ್‌ಗಾಗಿ ಮೊದಲು ಈ ಡೀಲರ್‌ಗಳನ್ನು ಭೇಟಿ ಮಾಡಿ: ${prospectStr}. ವಸೂಲಾತಿಗಾಗಿ ಗಮನಿಸಿ: ${collectStr}. ಇಂದು ಉತ್ತಮ ಪ್ರಯತ್ನ ಮಾಡಿ, ಗುರಿ ಖಂಡಿತ ಸಾಧಿಸಬಹುದು!`;
+      }
+      if (lang === 'hi-IN') {
+        return `नमस्ते ${empName}. आज का V-CONTROL टारगेट गाइड: आपका बाकी सेल्स टारगेट ${formatINR(sRem)} है (रोज़ लगभग ${formatINR(dailyNeed)}). आज ऑर्डर के लिए पहले इन डीलर्स से मिलें: ${prospectStr}. कलेक्शन के लिए फॉलो-अप करें: ${collectStr}. आज अच्छा प्रयास करें, टारगेट आसानी से पूरा होगा!`;
+      }
+      return `Good morning ${empName}. Here is your 10:30 AM V-CONTROL target plan: You have ${formatINR(sRem)} left in sales target (about ${formatINR(dailyNeed)} per day across ${remDays} days left)${cRem > 0 ? ' and ' + formatINR(cRem) + ' in collections' : ''}. Best probability for orders today from your dealer list: pitch ${prospectStr}. Priority collection follow-up: ${collectStr}. Focus on these top calls first to hit your bonus slab!`;
+    }
+
+    function renderDailyVoiceCoachCard(empName) {
+      const { mins } = getIstParts();
+      purgeExpiredCoachNotes();
+      // Window: 10:30 AM (630) to 10:30 PM (1350) IST
+      if (mins < 630) {
+        return `
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
+            <span>🎙️ Today's <strong>10:30 AM Daily Target Voice Coach</strong> unlocks at 10:30 AM IST.</span>
+          </div>
+        `;
+      }
+      if (mins >= 1350 || isCoachDismissedToday(empName)) {
+        return '';
+      }
+      const msg = buildDailyCoachText(empName, coachLang);
+      return `
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-slate-900 to-slate-950 border border-indigo-500/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">🎙️ 10:30 AM Daily Target Voice Coach</p>
+              <p class="text-[11px] text-slate-400">Auto-deletes immediately after listening/reading, or at 10:30 PM IST</p>
+            </div>
+            <select id="coachLangSelect" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-indigo-500/35 text-[11px] font-semibold text-indigo-200">
+              <option value="en-IN" ${coachLang === 'en-IN' ? 'selected' : ''}>English (IN)</option>
+              <option value="kn-IN" ${coachLang === 'kn-IN' ? 'selected' : ''}>ಕನ್ನಡ (Kannada)</option>
+              <option value="hi-IN" ${coachLang === 'hi-IN' ? 'selected' : ''}>हिन्दी (Hindi)</option>
+            </select>
+          </div>
+          <p id="dailyCoachScriptText" class="text-xs text-slate-200 leading-relaxed bg-slate-950/70 p-3 rounded-xl border border-slate-800">${esc(msg)}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnPlayCoachVoice" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white">${coachSpeaking ? '⏹ Stop Voice' : '▶ Play Voice Note'}</button>
+            <button type="button" id="btnDismissCoachNote" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Mark Read &amp; Auto-Delete</button>
+          </div>
+        </div>
+      `;
+    }
+
+    setInterval(() => {
+      const { mins } = getIstParts();
+      if (mins >= 1350) purgeExpiredCoachNotes();
+    }, 60000);
+
     function renderTargetsScoreboard(isOwner) {
       const allTargets = state.employeeTargets || [];
       const slabs = [...(state.bonusSlabs || [])].sort((a, b) => Number(a.aboveAmount) - Number(b.aboveAmount));
@@ -2408,6 +2647,8 @@
                 <p class="text-xs text-slate-400">Auto-updates whenever a field visit logs an Order Taken or Payment Collection</p>
               </div>
             </div>
+
+            ${renderDailyVoiceCoachCard(session.name)}
 
             <div class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-2.5">
               <p class="text-xs font-bold text-emerald-300 flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4"></i> Sales Target Bonus Slabs (On Additional Sales Above Target)</p>
@@ -2729,7 +2970,11 @@
 
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Message Text <span class="text-slate-500">({name} auto-fills each recipient's name)</span></label>
-              <textarea id="greetMessageInput" rows="3" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${esc(greetDraftMsg)}</textarea>
+              <div class="flex items-center justify-end gap-1.5 mb-1">
+                  <button type="button" data-voice-target="greetMessageInput" class="btn-voice-type px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300 border border-sky-500/30">🎤 Speak</button>
+                  <button type="button" data-ai-target="greetMessageInput" data-ai-ctx="Professional WhatsApp dealer greeting or offer message (preserve {name} placeholder)" class="btn-ai-fix px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/30 text-[10px] font-bold text-indigo-300 border border-indigo-500/35">✨ Polish Message</button>
+                </div>
+                <textarea id="greetMessageInput" rows="3" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${esc(greetDraftMsg)}</textarea>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -3072,13 +3317,31 @@
                 <input id="tourFollowUp" type="date" value="2026-12-15" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-              <div class="sm:col-span-2 flex gap-2">
-                <input id="tourNotes" type="text" required placeholder="Visit remarks..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
-                <input id="tourGps" type="hidden" value="" />
-                <button type="button" id="btnStampGps" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">Stamp GPS</button>
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-400">Quick Visit Remarks (1-Tap Fill, Speak, or Fix English)</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-voice-target="tourNotes" class="btn-voice-type px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-sky-300 border border-sky-500/30">🎤 Speak</button>
+                  <button type="button" data-ai-target="tourNotes" data-ai-ctx="Field sales dealer visit report remark" class="btn-ai-fix px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-[11px] font-bold text-indigo-300 border border-indigo-500/35">✨ Fix English</button>
+                </div>
               </div>
-              <button type="submit" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Submit Visit</button>
+              <div class="flex flex-wrap gap-1.5">
+                ${[
+                  'Met dealer, shared V-CONTROL rates — order expected next week.',
+                  'Collected payment; balance promised within 7 days.',
+                  'Shop closed during visit — will follow up on phone.',
+                  'Explained pump controller models & handed over catalog.',
+                  'Break journey / transit halt for new town market survey.'
+                ].map(p => `<button type="button" data-phrase-target="tourNotes" data-phrase-text="${p}" class="btn-quick-phrase px-2 py-1 rounded-lg bg-slate-900 hover:bg-amber-500/20 border border-slate-700 text-[10px] text-slate-300">${p.slice(0, 36)}…</button>`).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div class="sm:col-span-2 flex gap-2">
+                  <input id="tourNotes" type="text" required placeholder="Tap a quick remark, speak, or type rough notes & tap ✨ Fix English..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                  <input id="tourGps" type="hidden" value="" />
+                  <button type="button" id="btnStampGps" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">Stamp GPS</button>
+                </div>
+                <button type="submit" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Submit Visit</button>
+              </div>
             </div>
           </form>
 
@@ -4431,6 +4694,65 @@
         return;
       }
 
+      if (e.target.closest('#btnPlayCoachVoice')) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Voice playback not supported in this browser — please read the note above.', 'error');
+          return;
+        }
+        if (coachSpeaking) {
+          window.speechSynthesis.cancel();
+          coachSpeaking = false;
+          renderNavAndMain();
+          return;
+        }
+        const txt = document.getElementById('dailyCoachScriptText')?.textContent?.trim() || buildDailyCoachText(session.name, coachLang);
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(txt);
+        utter.lang = coachLang;
+        utter.rate = 0.96;
+        coachSpeaking = true;
+        renderNavAndMain();
+        utter.onend = () => {
+          coachSpeaking = false;
+          markCoachDeletedToday(session.name);
+          renderNavAndMain();
+          showToast("Today's 10:30 AM voice note finished & auto-deleted!");
+        };
+        utter.onerror = () => {
+          coachSpeaking = false;
+          renderNavAndMain();
+        };
+        window.speechSynthesis.speak(utter);
+        return;
+      }
+      if (e.target.closest('#btnDismissCoachNote')) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        coachSpeaking = false;
+        markCoachDeletedToday(session.name);
+        renderNavAndMain();
+        showToast("Today's coaching note auto-deleted from storage.");
+        return;
+      }
+      const phraseBtn = e.target.closest('.btn-quick-phrase');
+      if (phraseBtn) {
+        const el = document.getElementById(phraseBtn.dataset.phraseTarget);
+        if (el) {
+          el.value = phraseBtn.dataset.phraseText || '';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.focus();
+        }
+        return;
+      }
+      const voiceBtn = e.target.closest('.btn-voice-type');
+      if (voiceBtn) {
+        startVoiceInput(voiceBtn.dataset.voiceTarget, voiceBtn);
+        return;
+      }
+      const aiFixBtn = e.target.closest('.btn-ai-fix');
+      if (aiFixBtn) {
+        fixEnglishWithGemini(aiFixBtn.dataset.aiTarget, aiFixBtn.dataset.aiCtx || 'Business note', aiFixBtn);
+        return;
+      }
       if (e.target.closest('#btnPublicWaService')) {
         const msg = 'Hello V-CONTROL ELECTRIC Service Team, I need help with my product.\nName: \nTown: \nProduct Model: \nProblem: ';
         openWhatsAppDirect(state.settings.helpline, msg);
@@ -4684,6 +5006,13 @@
     document.body.addEventListener('change', e => {
       if (e.target.id === 'vidCatFilter') { serviceVideoCat = e.target.value; renderNavAndMain(); }
       if (e.target.id === 'vidLangFilter') { serviceVideoLang = e.target.value; renderNavAndMain(); }
+      if (e.target.id === 'coachLangSelect') {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        coachSpeaking = false;
+        coachLang = e.target.value || 'en-IN';
+        renderNavAndMain();
+        return;
+      }
       if (e.target.id === 'reminderLangSelect') { reminderLang = e.target.value; showToast('WhatsApp reminder language updated.'); }
     });
 
