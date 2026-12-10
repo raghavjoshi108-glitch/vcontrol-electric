@@ -8,6 +8,8 @@
   <meta name="theme-color" content="#070B14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.54" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.54" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -30,6 +32,34 @@
         </div>
       </div>
       <div id="a5PrintSheet" class="bg-white text-slate-900 rounded-xl shadow-2xl p-5 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- iOS / iPhone Install Guide Modal -->
+  <div id="iosInstallModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-500/40 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">📱 Install on iPhone / iPad</h3>
+        <button type="button" data-close-modal="iosInstallModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <p id="iosInstallBrowserHint" class="text-xs text-slate-300 leading-relaxed">Apple iOS installs web apps directly from <strong>Safari</strong> in 3 quick taps:</p>
+      <ol class="space-y-2.5 text-xs text-slate-200">
+        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">1</span>
+          <span>Open <strong>app.vcontrol.in</strong> in <strong>Safari</strong> (the blue compass browser).</span>
+        </li>
+        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">2</span>
+          <span>Tap the <strong>Share</strong> icon at the bottom center (square with an up-arrow <strong>↑</strong>).</span>
+        </li>
+        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">3</span>
+          <span>Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong> at the top-right.</span>
+        </li>
+      </ol>
+      <div class="flex justify-end">
+        <button type="button" data-close-modal="iosInstallModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Got It</button>
+      </div>
     </div>
   </div>
 
@@ -80,7 +110,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.55</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.56</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -133,7 +163,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.55</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.56</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -5847,14 +5877,32 @@
       const b = document.getElementById('btnInstallPwa');
       if (b) b.classList.remove('hidden');
     });
+    const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIosSafari = isIosDevice && /Safari/i.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+
     const instBtn = document.getElementById('btnInstallPwa');
+    if (instBtn && isIosDevice && !isStandaloneApp) {
+      instBtn.classList.remove('hidden');
+    }
     if (instBtn) {
       instBtn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        const c = await deferredInstallPrompt.userChoice;
-        if (c && c.outcome === 'accepted') { showToast('V-CONTROL ELECTRIC installed!'); instBtn.classList.add('hidden'); }
-        deferredInstallPrompt = null;
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const c = await deferredInstallPrompt.userChoice;
+          if (c && c.outcome === 'accepted') { showToast('V-CONTROL ELECTRIC installed!'); instBtn.classList.add('hidden'); }
+          deferredInstallPrompt = null;
+          return;
+        }
+        if (isIosDevice && !isStandaloneApp) {
+          const hint = document.getElementById('iosInstallBrowserHint');
+          if (hint) {
+            hint.innerHTML = isIosSafari
+              ? 'You are in <strong>Safari</strong> — follow these 3 quick taps to add <strong>V-CONTROL ELECTRIC</strong> to your Home Screen:'
+              : 'You are not in Safari right now. First copy <strong>app.vcontrol.in</strong> and open it in <strong>Safari</strong>, then follow these 3 taps:';
+          }
+          openModal('iosInstallModal');
+        }
       });
     }
 
