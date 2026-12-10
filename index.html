@@ -80,7 +80,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.52</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.53</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -129,7 +129,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.52</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.53</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -2735,41 +2735,18 @@
         return '';
       }
       const d = buildDailyCoachData(empName);
-      const isKn = coachLang === 'kn-IN';
-      const isHi = coachLang === 'hi-IN';
-
-      const introLine = isKn
-        ? `ನಮಸ್ಕಾರ ${esc(empName)} ಅವರೇ, ಶುಭೋದಯ! ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಮತ್ತು ಡೀಲರ್ ಪ್ಲಾನ್ ಇಲ್ಲಿದೆ:`
-        : isHi
-          ? `नमस्ते ${esc(empName)} जी, सुप्रभात! आज का V-CONTROL टारगेट और डीलर प्लान नीचे दिया गया है:`
-          : `Good morning ${esc(empName)}! Here is your V-CONTROL target snapshot and priority dealer list for today:`;
-
-      const closingLine = isKn
-        ? `ಒಳ್ಳೆಯ ಪ್ಲಾನ್‌ನಿಂದ ಇಂದಿನ ಕೆಲಸ ಶುರು ಮಾಡಿ — ಈ ಟಾಪ್ ಕಾಲ್‌ಗಳ ಮೇಲೆ ಗಮನ ಕೊಟ್ಟರೆ ನಿಮ್ಮ ಬೋನಸ್ ಗುರಿ ಖಂಡಿತ ಸಿಗುತ್ತದೆ. ಆಲ್ ದಿ ಬೆಸ್ಟ್!`
-        : isHi
-          ? `आज इन प्राथमिकता वाले डीलर्स पर पहले ध्यान दें — आपका बोनस टारगेट आसानी से पूरा होगा। ऑल द बेस्ट!`
-          : `Start your day with these high-probability calls and re-orders — staying consistent on this list will take you straight to your bonus slab. All the best!`;
-
-      const lblSales = isKn ? 'ಬಾಕಿ ಸೇಲ್ಸ್ ಟಾರ್ಗೆಟ್' : isHi ? 'बाकी सेल्स टारगेट' : 'Remaining Sales Target';
-      const lblCollect = isKn ? 'ಬಾಕಿ ಕಲೆಕ್ಷನ್ ಗುರಿ' : isHi ? 'बाकी कलेक्शन टारगेट' : 'Collection Target Left';
-      const lblDaily = isKn ? 'ದಿನಕ್ಕೆ ಅಗತ್ಯ ಸೇಲ್ಸ್' : isHi ? 'रोज़ का आवश्यक सेल्स' : 'Daily Run-Rate Needed';
-      const lblDays = isKn ? 'ತಿಂಗಳ ಬಾಕಿ ದಿನಗಳು' : isHi ? 'महीने के बाकी दिन' : 'Days Left This Month';
-
-      const oppTitle = isKn ? 'ಹೊಸ ಆರ್ಡರ್ ಅವಕಾಶಗಳು (Open Credit)' : isHi ? 'नए ऑर्डर के अवसर (Open Credit)' : 'Order Opportunities (Open Credit)';
-      const dormantTitle = isKn ? '₹0 ಬಾಕಿ · ಆರ್ಡರ್ ಮರುಜ್ಞಾಪನೆ (Zero-Due Dormant)' : isHi ? '₹0 बकाया · री-ऑर्डर रिमाइंडर (Zero-Due Dormant)' : 'Zero-Due Re-Order Reminders (No Dues)';
-      const colTitle = isKn ? 'ಪೇಮೆಂಟ್ ಫಾಲೋ-ಅಪ್ (Overdue)' : isHi ? 'पेमेंट फॉलो-अप (Overdue)' : 'Payment Follow-Ups (Overdue)';
 
       const oppItems = d.orderProspects.length
-        ? d.orderProspects.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong>${x.pumps ? ` <span class="text-slate-400">(${esc(x.pumps)})</span>` : ''}</span><span class="font-semibold text-emerald-300">${formatINR(x.freeCredit)} ${isKn ? 'ಕ್ರೆಡಿಟ್ ಲಭ್ಯ' : isHi ? 'क्रेडिट उपलब्ध' : 'open credit'}</span></li>`).join('')
-        : `<li class="text-xs text-slate-400">${isKn ? 'ನಿಮ್ಮ ಏರಿಯಾದ ಹೊಸ ಎಲೆಕ್ಟ್ರಿಕಲ್ ಡೀಲರ್‌ಗಳನ್ನು ಭೇಟಿ ಮಾಡಿ.' : isHi ? 'अपने क्षेत्र के नए इलेक्ट्रिकल डीलर्स से मिलें।' : 'Pitch new electrical dealers in your territory.'}</li>`;
+        ? d.orderProspects.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong>${x.pumps ? ` <span class="text-slate-400">(${esc(x.pumps)})</span>` : ''}</span><span class="font-semibold text-emerald-300">${formatINR(x.freeCredit)} open credit</span></li>`).join('')
+        : `<li class="text-xs text-slate-400">Pitch new electrical dealers in your territory.</li>`;
 
       const dormantItems = d.zeroDueDormant.length
-        ? d.zeroDueDormant.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong>${x.pumps ? ` <span class="text-slate-400">(${esc(x.pumps)})</span>` : ''}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${x.tag === 'Long Time' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'}">${esc(isKn ? x.gapKn : isHi ? x.gapHi : x.gapEn)}</span></li>`).join('')
-        : `<li class="text-xs text-slate-400">${isKn ? 'ಸದ್ಯಕ್ಕೆ ₹0 ಬಾಕಿ ಇರುವ ನಿಷ್ಕ್ರಿಯ ಡೀಲರ್‌ಗಳಿಲ್ಲ.' : isHi ? 'अभी ₹0 बकाया वाले कोई निष्क्रिय डीलर नहीं हैं।' : 'No zero-due dormant dealers right now.'}</li>`;
+        ? d.zeroDueDormant.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong>${x.pumps ? ` <span class="text-slate-400">(${esc(x.pumps)})</span>` : ''}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${x.tag === 'Long Time' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'}">${esc(x.gapEn)}</span></li>`).join('')
+        : `<li class="text-xs text-slate-400">No zero-due dormant dealers right now.</li>`;
 
       const colItems = d.overdueCollect.length
-        ? d.overdueCollect.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong></span><span class="font-semibold text-rose-300">${formatINR(x.due)} · ${x.aging} ${isKn ? 'ದಿನ' : isHi ? 'दिन' : 'days'}</span></li>`).join('')
-        : `<li class="text-xs text-slate-400">${isKn ? 'ಇಂದು ಯಾವುದೇ ಬಾಕಿ ಒತ್ತಡ ಇಲ್ಲ.' : isHi ? 'आज कोई ओवरड्यू पेमेंट नहीं है।' : 'No overdue accounts today.'}</li>`;
+        ? d.overdueCollect.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong></span><span class="font-semibold text-rose-300">${formatINR(x.due)} · ${x.aging} days</span></li>`).join('')
+        : `<li class="text-xs text-slate-400">No overdue accounts today.</li>`;
 
       return `
         <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-slate-900 to-slate-950 border border-indigo-500/40 space-y-3">
@@ -2778,39 +2755,39 @@
               <p class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">🎙️ 10:30 AM Daily Target Voice Coach</p>
               <p class="text-[11px] text-slate-400">Available 10:30 AM – 10:30 PM IST · Replay anytime · Auto-deletes automatically at 10:30 PM IST</p>
             </div>
-            <select id="coachLangSelect" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-indigo-500/35 text-[11px] font-semibold text-indigo-200">
-              <option value="kn-IN" ${coachLang === 'kn-IN' ? 'selected' : ''}>ಕನ್ನಡ (Kannada Voice)</option>
-              <option value="en-IN" ${coachLang === 'en-IN' ? 'selected' : ''}>English (IN)</option>
-              <option value="hi-IN" ${coachLang === 'hi-IN' ? 'selected' : ''}>हिन्दी (Hindi)</option>
+            <select id="coachLangSelect" aria-label="Voice Language" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-indigo-500/35 text-[11px] font-semibold text-indigo-200">
+              <option value="kn-IN" ${coachLang === 'kn-IN' ? 'selected' : ''}>Voice: ಕನ್ನಡ (Kannada)</option>
+              <option value="en-IN" ${coachLang === 'en-IN' ? 'selected' : ''}>Voice: English (IN)</option>
+              <option value="hi-IN" ${coachLang === 'hi-IN' ? 'selected' : ''}>Voice: हिन्दी (Hindi)</option>
             </select>
           </div>
 
-          <p class="text-xs text-slate-200 leading-relaxed">${introLine}</p>
+          <p class="text-xs text-slate-200 leading-relaxed">Good morning ${esc(empName)}! Here is your V-CONTROL target snapshot and priority dealer list for today:</p>
 
           <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/75">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400 bg-slate-900/70">
-                  <th class="py-2 px-3">${isKn ? 'ಟಾರ್ಗೆಟ್ ವಿವರ' : isHi ? 'टारगेट विवरण' : 'Target Metric'}</th>
-                  <th class="py-2 px-3 text-right">${isKn ? 'ಮೊತ್ತ / ಅಂಕಿಅಂಶ' : isHi ? 'आंकड़े' : 'Figure'}</th>
+                  <th class="py-2 px-3">Target Metric</th>
+                  <th class="py-2 px-3 text-right">Figure</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/70">
                 <tr>
-                  <td class="py-2 px-3 text-slate-300">${lblSales}</td>
+                  <td class="py-2 px-3 text-slate-300">Remaining Sales Target</td>
                   <td class="py-2 px-3 text-right font-bold text-amber-300">${formatINR(d.sRem)}</td>
                 </tr>
                 <tr>
-                  <td class="py-2 px-3 text-slate-300">${lblCollect}</td>
+                  <td class="py-2 px-3 text-slate-300">Collection Target Left</td>
                   <td class="py-2 px-3 text-right font-bold text-sky-300">${formatINR(d.cRem)}</td>
                 </tr>
                 <tr>
-                  <td class="py-2 px-3 text-slate-300">${lblDaily}</td>
-                  <td class="py-2 px-3 text-right font-bold text-emerald-300">${formatINR(d.dailyNeed)} / ${isKn ? 'ದಿನ' : isHi ? 'दिन' : 'day'}</td>
+                  <td class="py-2 px-3 text-slate-300">Daily Run-Rate Needed</td>
+                  <td class="py-2 px-3 text-right font-bold text-emerald-300">${formatINR(d.dailyNeed)} / day</td>
                 </tr>
                 <tr>
-                  <td class="py-2 px-3 text-slate-300">${lblDays}</td>
-                  <td class="py-2 px-3 text-right font-bold text-white">${d.remDays} ${isKn ? 'ದಿನಗಳು' : isHi ? 'दिन' : 'days'}</td>
+                  <td class="py-2 px-3 text-slate-300">Days Left This Month</td>
+                  <td class="py-2 px-3 text-right font-bold text-white">${d.remDays} days</td>
                 </tr>
               </tbody>
             </table>
@@ -2818,20 +2795,20 @@
 
           <div class="grid grid-cols-1 gap-2.5">
             <div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/25 space-y-1.5">
-              <p class="text-[11px] font-bold text-emerald-300 uppercase tracking-wide">🟢 ${oppTitle}</p>
+              <p class="text-[11px] font-bold text-emerald-300 uppercase tracking-wide">🟢 Order Opportunities (Open Credit)</p>
               <ul class="space-y-1 list-disc list-inside marker:text-emerald-400">${oppItems}</ul>
             </div>
             <div class="p-3 rounded-xl bg-slate-950/70 border border-amber-500/25 space-y-1.5">
-              <p class="text-[11px] font-bold text-amber-300 uppercase tracking-wide">🔔 ${dormantTitle}</p>
+              <p class="text-[11px] font-bold text-amber-300 uppercase tracking-wide">🔔 Zero-Due Re-Order Reminders (No Dues)</p>
               <ul class="space-y-1 list-disc list-inside marker:text-amber-400">${dormantItems}</ul>
             </div>
             <div class="p-3 rounded-xl bg-slate-950/70 border border-rose-500/25 space-y-1.5">
-              <p class="text-[11px] font-bold text-rose-300 uppercase tracking-wide">🔴 ${colTitle}</p>
+              <p class="text-[11px] font-bold text-rose-300 uppercase tracking-wide">🔴 Payment Follow-Ups (Overdue)</p>
               <ul class="space-y-1 list-disc list-inside marker:text-rose-400">${colItems}</ul>
             </div>
           </div>
 
-          <p class="text-xs text-slate-300 leading-relaxed">${closingLine}</p>
+          <p class="text-xs text-slate-300 leading-relaxed">Start your day with these high-probability calls and re-orders — staying consistent on this list will take you straight to your bonus slab. All the best!</p>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Generating Realistic Voice…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Realistic Voice Note')}</button>
