@@ -80,7 +80,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.54</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.55</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -90,6 +90,10 @@
         <button id="btnInstallPwa" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-sm">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Install App</span>
+        </button>
+        <button id="btnSyncNow" type="button" title="Sync latest cloud data now" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/35 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Sync Now</span>
         </button>
         <button id="btnHeaderNewOrder" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -129,7 +133,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.54</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.55</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -5872,24 +5876,87 @@
       } catch (e) {}
     }
 
-    async function pullCloudState() {
-      if (!supaClient) return;
+    let lastCloudUpdatedAt = null;
+    let lastLocalPushMs = 0;
+    let cloudSyncInFlight = false;
+
+    function isUserEditingOrModalOpen() {
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+      const openModal = document.querySelector('.fixed.inset-0:not(.hidden)');
+      return !!openModal;
+    }
+
+    async function pullCloudState(opts = {}) {
+      if (!supaClient || cloudSyncInFlight) return false;
+      const isAuto = !!opts.auto;
+      if (isAuto && (document.hidden || (Date.now() - lastLocalPushMs) < 3500 || isUserEditingOrModalOpen())) {
+        return false;
+      }
+      cloudSyncInFlight = true;
       try {
-        const { data } = await supaClient.from('vcontrol_state').select('payload').eq('id', 1).single();
-        if (data && data.payload && Array.isArray(data.payload.dealers)) {
+        const { data, error } = await supaClient.from('vcontrol_state').select('payload, updated_at').eq('id', 1).single();
+        if (error || !data || !data.payload || !Array.isArray(data.payload.dealers)) return false;
+        const incomingTs = data.updated_at || '';
+        const incomingStr = JSON.stringify(data.payload);
+        const currentStr = JSON.stringify(state);
+        const changed = (incomingTs && incomingTs !== lastCloudUpdatedAt && incomingStr !== currentStr) || (!lastCloudUpdatedAt && incomingStr !== currentStr);
+        lastCloudUpdatedAt = incomingTs || lastCloudUpdatedAt;
+        if (changed || opts.force) {
           state = data.payload;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          try { localStorage.setItem(STORAGE_KEY, incomingStr); } catch (e) {}
           renderNavAndMain();
+          const lbl = document.getElementById('syncStatusLabel');
+          if (lbl) lbl.textContent = 'Synced · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          return true;
         }
-      } catch (e) {}
+        const lbl = document.getElementById('syncStatusLabel');
+        if (lbl) lbl.textContent = 'Live Sync · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        return false;
+      } catch (e) {
+        return false;
+      } finally {
+        cloudSyncInFlight = false;
+      }
     }
 
     async function pushCloudState() {
       if (!supaClient) return;
+      lastLocalPushMs = Date.now();
       try {
-        await supaClient.from('vcontrol_state').upsert({ id: 1, payload: state, updated_at: new Date().toISOString() });
+        const nowIso = new Date().toISOString();
+        await supaClient.from('vcontrol_state').upsert({ id: 1, payload: state, updated_at: nowIso });
+        lastCloudUpdatedAt = nowIso;
+        const lbl = document.getElementById('syncStatusLabel');
+        if (lbl) lbl.textContent = 'Saved to Cloud · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
       } catch (e) {}
     }
+
+    const syncNowBtn = document.getElementById('btnSyncNow');
+    if (syncNowBtn) {
+      syncNowBtn.addEventListener('click', async () => {
+        if (!supaClient) { showToast('Cloud sync not connected yet.', 'error'); return; }
+        syncNowBtn.disabled = true;
+        const icon = syncNowBtn.querySelector('svg, i');
+        if (icon) icon.classList.add('animate-spin');
+        try {
+          const updated = await pullCloudState({ force: true });
+          showToast(updated ? 'Synced latest cloud updates!' : 'Already up to date with Supabase Cloud!');
+        } finally {
+          syncNowBtn.disabled = false;
+          const ic2 = syncNowBtn.querySelector('svg, i');
+          if (ic2) ic2.classList.remove('animate-spin');
+        }
+      });
+    }
+
+    setInterval(() => {
+      pullCloudState({ auto: true });
+    }, 30000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) pullCloudState({ auto: true });
+    });
 
     const origSaveState = saveState;
     saveState = function() {
