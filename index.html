@@ -80,7 +80,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.51</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.52</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -129,7 +129,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.51</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.52</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -2505,14 +2505,19 @@
 
     function stopCoachAudio() {
       if (coachAudioEl) {
-        try { coachAudioEl.pause(); coachAudioEl.src = ''; } catch (e) {}
+        try {
+          coachAudioEl.onended = null;
+          coachAudioEl.onerror = null;
+          coachAudioEl.pause();
+          coachAudioEl.removeAttribute('src');
+          coachAudioEl.load();
+        } catch (e) {}
         coachAudioEl = null;
       }
       if (coachAudioUrl) {
         try { URL.revokeObjectURL(coachAudioUrl); } catch (e) {}
         coachAudioUrl = null;
       }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       coachSpeaking = false;
       coachLoadingVoice = false;
     }
@@ -2593,55 +2598,132 @@
       saveCoachStorage(store);
     }
 
-    function buildDailyCoachText(empName, lang) {
-      const { remDays } = getIstParts();
+    function formatRupeesSpoken(n) {
+      const num = Math.round(Number(n) || 0);
+      return `${num.toLocaleString('en-IN')} Rupees`;
+    }
+
+    function buildDailyCoachData(empName) {
+      const { remDays, dateKey } = getIstParts();
       const emp = (state.employeeTargets || []).find(t => t.name.toLowerCase() === String(empName || '').toLowerCase());
       const myDealers = (state.dealers || []).filter(d => String(d.assignedTo || '').toLowerCase() === String(empName || '').toLowerCase());
       const sRem = emp ? Math.max(0, (Number(emp.salesTarget) || 0) - (Number(emp.salesAchieved) || 0)) : 0;
       const cRem = emp ? Math.max(0, (Number(emp.collectionTarget) || 0) - (Number(emp.collectionAchieved) || 0)) : 0;
       const dailyNeed = Math.round(sRem / Math.max(1, remDays));
 
+      const todayMs = new Date(`${dateKey}T00:00:00+05:30`).getTime();
+      const allOrders = state.orders || [];
+
       const orderProspects = [...myDealers]
-        .map(d => ({ ...d, freeCredit: Math.max(0, (Number(d.limit) || 0) - (Number(d.due) || 0)) }))
+        .map(d => ({
+          ...d,
+          freeCredit: Math.max(0, (Number(d.limit) || 0) - (Number(d.due) || 0)),
+          pumps: getDealerPumpTags(d).slice(0, 2).join(', ')
+        }))
         .filter(d => d.freeCredit > 0)
         .sort((a, b) => b.freeCredit - a.freeCredit)
+        .slice(0, 3);
+
+      const zeroDueDormant = [...myDealers]
+        .filter(d => Number(d.due || 0) <= 0)
+        .map(d => {
+          const dOrders = allOrders
+            .filter(o => o.dealerId === d.id || String(o.dealerName || '').toLowerCase() === String(d.name || '').toLowerCase())
+            .map(o => o.date)
+            .filter(Boolean)
+            .sort();
+          const lastOrderDate = dOrders.length ? dOrders[dOrders.length - 1] : null;
+          let daysSince = null;
+          if (lastOrderDate) {
+            const parsed = new Date(`${lastOrderDate}T00:00:00+05:30`).getTime();
+            if (!Number.isNaN(parsed)) daysSince = Math.max(0, Math.round((todayMs - parsed) / 86400000));
+          }
+          let gapEn = 'No order yet (Long Time)';
+          let gapKn = 'ಇನ್ನೂ ಆರ್ಡರ್ ಇಲ್ಲ (ತುಂಬಾ ದಿನಗಳಿಂದ)';
+          let gapHi = 'अभी तक कोई ऑर्डर नहीं (लंबे समय से)';
+          let tag = 'Long Time';
+          if (daysSince !== null) {
+            if (daysSince >= 30) {
+              gapEn = `${daysSince} days since last order (Long Time)`;
+              gapKn = `${daysSince} ದಿನಗಳಿಂದ ಆರ್ಡರ್ ಇಲ್ಲ (ತುಂಬಾ ದಿನ)`;
+              gapHi = `${daysSince} दिनों से कोई ऑर्डर नहीं (लंबा अंतराल)`;
+              tag = 'Long Time';
+            } else if (daysSince >= 7) {
+              gapEn = `${daysSince} days since last order (Short Gap)`;
+              gapKn = `${daysSince} ದಿನಗಳಿಂದ ಆರ್ಡರ್ ಇಲ್ಲ (ಸಣ್ಣ ಅಂತರ)`;
+              gapHi = `${daysSince} दिनों से कोई ऑर्डर नहीं (छोटा अंतराल)`;
+              tag = 'Short Gap';
+            } else {
+              gapEn = `Last order ${daysSince}d ago (Zero Due · Ready for Re-order)`;
+              gapKn = `${daysSince} ದಿನದ ಹಿಂದೆ ಆರ್ಡರ್ (₹0 ಬಾಕಿ · ಮತ್ತೆ ಆರ್ಡರ್ ಸಾಧ್ಯ)`;
+              gapHi = `${daysSince} दिन पहले ऑर्डर (₹0 बकाया · फिर ऑर्डर के लिए तैयार)`;
+              tag = 'Short Gap';
+            }
+          }
+          return {
+            ...d,
+            lastOrderDate,
+            daysSince,
+            sortGap: daysSince === null ? 9999 : daysSince,
+            gapEn,
+            gapKn,
+            gapHi,
+            tag,
+            pumps: getDealerPumpTags(d).slice(0, 2).join(', ')
+          };
+        })
+        .sort((a, b) => b.sortGap - a.sortGap)
         .slice(0, 3);
 
       const overdueCollect = [...myDealers]
         .filter(d => Number(d.due) > 0)
         .sort((a, b) => (Number(b.aging) || 0) - (Number(a.aging) || 0))
-        .slice(0, 2);
+        .slice(0, 3);
 
-      const prospectStr = orderProspects.length
-        ? orderProspects.map(d => {
-            const p = getDealerPumpTags(d).slice(0, 2).join('/');
-            return `${d.name}${p ? ' (' + p + ')' : ''} with ${formatINR(d.freeCredit)} open credit`;
-          }).join(', ')
-        : 'new electrical shops in your territory';
+      return { remDays, sRem, cRem, dailyNeed, orderProspects, zeroDueDormant, overdueCollect };
+    }
 
-      const collectStr = overdueCollect.length
-        ? overdueCollect.map(d => `${d.name} (${formatINR(d.due)}, ${d.aging} days)`).join(' and ')
-        : 'no overdue accounts today';
-
+    function buildDailyCoachText(empName, lang) {
+      const d = buildDailyCoachData(empName);
       if (lang === 'kn-IN') {
-        const knProspects = orderProspects.length
-          ? orderProspects.map(d => `${d.name} (${formatINR(d.freeCredit)} ಕ್ರೆಡಿಟ್ ಲಭ್ಯ)`).join(', ')
+        const knProspects = d.orderProspects.length
+          ? d.orderProspects.map(x => `${x.name} (${formatINR(x.freeCredit)} ಕ್ರೆಡಿಟ್ ಲಭ್ಯ)`).join(', ')
           : 'ನಿಮ್ಮ ಏರಿಯಾದ ಹೊಸ ಎಲೆಕ್ಟ್ರಿಕಲ್ ಡೀಲರ್‌ಗಳು';
-        const knCollect = overdueCollect.length
-          ? overdueCollect.map(d => `${d.name} (${formatINR(d.due)}, ${d.aging} ದಿನ)`).join(' ಮತ್ತು ')
+        const knDormant = d.zeroDueDormant.length
+          ? ` ಹಾಗೆಯೇ ಯಾವುದೇ ಬಾಕಿ ಇಲ್ಲದೆ ಆರ್ಡರ್ ನಿಲ್ಲಿಸಿರುವ ಡೀಲರ್‌ಗಳನ್ನು ಮರೆಯಬೇಡಿ: ${d.zeroDueDormant.map(x => `${x.name} (${x.gapKn})`).join(', ')}. ಇವರಿಗೆ ಕರೆ ಮಾಡಿ ಹೊಸ ಸ್ಟಾಕ್ ಬಗ್ಗೆ ಮಾತನಾಡಿ.`
+          : '';
+        const knCollect = d.overdueCollect.length
+          ? d.overdueCollect.map(x => `${x.name} (${formatINR(x.due)}, ${x.aging} ದಿನ)`).join(' ಮತ್ತು ')
           : 'ಇಂದು ಯಾವುದೇ ಬಾಕಿ ಒತ್ತಡ ಇಲ್ಲ';
-        return `ನಮಸ್ಕಾರ ${empName} ಅವರೇ, ಶುಭೋದಯ! ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಪ್ಲಾನ್ ಕೇಳಿ. ಈ ತಿಂಗಳು ನಿಮ್ಮ ಬಾಕಿ ಸೇಲ್ಸ್ ಟಾರ್ಗೆಟ್ ${formatINR(sRem)} ಇದೆ — ಅಂದರೆ ದಿನಕ್ಕೆ ಸುಮಾರು ${formatINR(dailyNeed)} ಮಾಡಿದರೆ ಟಾರ್ಗೆಟ್ ಆರಾಮಾಗಿ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ. ಇಂದು ಹೊಸ ಆರ್ಡರ್ ಸಿಗುವ ಒಳ್ಳೆಯ ಚಾನ್ಸ್ ಇರುವ ನಿಮ್ಮ ಡೀಲರ್‌ಗಳು: ${knProspects}. ಇವರನ್ನು ಮೊದಲು ಭೇಟಿ ಮಾಡಿ ವಿ-ಕಂಟ್ರೋಲ್ ಪ್ಯಾನಲ್ ಬಗ್ಗೆ ತಿಳಿಸಿ. ಹಾಗೆಯೇ ಪೇಮೆಂಟ್ ಫಾಲೋ-ಅಪ್‌ಗಾಗಿ ಗಮನಿಸಿ: ${knCollect}. ಒಳ್ಳೆಯ ಪ್ಲಾನ್‌ನಿಂದ ಇಂದಿನ ಕೆಲಸ ಶುರು ಮಾಡಿ, ನಿಮ್ಮ ಬೋನಸ್ ಗುರಿ ಖಂಡಿತ ಸಿಗುತ್ತದೆ — ಆಲ್ ದಿ ಬೆಸ್ಟ್!`;
+        return `ನಮಸ್ಕಾರ ${empName} ಅವರೇ, ಶುಭೋದಯ! ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಪ್ಲಾನ್ ಕೇಳಿ. ಈ ತಿಂಗಳು ನಿಮ್ಮ ಬಾಕಿ ಸೇಲ್ಸ್ ಟಾರ್ಗೆಟ್ ${formatINR(d.sRem)} ಇದೆ, ಅಂದರೆ ದಿನಕ್ಕೆ ಸುಮಾರು ${formatINR(d.dailyNeed)} ಮಾಡಿದರೆ ${d.remDays} ದಿನಗಳಲ್ಲಿ ಟಾರ್ಗೆಟ್ ಆರಾಮಾಗಿ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ.${d.cRem > 0 ? ` ಕಲೆಕ್ಷನ್ ಗುರಿ ${formatINR(d.cRem)} ಬಾಕಿ ಇದೆ.` : ''} ಇಂದು ಹೊಸ ಆರ್ಡರ್ ಸಿಗುವ ಒಳ್ಳೆಯ ಚಾನ್ಸ್ ಇರುವ ಡೀಲರ್‌ಗಳು: ${knProspects}.${knDormant} ಪೇಮೆಂಟ್ ಫಾಲೋ-ಅಪ್‌ಗಾಗಿ ಗಮನಿಸಿ: ${knCollect}. ಒಳ್ಳೆಯ ಪ್ಲಾನ್‌ನಿಂದ ಇಂದಿನ ಕೆಲಸ ಶುರು ಮಾಡಿ, ನಿಮ್ಮ ಬೋನಸ್ ಗುರಿ ಖಂಡಿತ ಸಿಗುತ್ತದೆ. ಆಲ್ ದಿ ಬೆಸ್ಟ್!`;
       }
       if (lang === 'hi-IN') {
-        return `नमस्ते ${empName}. आज का V-CONTROL टारगेट गाइड: आपका बाकी सेल्स टारगेट ${formatINR(sRem)} है (रोज़ लगभग ${formatINR(dailyNeed)}). आज ऑर्डर के लिए पहले इन डीलर्स से मिलें: ${prospectStr}. कलेक्शन के लिए फॉलो-अप करें: ${collectStr}. आज अच्छा प्रयास करें, टारगेट आसानी से पूरा होगा!`;
+        const hiProspects = d.orderProspects.length
+          ? d.orderProspects.map(x => `${x.name} (${formatRupeesSpoken(x.freeCredit)} क्रेडिट उपलब्ध)`).join(', ')
+          : 'आपके क्षेत्र के नए इलेक्ट्रिकल डीलर्स';
+        const hiDormant = d.zeroDueDormant.length
+          ? ` साथ ही बिना बकाया वाले इन डीलर्स को याद से कॉल करें: ${d.zeroDueDormant.map(x => `${x.name} (${x.gapHi})`).join(', ')}.`
+          : '';
+        const hiCollect = d.overdueCollect.length
+          ? d.overdueCollect.map(x => `${x.name} (${formatRupeesSpoken(x.due)}, ${x.aging} दिन)`).join(' और ')
+          : 'आज कोई ओवरड्यू पेमेंट नहीं है';
+        return `नमस्ते ${empName} जी, सुप्रभात! आज का वी-कंट्रोल टारगेट प्लान सुनिए। आपका बाकी सेल्स टारगेट ${formatRupeesSpoken(d.sRem)} है, यानी रोज़ लगभग ${formatRupeesSpoken(d.dailyNeed)} की बिक्री से ${d.remDays} दिनों में टारगेट आसानी से पूरा हो जाएगा।${d.cRem > 0 ? ` कलेक्शन टारगेट ${formatRupeesSpoken(d.cRem)} बाकी है।` : ''} आज नए ऑर्डर के लिए पहले इन डीलर्स से मिलें: ${hiProspects}.${hiDormant} पेमेंट फॉलो-अप के लिए ध्यान दें: ${hiCollect}। पूरे आत्मविश्वास से दिन की शुरुआत करें, आपका बोनस ज़रूर मिलेगा। ऑल द बेस्ट!`;
       }
-      return `Good morning ${empName}. Here is your 10:30 AM V-CONTROL target plan: You have ${formatINR(sRem)} left in sales target (about ${formatINR(dailyNeed)} per day across ${remDays} days left)${cRem > 0 ? ' and ' + formatINR(cRem) + ' in collections' : ''}. Best probability for orders today from your dealer list: pitch ${prospectStr}. Priority collection follow-up: ${collectStr}. Focus on these top calls first to hit your bonus slab!`;
+      const enProspects = d.orderProspects.length
+        ? d.orderProspects.map(x => `${x.name}${x.pumps ? ' dealing in ' + x.pumps : ''} with ${formatRupeesSpoken(x.freeCredit)} open credit`).join(', ')
+        : 'new electrical shops in your territory';
+      const enDormant = d.zeroDueDormant.length
+        ? ` Also, please remember to reconnect with your zero-due dealers who have not ordered recently: ${d.zeroDueDormant.map(x => `${x.name}, ${x.gapEn}`).join(', ')}.`
+        : '';
+      const enCollect = d.overdueCollect.length
+        ? d.overdueCollect.map(x => `${x.name}, ${formatRupeesSpoken(x.due)}, ${x.aging} days overdue`).join(' and ')
+        : 'no overdue accounts today';
+      return `Good morning ${empName}! Here is your V-CONTROL target plan for today. You have ${formatRupeesSpoken(d.sRem)} remaining in your monthly sales target, which means about ${formatRupeesSpoken(d.dailyNeed)} per day across ${d.remDays} working days left.${d.cRem > 0 ? ` Your remaining collection target is ${formatRupeesSpoken(d.cRem)}.` : ''} For new orders today, start with ${enProspects}.${enDormant} For payment follow-ups, prioritize ${enCollect}. Stay focused on these top calls and you will easily reach your bonus slab. Wishing you a great day ahead!`;
     }
 
     function renderDailyVoiceCoachCard(empName) {
       const { mins } = getIstParts();
       purgeExpiredCoachNotes();
-      // Window: 10:30 AM (630) to 10:30 PM (1350) IST
       if (mins < 630) {
         return `
           <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
@@ -2652,7 +2734,43 @@
       if (mins >= 1350) {
         return '';
       }
-      const msg = buildDailyCoachText(empName, coachLang);
+      const d = buildDailyCoachData(empName);
+      const isKn = coachLang === 'kn-IN';
+      const isHi = coachLang === 'hi-IN';
+
+      const introLine = isKn
+        ? `ನಮಸ್ಕಾರ ${esc(empName)} ಅವರೇ, ಶುಭೋದಯ! ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಮತ್ತು ಡೀಲರ್ ಪ್ಲಾನ್ ಇಲ್ಲಿದೆ:`
+        : isHi
+          ? `नमस्ते ${esc(empName)} जी, सुप्रभात! आज का V-CONTROL टारगेट और डीलर प्लान नीचे दिया गया है:`
+          : `Good morning ${esc(empName)}! Here is your V-CONTROL target snapshot and priority dealer list for today:`;
+
+      const closingLine = isKn
+        ? `ಒಳ್ಳೆಯ ಪ್ಲಾನ್‌ನಿಂದ ಇಂದಿನ ಕೆಲಸ ಶುರು ಮಾಡಿ — ಈ ಟಾಪ್ ಕಾಲ್‌ಗಳ ಮೇಲೆ ಗಮನ ಕೊಟ್ಟರೆ ನಿಮ್ಮ ಬೋನಸ್ ಗುರಿ ಖಂಡಿತ ಸಿಗುತ್ತದೆ. ಆಲ್ ದಿ ಬೆಸ್ಟ್!`
+        : isHi
+          ? `आज इन प्राथमिकता वाले डीलर्स पर पहले ध्यान दें — आपका बोनस टारगेट आसानी से पूरा होगा। ऑल द बेस्ट!`
+          : `Start your day with these high-probability calls and re-orders — staying consistent on this list will take you straight to your bonus slab. All the best!`;
+
+      const lblSales = isKn ? 'ಬಾಕಿ ಸೇಲ್ಸ್ ಟಾರ್ಗೆಟ್' : isHi ? 'बाकी सेल्स टारगेट' : 'Remaining Sales Target';
+      const lblCollect = isKn ? 'ಬಾಕಿ ಕಲೆಕ್ಷನ್ ಗುರಿ' : isHi ? 'बाकी कलेक्शन टारगेट' : 'Collection Target Left';
+      const lblDaily = isKn ? 'ದಿನಕ್ಕೆ ಅಗತ್ಯ ಸೇಲ್ಸ್' : isHi ? 'रोज़ का आवश्यक सेल्स' : 'Daily Run-Rate Needed';
+      const lblDays = isKn ? 'ತಿಂಗಳ ಬಾಕಿ ದಿನಗಳು' : isHi ? 'महीने के बाकी दिन' : 'Days Left This Month';
+
+      const oppTitle = isKn ? 'ಹೊಸ ಆರ್ಡರ್ ಅವಕಾಶಗಳು (Open Credit)' : isHi ? 'नए ऑर्डर के अवसर (Open Credit)' : 'Order Opportunities (Open Credit)';
+      const dormantTitle = isKn ? '₹0 ಬಾಕಿ · ಆರ್ಡರ್ ಮರುಜ್ಞಾಪನೆ (Zero-Due Dormant)' : isHi ? '₹0 बकाया · री-ऑर्डर रिमाइंडर (Zero-Due Dormant)' : 'Zero-Due Re-Order Reminders (No Dues)';
+      const colTitle = isKn ? 'ಪೇಮೆಂಟ್ ಫಾಲೋ-ಅಪ್ (Overdue)' : isHi ? 'पेमेंट फॉलो-अप (Overdue)' : 'Payment Follow-Ups (Overdue)';
+
+      const oppItems = d.orderProspects.length
+        ? d.orderProspects.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong>${x.pumps ? ` <span class="text-slate-400">(${esc(x.pumps)})</span>` : ''}</span><span class="font-semibold text-emerald-300">${formatINR(x.freeCredit)} ${isKn ? 'ಕ್ರೆಡಿಟ್ ಲಭ್ಯ' : isHi ? 'क्रेडिट उपलब्ध' : 'open credit'}</span></li>`).join('')
+        : `<li class="text-xs text-slate-400">${isKn ? 'ನಿಮ್ಮ ಏರಿಯಾದ ಹೊಸ ಎಲೆಕ್ಟ್ರಿಕಲ್ ಡೀಲರ್‌ಗಳನ್ನು ಭೇಟಿ ಮಾಡಿ.' : isHi ? 'अपने क्षेत्र के नए इलेक्ट्रिकल डीलर्स से मिलें।' : 'Pitch new electrical dealers in your territory.'}</li>`;
+
+      const dormantItems = d.zeroDueDormant.length
+        ? d.zeroDueDormant.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong>${x.pumps ? ` <span class="text-slate-400">(${esc(x.pumps)})</span>` : ''}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${x.tag === 'Long Time' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'}">${esc(isKn ? x.gapKn : isHi ? x.gapHi : x.gapEn)}</span></li>`).join('')
+        : `<li class="text-xs text-slate-400">${isKn ? 'ಸದ್ಯಕ್ಕೆ ₹0 ಬಾಕಿ ಇರುವ ನಿಷ್ಕ್ರಿಯ ಡೀಲರ್‌ಗಳಿಲ್ಲ.' : isHi ? 'अभी ₹0 बकाया वाले कोई निष्क्रिय डीलर नहीं हैं।' : 'No zero-due dormant dealers right now.'}</li>`;
+
+      const colItems = d.overdueCollect.length
+        ? d.overdueCollect.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong></span><span class="font-semibold text-rose-300">${formatINR(x.due)} · ${x.aging} ${isKn ? 'ದಿನ' : isHi ? 'दिन' : 'days'}</span></li>`).join('')
+        : `<li class="text-xs text-slate-400">${isKn ? 'ಇಂದು ಯಾವುದೇ ಬಾಕಿ ಒತ್ತಡ ಇಲ್ಲ.' : isHi ? 'आज कोई ओवरड्यू पेमेंट नहीं है।' : 'No overdue accounts today.'}</li>`;
+
       return `
         <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-slate-900 to-slate-950 border border-indigo-500/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2666,8 +2784,56 @@
               <option value="hi-IN" ${coachLang === 'hi-IN' ? 'selected' : ''}>हिन्दी (Hindi)</option>
             </select>
           </div>
-          <p id="dailyCoachScriptText" class="text-xs text-slate-200 leading-relaxed bg-slate-950/70 p-3 rounded-xl border border-slate-800">${esc(msg)}</p>
-          <div class="flex flex-wrap items-center gap-2">
+
+          <p class="text-xs text-slate-200 leading-relaxed">${introLine}</p>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/75">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400 bg-slate-900/70">
+                  <th class="py-2 px-3">${isKn ? 'ಟಾರ್ಗೆಟ್ ವಿವರ' : isHi ? 'टारगेट विवरण' : 'Target Metric'}</th>
+                  <th class="py-2 px-3 text-right">${isKn ? 'ಮೊತ್ತ / ಅಂಕಿಅಂಶ' : isHi ? 'आंकड़े' : 'Figure'}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                <tr>
+                  <td class="py-2 px-3 text-slate-300">${lblSales}</td>
+                  <td class="py-2 px-3 text-right font-bold text-amber-300">${formatINR(d.sRem)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 text-slate-300">${lblCollect}</td>
+                  <td class="py-2 px-3 text-right font-bold text-sky-300">${formatINR(d.cRem)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 text-slate-300">${lblDaily}</td>
+                  <td class="py-2 px-3 text-right font-bold text-emerald-300">${formatINR(d.dailyNeed)} / ${isKn ? 'ದಿನ' : isHi ? 'दिन' : 'day'}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 text-slate-300">${lblDays}</td>
+                  <td class="py-2 px-3 text-right font-bold text-white">${d.remDays} ${isKn ? 'ದಿನಗಳು' : isHi ? 'दिन' : 'days'}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/25 space-y-1.5">
+              <p class="text-[11px] font-bold text-emerald-300 uppercase tracking-wide">🟢 ${oppTitle}</p>
+              <ul class="space-y-1 list-disc list-inside marker:text-emerald-400">${oppItems}</ul>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/70 border border-amber-500/25 space-y-1.5">
+              <p class="text-[11px] font-bold text-amber-300 uppercase tracking-wide">🔔 ${dormantTitle}</p>
+              <ul class="space-y-1 list-disc list-inside marker:text-amber-400">${dormantItems}</ul>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/70 border border-rose-500/25 space-y-1.5">
+              <p class="text-[11px] font-bold text-rose-300 uppercase tracking-wide">🔴 ${colTitle}</p>
+              <ul class="space-y-1 list-disc list-inside marker:text-rose-400">${colItems}</ul>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-300 leading-relaxed">${closingLine}</p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
             <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Generating Realistic Voice…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Realistic Voice Note')}</button>
           </div>
         </div>
@@ -4746,30 +4912,7 @@
           renderNavAndMain();
           return;
         }
-        const txt = document.getElementById('dailyCoachScriptText')?.textContent?.trim() || buildDailyCoachText(session.name, coachLang);
-        const playBrowserFallback = () => {
-          if (!('speechSynthesis' in window)) {
-            showToast('Deploy gemini-tts in Supabase for realistic Kannada voice.', 'error');
-            return;
-          }
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(txt);
-          utter.lang = coachLang;
-          const voices = window.speechSynthesis.getVoices() || [];
-          const best = voices.find(v => v.lang.toLowerCase() === coachLang.toLowerCase() && /google|natural|neural/i.test(v.name))
-            || voices.find(v => v.lang.toLowerCase().startsWith(coachLang.slice(0, 2).toLowerCase()));
-          if (best) utter.voice = best;
-          utter.rate = 0.94;
-          coachSpeaking = true;
-          renderNavAndMain();
-          utter.onend = () => {
-            stopCoachAudio();
-            renderNavAndMain();
-          };
-          utter.onerror = () => { stopCoachAudio(); renderNavAndMain(); };
-          window.speechSynthesis.speak(utter);
-        };
-
+        const txt = buildDailyCoachText(session.name, coachLang);
         coachLoadingVoice = true;
         renderNavAndMain();
         (async () => {
@@ -4784,35 +4927,41 @@
                 'apikey': cfg.key || DEFAULT_SUPA_CFG.key,
                 'Authorization': `Bearer ${cfg.key || DEFAULT_SUPA_CFG.key}`
               },
-              body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Orus' })
+              body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Aoede', voiceStyle: 'sweet_female_intimate' })
             });
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.audioBase64) {
-                coachAudioUrl = pcmBase64ToWavUrl(data.audioBase64, Number(data.sampleRate) || 24000);
-                coachAudioEl = new Audio(coachAudioUrl);
-                coachLoadingVoice = false;
-                coachSpeaking = true;
-                renderNavAndMain();
-                coachAudioEl.onended = () => {
-                  stopCoachAudio();
-                  renderNavAndMain();
-                };
-                coachAudioEl.onerror = () => {
-                  stopCoachAudio();
-                  playBrowserFallback();
-                };
-                await coachAudioEl.play();
-                return;
-              }
+            if (!res.ok) {
+              stopCoachAudio();
+              renderNavAndMain();
+              showToast('Could not connect to realistic AI voice (gemini-tts). Please try again.', 'error');
+              return;
             }
+            const data = await res.json();
+            if (!data || !data.audioBase64) {
+              stopCoachAudio();
+              renderNavAndMain();
+              showToast('Realistic AI voice returned no audio. Please check GEMINI_API_KEY in Supabase.', 'error');
+              return;
+            }
+            coachAudioUrl = pcmBase64ToWavUrl(data.audioBase64, Number(data.sampleRate) || 24000);
+            coachAudioEl = new Audio(coachAudioUrl);
+            coachAudioEl.volume = 1.0;
             coachLoadingVoice = false;
-            showToast('Using device Kannada voice — deploy gemini-tts in Supabase for lifelike Gemini AI voice.');
-            playBrowserFallback();
+            coachSpeaking = true;
+            renderNavAndMain();
+            coachAudioEl.onended = () => {
+              stopCoachAudio();
+              renderNavAndMain();
+            };
+            coachAudioEl.onerror = () => {
+              stopCoachAudio();
+              renderNavAndMain();
+              showToast('Audio playback interrupted. Tap Play again.', 'error');
+            };
+            await coachAudioEl.play();
           } catch (err) {
-            coachLoadingVoice = false;
-            showToast('Using device Kannada voice — deploy gemini-tts in Supabase for lifelike Gemini AI voice.');
-            playBrowserFallback();
+            stopCoachAudio();
+            renderNavAndMain();
+            showToast('Could not play realistic AI voice. Please check internet connection.', 'error');
           }
         })();
         return;
