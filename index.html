@@ -110,7 +110,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.56</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.57</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -120,6 +120,10 @@
         <button id="btnInstallPwa" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-sm">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Install App</span>
+        </button>
+        <button id="btnShareAppWa" type="button" title="Share V-CONTROL ELECTRIC app link on WhatsApp" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Share App</span>
         </button>
         <button id="btnSyncNow" type="button" title="Sync latest cloud data now" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/35 transition">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -163,7 +167,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.56</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.57</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -5978,6 +5982,32 @@
         const lbl = document.getElementById('syncStatusLabel');
         if (lbl) lbl.textContent = 'Saved to Cloud · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
       } catch (e) {}
+    }
+
+    const shareAppWaBtn = document.getElementById('btnShareAppWa');
+    if (shareAppWaBtn) {
+      shareAppWaBtn.addEventListener('click', async () => {
+        const shareMsg = [
+          '⚡ *V-CONTROL ELECTRIC Official App*',
+          'Place orders, track VRL dispatches, watch install videos & raise service tickets:',
+          '👉 https://app.vcontrol.in',
+          '',
+          '📱 *Android:* Open link in Chrome → tap "Install App"',
+          '🍎 *iPhone:* Open link in Safari → tap Share (↑) → "Add to Home Screen"'
+        ].join('\n');
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        if (isAndroid) {
+          window.location.href = `whatsapp://send?text=${encodeURIComponent(shareMsg)}`;
+          return;
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'V-CONTROL ELECTRIC App', text: shareMsg });
+            return;
+          } catch (e) {}
+        }
+        window.open(`https://wa.me/?text=${encodeURIComponent(shareMsg)}`, '_blank', 'noopener,noreferrer');
+      });
     }
 
     const syncNowBtn = document.getElementById('btnSyncNow');
