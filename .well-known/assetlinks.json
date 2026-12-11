@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.vcontrol.electric",
+      "sha256_cert_fingerprints": [
+        "B2:FB:B1:38:22:A9:3D:B8:CF:C4:C6:BB:0F:32:43:EC:12:86:E4:B1:04:A8:CD:EE:55:AF:67:9B:51:E9:C1:B9"
+      ]
+    }
+  }
+]
