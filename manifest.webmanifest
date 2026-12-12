@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#070B14",
-  "theme_color": "#070B14",
+  "background_color": "#F7F3EB",
+  "theme_color": "#F7F3EB",
   "categories": [
     "business",
     "utilities",
