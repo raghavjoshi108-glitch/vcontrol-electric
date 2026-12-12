@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="theme-parchment">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>V-CONTROL ELECTRIC</title>
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#070B14" />
+  <meta name="theme-color" content="#F7F3EB" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -97,6 +97,234 @@
       #a5PrintSheet { box-shadow: none !important; border-radius: 0 !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; }
       @page { size: A5; margin: 8mm; }
     }
+
+    /* ==================== WARM PARCHMENT & ESPRESSO (DEFAULT LIGHT BOOKSTORE THEME) ==================== */
+    html.theme-parchment body {
+      background-color: #F7F3EB !important;
+      color: #241A15 !important;
+    }
+    html.theme-parchment header,
+    html.theme-parchment .bg-obsidian-950\/95,
+    html.theme-parchment .bg-obsidian-950 {
+      background-color: rgba(247, 243, 235, 0.96) !important;
+      border-color: #DDD2C0 !important;
+    }
+    html.theme-parchment .bg-obsidian-900\/90,
+    html.theme-parchment .bg-obsidian-900,
+    html.theme-parchment #desktopSubNavWrap {
+      background-color: #EFE8DC !important;
+      border-color: #DDD2C0 !important;
+    }
+    html.theme-parchment .glass-card {
+      background: linear-gradient(180deg, #FFFDF8 0%, #FAF6EE 100%) !important;
+      border: 1px solid #DFD4C2 !important;
+      box-shadow: 0 4px 18px rgba(45, 31, 20, 0.06) !important;
+    }
+    html.theme-parchment .gold-glow {
+      box-shadow: 0 3px 14px rgba(180, 83, 9, 0.16) !important;
+    }
+    html.theme-parchment .logo-seal {
+      background-color: #0B0C11 !important;
+      border-color: #C26B1F !important;
+    }
+    /* Surfaces */
+    html.theme-parchment .bg-slate-900,
+    html.theme-parchment .bg-slate-900\/90,
+    html.theme-parchment .bg-slate-900\/80,
+    html.theme-parchment .bg-slate-900\/70,
+    html.theme-parchment .bg-slate-900\/60,
+    html.theme-parchment .bg-slate-900\/50 {
+      background-color: #FFFDF8 !important;
+    }
+    html.theme-parchment .bg-slate-950,
+    html.theme-parchment .bg-slate-950\/95,
+    html.theme-parchment .bg-slate-950\/90,
+    html.theme-parchment .bg-slate-950\/80,
+    html.theme-parchment .bg-slate-950\/75,
+    html.theme-parchment .bg-slate-950\/70,
+    html.theme-parchment .bg-slate-950\/60,
+    html.theme-parchment .bg-slate-950\/50 {
+      background-color: #F3EDE1 !important;
+    }
+    html.theme-parchment .bg-slate-800,
+    html.theme-parchment .bg-slate-800\/80,
+    html.theme-parchment .bg-slate-800\/70,
+    html.theme-parchment .bg-slate-800\/60,
+    html.theme-parchment .bg-slate-800\/50 {
+      background-color: #EAE1D2 !important;
+    }
+    html.theme-parchment .hover\:bg-slate-700:hover,
+    html.theme-parchment .hover\:bg-slate-800:hover,
+    html.theme-parchment .hover\:bg-slate-800\/60:hover,
+    html.theme-parchment .hover\:bg-slate-800\/50:hover {
+      background-color: #DFD3BF !important;
+    }
+    /* Gradient cards (Voice Coach / Hero banners) */
+    html.theme-parchment .from-indigo-500\/15,
+    html.theme-parchment .from-amber-500\/15,
+    html.theme-parchment .from-amber-500\/10 {
+      background: linear-gradient(135deg, #FFFDF8 0%, #F3E9D8 100%) !important;
+      border-color: #D4B895 !important;
+    }
+    /* Borders & Dividers */
+    html.theme-parchment .border-slate-800,
+    html.theme-parchment .border-slate-800\/80,
+    html.theme-parchment .border-slate-800\/70,
+    html.theme-parchment .border-slate-800\/60,
+    html.theme-parchment .border-slate-700,
+    html.theme-parchment .border-slate-700\/70,
+    html.theme-parchment .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+    html.theme-parchment .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]),
+    html.theme-parchment .divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #DFD4C2 !important;
+    }
+    /* Espresso Typography */
+    html.theme-parchment .text-white {
+      color: #1E1612 !important;
+    }
+    html.theme-parchment .text-slate-100,
+    html.theme-parchment .text-slate-200 {
+      color: #2B201A !important;
+    }
+    html.theme-parchment .text-slate-300 {
+      color: #46382E !important;
+    }
+    html.theme-parchment .text-slate-400,
+    html.theme-parchment .text-slate-500 {
+      color: #6B5A4D !important;
+    }
+    /* Terracotta-Gold & Semantic Accents on Cream Paper */
+    html.theme-parchment .text-amber-400,
+    html.theme-parchment .text-amber-300,
+    html.theme-parchment .text-amber-200 {
+      color: #A64B0A !important;
+    }
+    html.theme-parchment .bg-amber-500\/15,
+    html.theme-parchment .bg-amber-500\/20,
+    html.theme-parchment .bg-amber-500\/10 {
+      background-color: rgba(180, 83, 9, 0.11) !important;
+    }
+    html.theme-parchment .border-amber-500\/40,
+    html.theme-parchment .border-amber-500\/35,
+    html.theme-parchment .border-amber-500\/30,
+    html.theme-parchment .border-amber-500\/25 {
+      border-color: rgba(180, 83, 9, 0.34) !important;
+    }
+    html.theme-parchment .text-emerald-400,
+    html.theme-parchment .text-emerald-300 {
+      color: #0E6B4D !important;
+    }
+    html.theme-parchment .bg-emerald-500\/15,
+    html.theme-parchment .bg-emerald-500\/20,
+    html.theme-parchment .bg-emerald-500\/10 {
+      background-color: rgba(14, 107, 77, 0.10) !important;
+    }
+    html.theme-parchment .text-sky-400,
+    html.theme-parchment .text-sky-300 {
+      color: #1B5A87 !important;
+    }
+    html.theme-parchment .bg-sky-500\/20,
+    html.theme-parchment .bg-sky-500\/15,
+    html.theme-parchment .bg-sky-500\/10 {
+      background-color: rgba(27, 90, 135, 0.10) !important;
+    }
+    html.theme-parchment .text-rose-400,
+    html.theme-parchment .text-rose-300 {
+      color: #B22234 !important;
+    }
+    html.theme-parchment .bg-rose-500\/20,
+    html.theme-parchment .bg-rose-500\/15,
+    html.theme-parchment .bg-rose-500\/10 {
+      background-color: rgba(178, 34, 52, 0.10) !important;
+    }
+    html.theme-parchment .text-indigo-300,
+    html.theme-parchment .text-indigo-200 {
+      color: #3E3A85 !important;
+    }
+    /* Solid Primary Buttons stay crisp & high-contrast */
+    html.theme-parchment .bg-amber-500 {
+      background-color: #B85D19 !important;
+      color: #FFFDF8 !important;
+    }
+    html.theme-parchment .bg-amber-500:hover {
+      background-color: #9E4C10 !important;
+    }
+    html.theme-parchment .bg-emerald-500 {
+      background-color: #0E6B4D !important;
+      color: #FFFDF8 !important;
+    }
+    html.theme-parchment .bg-emerald-500:hover {
+      background-color: #0B573E !important;
+    }
+    html.theme-parchment .bg-indigo-500 {
+      background-color: #4338CA !important;
+      color: #FFFDF8 !important;
+    }
+    html.theme-parchment .bg-rose-600,
+    html.theme-parchment .bg-rose-500 {
+      background-color: #B22234 !important;
+      color: #FFFDF8 !important;
+    }
+    html.theme-parchment .bg-sky-500 {
+      background-color: #1B5A87 !important;
+      color: #FFFDF8 !important;
+    }
+    html.theme-parchment .bg-amber-500 *,
+    html.theme-parchment .bg-emerald-500 *,
+    html.theme-parchment .bg-indigo-500 *,
+    html.theme-parchment .bg-rose-600 *,
+    html.theme-parchment .bg-sky-500 * {
+      color: #FFFDF8 !important;
+    }
+    /* Tabs */
+    html.theme-parchment .tab-active {
+      background: rgba(184, 93, 25, 0.14) !important;
+      color: #9A4309 !important;
+      border-color: rgba(184, 93, 25, 0.45) !important;
+      font-weight: 700 !important;
+    }
+    html.theme-parchment .tab-inactive {
+      color: #5C4D42 !important;
+      border-color: transparent !important;
+    }
+    html.theme-parchment .tab-inactive:hover {
+      color: #1E1612 !important;
+      background: rgba(138, 114, 92, 0.12) !important;
+    }
+    /* Inputs, Selects & Textareas */
+    html.theme-parchment input:not([type="checkbox"]):not([type="radio"]),
+    html.theme-parchment select,
+    html.theme-parchment textarea {
+      background-color: #FFFFFF !important;
+      color: #1E1612 !important;
+      border-color: #CFC2AD !important;
+    }
+    html.theme-parchment input::placeholder,
+    html.theme-parchment textarea::placeholder {
+      color: #8A7B6D !important;
+    }
+    html.theme-parchment input:focus,
+    html.theme-parchment select:focus,
+    html.theme-parchment textarea:focus {
+      border-color: #B85D19 !important;
+      outline-color: #B85D19 !important;
+    }
+    /* Mobile bottom nav & Toast */
+    html.theme-parchment nav.fixed,
+    html.theme-parchment #mobileBottomNav {
+      background-color: rgba(247, 243, 235, 0.98) !important;
+      border-color: #DDD2C0 !important;
+    }
+    html.theme-parchment #toast {
+      background-color: #241A15 !important;
+      color: #FFFDF8 !important;
+      border-color: #B85D19 !important;
+    }
+    html.theme-parchment #toast * {
+      color: #FFFDF8 !important;
+    }
+    html.theme-parchment ::-webkit-scrollbar-track { background: #EFE8DC; }
+    html.theme-parchment ::-webkit-scrollbar-thumb { background: #C8B9A3; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -104,13 +332,13 @@
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-obsidian-950/95 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-11 h-11 rounded-xl bg-slate-900 border border-amber-500/40 border border-amber-500/50 overflow-hidden flex items-center justify-center shrink-0 gold-glow">
+        <div class="logo-seal w-11 h-11 rounded-xl bg-slate-900 border border-amber-500/50 overflow-hidden flex items-center justify-center shrink-0 gold-glow">
           <img src="data:image/png;base64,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" alt="V-CONTROL ELECTRIC Logo" class="w-full h-full object-contain" />
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.57</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.58</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -120,6 +348,9 @@
         <button id="btnInstallPwa" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-sm">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Install App</span>
+        </button>
+        <button id="btnToggleTheme" type="button" title="Switch Light Parchment / Dark Theme" class="inline-flex items-center justify-center px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/35 transition">
+          <span id="themeToggleIcon">🌙</span>
         </button>
         <button id="btnShareAppWa" type="button" title="Share V-CONTROL ELECTRIC app link on WhatsApp" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
           <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -167,7 +398,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.57</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.58</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -5982,6 +6213,33 @@
         const lbl = document.getElementById('syncStatusLabel');
         if (lbl) lbl.textContent = 'Saved to Cloud · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
       } catch (e) {}
+    }
+
+    const THEME_STORAGE_KEY = 'vcontrol_theme_v1';
+    function applyAppTheme(mode) {
+      const isParchment = mode !== 'dark';
+      document.documentElement.classList.toggle('theme-parchment', isParchment);
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', isParchment ? '#F7F3EB' : '#070B14');
+      const icon = document.getElementById('themeToggleIcon');
+      if (icon) icon.textContent = isParchment ? '🌙' : '☀️';
+      if (typeof Chart !== 'undefined' && Chart.defaults) {
+        Chart.defaults.color = isParchment ? '#54463C' : '#94A3B8';
+        Chart.defaults.borderColor = isParchment ? 'rgba(138,114,92,0.18)' : 'rgba(148,163,184,0.12)';
+      }
+    }
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'parchment';
+      applyAppTheme(savedTheme);
+    } catch (e) { applyAppTheme('parchment'); }
+    const themeToggleBtn = document.getElementById('btnToggleTheme');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const nextMode = document.documentElement.classList.contains('theme-parchment') ? 'dark' : 'parchment';
+        try { localStorage.setItem(THEME_STORAGE_KEY, nextMode); } catch (e) {}
+        applyAppTheme(nextMode);
+        showToast(nextMode === 'parchment' ? 'Warm Parchment & Espresso theme active' : 'Dark Obsidian theme active');
+      });
     }
 
     const shareAppWaBtn = document.getElementById('btnShareAppWa');
