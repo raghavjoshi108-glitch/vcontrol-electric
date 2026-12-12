@@ -63,7 +63,7 @@
     </div>
   </div>
 
-  <!-- Deliberate Restock Modal (v2.60) -->
+  <!-- Deliberate Restock Modal (v2.61) -->
   <div id="restockModal" class="fixed inset-0 z-[76] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-amber-500/40 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -179,6 +179,15 @@
     html.theme-parchment .bg-slate-950\/75,
     html.theme-parchment .bg-slate-950\/70,
     html.theme-parchment .bg-slate-950\/60,
+    html.theme-parchment .bg-emerald-950\/30 {
+      background-color: rgba(21, 128, 61, 0.08) !important;
+      border-color: rgba(21, 128, 61, 0.28) !important;
+    }
+    html.theme-parchment .via-obsidian-800,
+    html.theme-parchment .to-obsidian-900 {
+      background-image: linear-gradient(135deg, rgba(184, 93, 25, 0.10), rgba(255, 253, 248, 0.96)) !important;
+      color: #1E1612 !important;
+    }
     html.theme-parchment .bg-slate-950\/50 {
       background-color: #F3EDE1 !important;
     }
@@ -379,7 +388,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.60</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.61</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -439,7 +448,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.60</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.61</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1240,6 +1249,15 @@
     let greetSearchQuery = '';
     let greetActiveTplId = 'tpl1';
     let greetExtraNumbersRaw = '';
+    let dealerFilterMode = 'all';
+    let dealerSearchQ = '';
+    let invFilterMode = 'all';
+    let invSearchQ = '';
+    let orderStatusFilter = 'all';
+    let orderSearchQ = '';
+    let ticketFilterMode = 'active';
+    let showTeamPins = false;
+    let catalogSearchQ = '';
     const GREET_TEMPLATES = {
       'Sankranti': 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC (Nakshatra Marketing), {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.',
       'Ugadi': 'Happy Ugadi & Gudi Padwa, {name}! Wishing you and your family health, growth, and success from V-CONTROL ELECTRIC.',
@@ -2164,17 +2182,37 @@
       const isSales = session.role === 'sales';
 
       // Sales Executive sees ONLY dealers assigned to them; Owner & Accounts see ALL dealers
-      const visibleDealers = isSales
+      const baseDealers = isSales
         ? state.dealers.filter(d => (d.assignedTo || '').toLowerCase() === session.name.toLowerCase())
         : state.dealers;
 
+      const overdueCount = baseDealers.filter(d => Number(d.aging) > 30 && Number(d.due) > 0).length;
+      const highCreditCount = baseDealers.filter(d => Number(d.limit) > 0 && (Number(d.due) / Number(d.limit)) >= 0.8).length;
+      const zeroDueCount = baseDealers.filter(d => Number(d.due || 0) <= 0).length;
+
+      const dq = dealerSearchQ.trim().toLowerCase();
+      const visibleDealers = baseDealers.filter(d => {
+        if (dealerFilterMode === 'overdue' && !(Number(d.aging) > 30 && Number(d.due) > 0)) return false;
+        if (dealerFilterMode === 'highCredit' && !(Number(d.limit) > 0 && (Number(d.due) / Number(d.limit)) >= 0.8)) return false;
+        if (dealerFilterMode === 'zeroDue' && Number(d.due || 0) > 0) return false;
+        if (dq) {
+          const hay = `${d.name || ''} ${d.city || ''} ${d.phone || ''} ${d.assignedTo || ''} ${d.gstin || ''}`.toLowerCase();
+          if (!hay.includes(dq)) return false;
+        }
+        return true;
+      });
+      const filteredDue = visibleDealers.reduce((s, d) => s + (Number(d.due) || 0), 0);
       const pendingReqs = (state.dealerRequests || []).filter(r => r.status === 'Pending Approval');
+
+      const pillCls = (active) => active
+        ? 'bg-amber-500 text-slate-950 font-bold border-amber-500'
+        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border-slate-700 font-semibold';
 
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl font-bold text-white">${isSales ? `My Assigned Dealers & Dues (${esc(session.name)})` : 'Dealers & Receivables Ledger'}</h2>
-            <p class="text-xs text-slate-400">${isSales ? 'Privacy Locked: Showing only dealers handled by you. You can propose new dealers for Owner approval.' : 'Manage credit limits, sales executive mapping, payments & pending dealer requests'}</p>
+            <h2 class="text-xl font-bold text-white">${isSales ? `My Assigned Dealers &amp; Dues (${esc(session.name)})` : 'Dealers &amp; Receivables Ledger'}</h2>
+            <p class="text-xs text-slate-400">${isSales ? 'Privacy Locked: Showing only dealers handled by you. You can propose new dealers for Owner approval.' : 'Manage credit limits, sales executive mapping, payments &amp; pending dealer requests'}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="reminderLangSelect" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-300 font-semibold">
@@ -2185,6 +2223,20 @@
             </select>
             ${isOwner ? '<button type="button" class="btn-open-dealer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="user-plus" class="w-4 h-4"></i> Add Dealer</button>' : ''}
             ${isSales ? '<button type="button" class="btn-open-apply-dealer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="user-plus" class="w-4 h-4"></i> Propose New Dealer</button>' : ''}
+          </div>
+        </div>
+
+        <!-- Quick Filter & Search Triage Bar (v2.61) -->
+        <div class="glass-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-dealer-filter="all" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'all')}">All (${baseDealers.length})</button>
+            <button type="button" data-dealer-filter="overdue" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'overdue')}">Overdue &gt;30d (${overdueCount})</button>
+            <button type="button" data-dealer-filter="highCredit" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'highCredit')}">High Credit ≥80% (${highCreditCount})</button>
+            <button type="button" data-dealer-filter="zeroDue" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'zeroDue')}">Zero Due (${zeroDueCount})</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-xs text-slate-400">Filtered Due: <strong class="text-amber-400">${formatINR(filteredDue)}</strong></span>
+            <input id="dealerSearchInput" type="text" value="${esc(dealerSearchQ)}" placeholder="Search dealer, city, exec, phone..." class="w-full sm:w-60 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
           </div>
         </div>
 
@@ -2207,7 +2259,7 @@
                   <p class="text-xs text-slate-300">${esc(r.address)} ${r.gstin ? '· GSTIN: ' + esc(r.gstin) : ''}</p>
                   ${renderPumpBadges(r)}
                   <div class="flex gap-2 pt-1">
-                    <button type="button" data-approve-req="${r.id}" class="btn-open-approve flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve & Set PIN / Credit</button>
+                    <button type="button" data-approve-req="${r.id}" class="btn-open-approve flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve &amp; Set PIN / Credit</button>
                     <button type="button" data-reject-req="${r.id}" class="btn-reject-req px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30">Reject</button>
                   </div>
                 </div>
@@ -2254,7 +2306,7 @@
                 </div>
               </div>
             `;
-          }).join('') : '<div class="glass-card rounded-2xl p-6 text-center text-slate-400 text-sm">No dealers assigned to your account yet.</div>'}
+          }).join('') : '<div class="glass-card rounded-2xl p-6 text-center text-slate-400 text-sm">No dealers match the current filter.</div>'}
         </div>
 
         <!-- Active Dealers Table (Desktop) -->
@@ -2263,7 +2315,7 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-3 px-4">Dealer, GSTIN & Exec</th>
+                  <th class="py-3 px-4">Dealer, GSTIN &amp; Exec</th>
                   <th class="py-3 px-4">Outstanding Due</th>
                   <th class="py-3 px-4">Credit Limit</th>
                   <th class="py-3 px-4">Aging</th>
@@ -2299,7 +2351,7 @@
                       </td>
                     </tr>
                   `;
-                }).join('') : '<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">No dealers assigned to your account yet.</td></tr>'}
+                }).join('') : '<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">No dealers match the current filter.</td></tr>'}
               </tbody>
             </table>
           </div>
@@ -2310,22 +2362,51 @@
     // ==================== INVENTORY (OWNER FULL vs ACCOUNTS/SALES VIEW-ONLY NO COST) ====================
     function viewInventory() {
       const isOwner = session.role === 'owner';
+      const cats = [...new Set(state.inventory.map(i => i.category).filter(Boolean))];
+      const lowCount = state.inventory.filter(i => Number(i.stock) <= Number(i.reorder)).length;
+      const iq = invSearchQ.trim().toLowerCase();
+      const filteredInv = state.inventory.filter(i => {
+        if (invFilterMode === 'low' && !(Number(i.stock) <= Number(i.reorder))) return false;
+        if (invFilterMode !== 'all' && invFilterMode !== 'low' && i.category !== invFilterMode) return false;
+        if (iq) {
+          const hay = `${i.code || ''} ${i.name || ''} ${i.category || ''}`.toLowerCase();
+          if (!hay.includes(iq)) return false;
+        }
+        return true;
+      });
+      const pillCls = (active) => active
+        ? 'bg-amber-500 text-slate-950 font-bold border-amber-500'
+        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border-slate-700 font-semibold';
+
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl font-bold text-white">${isOwner ? 'Godown Stock & Margin Engine (Owner)' : 'Godown Stock Availability (View-Only)'}</h2>
-            <p class="text-xs text-slate-400">${isOwner ? 'Purchase costs, dealer rates, profit margins, and stock adjustments' : 'Live warehouse unit availability & dealer rates — purchase costs & margins are hidden'}</p>
+            <h2 class="text-xl font-bold text-white">${isOwner ? 'Godown Stock &amp; Margin Engine (Owner)' : 'Godown Stock Availability (View-Only)'}</h2>
+            <p class="text-xs text-slate-400">${isOwner ? 'Purchase costs, dealer rates, profit margins, and deliberate restocking' : 'Live warehouse unit availability &amp; dealer rates — purchase costs &amp; margins are hidden'}</p>
           </div>
           ${isOwner ? '<button type="button" class="btn-open-sku inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="plus" class="w-4 h-4"></i> Add SKU</button>' : ''}
         </div>
 
+        <!-- Stock Search & Category Filter Bar (v2.61) -->
+        <div class="glass-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-inv-filter="all" class="btn-inv-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(invFilterMode === 'all')}">All SKUs (${state.inventory.length})</button>
+            <button type="button" data-inv-filter="low" class="btn-inv-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(invFilterMode === 'low')}">Low Stock (${lowCount})</button>
+            ${cats.map(c => `<button type="button" data-inv-filter="${esc(c)}" class="btn-inv-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(invFilterMode === c)}">${esc(c)}</button>`).join('')}
+          </div>
+          <input id="invSearchInput" type="text" value="${esc(invSearchQ)}" placeholder="Search SKU code or product..." class="w-full sm:w-60 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+        </div>
+
         <!-- Mobile Card List -->
         <div class="md:hidden space-y-3">
-          ${state.inventory.map(i => {
+          ${filteredInv.length ? filteredInv.map(i => {
             const mPct = Number(i.rate) > 0 ? Math.round(((Number(i.rate) - Number(i.cost)) / Number(i.rate)) * 100) : 0;
-            const low = Number(i.stock) <= Number(i.reorder);
+            const cur = Number(i.stock) || 0;
+            const minLvl = Math.max(1, Number(i.reorder) || 1);
+            const low = cur <= Number(i.reorder);
+            const fillPct = Math.min(100, Math.round((cur / (minLvl * 2)) * 100));
             return `
-              <div class="glass-card rounded-2xl p-4 space-y-3">
+              <div class="glass-card rounded-2xl p-4 space-y-3 ${low ? 'border-amber-500/45' : ''}">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-400 font-mono text-xs font-semibold">${esc(i.code)}</span>
@@ -2353,8 +2434,11 @@
                   `}
                   <div>
                     <p class="text-[11px] text-slate-400">Godown Stock</p>
-                    <p class="text-sm font-bold ${low ? 'text-rose-400' : 'text-emerald-300'}">${i.stock} units</p>
-                    <p class="text-[10px] ${low ? 'text-rose-400' : 'text-slate-400'}">${low ? 'Low Stock' : 'Available'}</p>
+                    <p class="text-sm font-bold ${low ? 'text-rose-400' : 'text-emerald-300'}">${cur} units</p>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+                      <div class="h-full ${low ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${fillPct}%"></div>
+                    </div>
+                    <p class="text-[10px] mt-0.5 ${low ? 'text-rose-400 font-semibold' : 'text-slate-400'}">${low ? 'Low (Min ' + i.reorder + ')' : 'Healthy'}</p>
                   </div>
                 </div>
                 ${isOwner ? `
@@ -2364,13 +2448,13 @@
                       <input type="number" min="0" max="100" step="0.5" value="${Number(i.gstPct ?? 18)}" data-gst-input="${i.id}" class="sku-gst-input w-12 bg-transparent text-xs font-bold text-sky-300 focus:outline-none" />
                       <button type="button" data-save-sku="${i.id}" class="btn-save-sku-pricing px-2.5 py-0.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-[10px] font-bold">Save Price/GST</button>
                     </div>
-                    <button type="button" data-stock-id="${i.id}" data-delta="-5" class="btn-stock-adj flex-1 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">-5</button>
-                    <button type="button" data-stock-id="${i.id}" data-delta="10" class="btn-stock-adj flex-1 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">+10</button>
+                    <button type="button" data-stock-id="${i.id}" data-delta="-5" class="btn-stock-adj px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">-5</button>
+                    <button type="button" data-stock-id="${i.id}" class="btn-open-restock flex-1 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Restock</button>
                   </div>
                 ` : ''}
               </div>
             `;
-          }).join('')}
+          }).join('') : '<div class="glass-card rounded-2xl p-6 text-center text-slate-400 text-sm">No SKUs match the current filter.</div>'}
         </div>
 
         <!-- Desktop Table -->
@@ -2379,16 +2463,19 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-3 px-4">SKU & Product</th>
+                  <th class="py-3 px-4">SKU &amp; Product</th>
                   ${isOwner ? '<th class="py-3 px-4">Purchase Cost / Dealer Rate</th><th class="py-3 px-4">Margin</th>' : '<th class="py-3 px-4">Dealer Rate</th>'}
                   <th class="py-3 px-4">Godown Stock</th>
                   ${isOwner ? '<th class="py-3 px-4 text-right">Stock In / Out</th>' : ''}
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/70 text-sm">
-                ${state.inventory.map(i => {
+                ${filteredInv.length ? filteredInv.map(i => {
                   const mPct = Number(i.rate) > 0 ? Math.round(((Number(i.rate) - Number(i.cost)) / Number(i.rate)) * 100) : 0;
-                  const low = Number(i.stock) <= Number(i.reorder);
+                  const cur = Number(i.stock) || 0;
+                  const minLvl = Math.max(1, Number(i.reorder) || 1);
+                  const low = cur <= Number(i.reorder);
+                  const fillPct = Math.min(100, Math.round((cur / (minLvl * 2)) * 100));
                   return `
                     <tr class="hover:bg-slate-800/40">
                       <td class="py-3.5 px-4">
@@ -2410,18 +2497,21 @@
                         <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${mPct >= 25 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${mPct}%</span></td>
                       ` : `<td class="py-3.5 px-4 font-semibold text-white">${formatINR(i.rate)} <span class="text-xs font-normal text-sky-300">(${Number(i.gstPct ?? 18)}% GST)</span></td>`}
                       <td class="py-3.5 px-4">
-                        <span class="font-bold ${low ? 'text-rose-400' : 'text-white'}">${i.stock} units</span>
-                        <p class="text-[11px] ${low ? 'text-rose-400' : 'text-slate-400'}">${low ? 'Low Stock' : 'Available'}</p>
+                        <span class="font-bold ${low ? 'text-rose-400' : 'text-white'}">${cur} units</span>
+                        <div class="w-24 h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+                          <div class="h-full ${low ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${fillPct}%"></div>
+                        </div>
+                        <p class="text-[11px] mt-0.5 ${low ? 'text-rose-400 font-semibold' : 'text-slate-400'}">${low ? 'Low Stock (Min ' + i.reorder + ')' : 'Available'}</p>
                       </td>
                       ${isOwner ? `
                         <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
                           <button type="button" data-stock-id="${i.id}" data-delta="-5" class="btn-stock-adj px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">-5</button>
-                          <button type="button" data-stock-id="${i.id}" data-delta="10" class="btn-stock-adj px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">+10</button>
+                          <button type="button" data-stock-id="${i.id}" class="btn-open-restock px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Restock</button>
                         </td>
                       ` : ''}
                     </tr>
                   `;
-                }).join('')}
+                }).join('') : '<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">No SKUs match the current filter.</td></tr>'}
               </tbody>
             </table>
           </div>
@@ -2647,22 +2737,49 @@
         Delivered: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
         Rejected: 'bg-rose-500/20 text-rose-300 border-rose-500/30'
       };
+      const stageOrder = ['Pending', 'Approved', 'Packed', 'Dispatched', 'Delivered'];
       const canApprove = session.role === 'owner' || session.role === 'accounts';
+      const statusCounts = {};
+      (state.orders || []).forEach(o => { statusCounts[o.status] = (statusCounts[o.status] || 0) + 1; });
+      const oq = orderSearchQ.trim().toLowerCase();
+      const filteredOrders = (state.orders || []).filter(o => {
+        if (orderStatusFilter !== 'all' && o.status !== orderStatusFilter) return false;
+        if (oq) {
+          const hay = `${o.id || ''} ${o.dealerName || ''} ${o.lr || ''} ${o.transporter || ''} ${o.skuName || ''}`.toLowerCase();
+          if (!hay.includes(oq)) return false;
+        }
+        return true;
+      });
+      const pillCls = (active) => active
+        ? 'bg-amber-500 text-slate-950 font-bold border-amber-500'
+        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border-slate-700 font-semibold';
+
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl font-bold text-white">Orders & Transport Dispatch</h2>
-            <p class="text-xs text-slate-400">Approve dealer orders (auto-opens A5 PDF), enter LR/Cartons, and copy WhatsApp slips</p>
+            <h2 class="text-xl font-bold text-white">Orders &amp; Transport Dispatch</h2>
+            <p class="text-xs text-slate-400">Approve dealer orders (auto-opens A5 PDF), enter LR/Cartons, and track VRL dispatches</p>
           </div>
           <button type="button" class="btn-open-order inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">
             <i data-lucide="plus-circle" class="w-4 h-4"></i> New Order
           </button>
         </div>
+
+        <!-- Order Status Filter & Search Bar (v2.61) -->
+        <div class="glass-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-order-filter="all" class="btn-order-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(orderStatusFilter === 'all')}">All (${(state.orders || []).length})</button>
+            ${stageOrder.map(st => `<button type="button" data-order-filter="${st}" class="btn-order-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(orderStatusFilter === st)}">${st} (${statusCounts[st] || 0})</button>`).join('')}
+          </div>
+          <input id="orderSearchInput" type="text" value="${esc(orderSearchQ)}" placeholder="Search Order ID, dealer, LR..." class="w-full sm:w-60 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${state.orders.map(o => {
+          ${filteredOrders.length ? filteredOrders.map(o => {
             const rows = getOrderLineRows(o);
+            const curStageIdx = stageOrder.indexOf(o.status);
             return `
-              <div class="glass-card rounded-2xl p-4 space-y-3">
+              <div class="glass-card rounded-2xl p-4 space-y-3 ${o.status === 'Pending' ? 'border-amber-500/45' : ''}">
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -2675,6 +2792,17 @@
                   </div>
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badge[o.status] || 'bg-slate-800 text-slate-300'}">${esc(o.status)}</span>
                 </div>
+
+                ${curStageIdx >= 0 ? `
+                  <div class="grid grid-cols-5 gap-1 pt-0.5">
+                    ${stageOrder.map((st, idx) => `
+                      <div class="space-y-1">
+                        <div class="h-1 rounded-full ${idx <= curStageIdx ? 'bg-amber-500' : 'bg-slate-800'}"></div>
+                        <p class="text-[9px] text-center truncate ${idx <= curStageIdx ? 'text-amber-400 font-bold' : 'text-slate-500'}">${st}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
 
                 <!-- Mini Table inside Order Box -->
                 <div class="rounded-xl bg-slate-950/90 border border-slate-800 overflow-hidden">
@@ -2726,7 +2854,7 @@
                 </div>
               </div>
             `;
-          }).join('')}
+          }).join('') : '<div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-sm md:col-span-2">No orders match the selected filter.</div>'}
         </div>
       `;
     }
@@ -3666,15 +3794,18 @@
           </div>
         </div>
 
-        <!-- Team Access PIN Manager -->
+        <!-- Team Access PIN Manager (Privacy-Masked by Default, v2.61) -->
         <div class="glass-card rounded-2xl p-5 space-y-3">
-          <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i> Team Access PINs (Owner Controlled)</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i> Team Access PINs (Owner Controlled)</h2>
+            <button type="button" id="btnToggleTeamPins" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">${showTeamPins ? 'Hide PINs' : 'Show PINs'}</button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             ${(state.teamUsers || []).map(u => `
               <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
                 <p class="text-xs font-bold text-white">${esc(u.name)}</p>
                 <p class="text-[10px] uppercase text-sky-300 font-semibold">${esc(u.role)}</p>
-                <p class="text-xs font-mono text-amber-400">PIN: ${esc(u.pin)}</p>
+                <p class="text-xs font-mono text-amber-400">PIN: ${showTeamPins ? esc(u.pin) : '••••••'}</p>
               </div>
             `).join('')}
           </div>
@@ -4019,8 +4150,34 @@
             </div>
           ` : ''}
 
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Service Tickets</p>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${(() => {
+                const actN = state.serviceTickets.filter(t => t.status !== 'Resolved').length;
+                const penN = state.serviceTickets.filter(t => t.status === 'Pending Review').length;
+                const resN = state.serviceTickets.filter(t => t.status === 'Resolved').length;
+                const tCls = (a) => a ? 'bg-amber-500 text-slate-950 font-bold border-amber-500' : 'bg-slate-800 text-slate-300 border-slate-700 font-semibold';
+                return `
+                  <button type="button" data-ticket-filter="active" class="btn-ticket-filter px-2.5 py-1 rounded-full text-[11px] border ${tCls(ticketFilterMode === 'active')}">Open / Active (${actN})</button>
+                  <button type="button" data-ticket-filter="pending" class="btn-ticket-filter px-2.5 py-1 rounded-full text-[11px] border ${tCls(ticketFilterMode === 'pending')}">Pending Review (${penN})</button>
+                  <button type="button" data-ticket-filter="resolved" class="btn-ticket-filter px-2.5 py-1 rounded-full text-[11px] border ${tCls(ticketFilterMode === 'resolved')}">Resolved (${resN})</button>
+                  <button type="button" data-ticket-filter="all" class="btn-ticket-filter px-2.5 py-1 rounded-full text-[11px] border ${tCls(ticketFilterMode === 'all')}">All (${state.serviceTickets.length})</button>
+                `;
+              })()}
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${state.serviceTickets.map(t => {
+            ${(() => {
+              const list = state.serviceTickets.filter(t => {
+                if (ticketFilterMode === 'active') return t.status !== 'Resolved';
+                if (ticketFilterMode === 'pending') return t.status === 'Pending Review';
+                if (ticketFilterMode === 'resolved') return t.status === 'Resolved';
+                return true;
+              });
+              if (!list.length) return '<p class="text-xs text-slate-400 py-4 text-center md:col-span-2">No service tickets in this view.</p>';
+              return list.map(t => {
               const isRes = t.status === 'Resolved';
               const nextMap = { 'Pending Review': 'Open', 'Open': 'Under Inspection', 'Under Inspection': 'Repaired / Replaced', 'Repaired / Replaced': 'Resolved' };
               const nextS = nextMap[t.status];
@@ -4041,7 +4198,8 @@
                   </div>
                 </div>
               `;
-            }).join('')}
+              }).join('');
+            })()}
           </div>
         </div>
       `;
@@ -4119,10 +4277,13 @@
             </h2>
             <p class="text-xs text-slate-400">Tap +5 to add units; ${disc > 0 ? 'showing your approved discounted prices' : 'orders go straight to dispatch'}</p>
           </div>
-          ${cartEntries.length ? `<button id="btnPlaceDealerCart" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Place Order (${formatINR(grandTotal)} incl. GST)</button>` : ''}
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="catalogSearchInput" type="text" value="${esc(catalogSearchQ)}" placeholder="Search V-CONTROL model..." class="w-48 sm:w-56 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            ${cartEntries.length ? `<button id="btnPlaceDealerCart" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Place Order (${formatINR(grandTotal)} incl. GST)</button>` : ''}
+          </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${state.inventory.map(s => {
+          ${state.inventory.filter(s => !catalogSearchQ.trim() || `${s.code || ''} ${s.name || ''} ${s.category || ''}`.toLowerCase().includes(catalogSearchQ.trim().toLowerCase())).map(s => {
             const finalRate = discountedRate(s.rate, disc);
             return `
               <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
@@ -4147,7 +4308,9 @@
                   <div class="flex items-center gap-2">
                     <button type="button" data-cart-sku="${s.id}" data-cart-delta="-5" class="btn-cart-adj w-8 h-8 rounded-lg bg-slate-800 text-white font-bold">-5</button>
                     <span class="w-8 text-center text-sm font-bold text-white">${dealerCart[s.id] || 0}</span>
-                    <button type="button" data-cart-sku="${s.id}" data-cart-delta="5" class="btn-cart-adj w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-bold">+5</button>
+                    ${Number(s.stock) > 0
+                      ? `<button type="button" data-cart-sku="${s.id}" data-cart-delta="5" class="btn-cart-adj w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">+5</button>`
+                      : `<span class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold border border-rose-500/30">Restocking</span>`}
                   </div>
                 </div>
               </div>
@@ -4864,6 +5027,30 @@
         const inp = document.getElementById('greetSearchInput');
         if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
       }
+      if (e.target.id === 'dealerSearchInput') {
+        dealerSearchQ = e.target.value;
+        renderNavAndMain();
+        const inp = document.getElementById('dealerSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+      if (e.target.id === 'invSearchInput') {
+        invSearchQ = e.target.value;
+        renderNavAndMain();
+        const inp = document.getElementById('invSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+      if (e.target.id === 'orderSearchInput') {
+        orderSearchQ = e.target.value;
+        renderNavAndMain();
+        const inp = document.getElementById('orderSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+      if (e.target.id === 'catalogSearchInput') {
+        catalogSearchQ = e.target.value;
+        renderNavAndMain();
+        const inp = document.getElementById('catalogSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
     });
 
     document.body.addEventListener('click', e => {
@@ -5136,6 +5323,15 @@
         }
         return;
       }
+      const dFilterBtn = e.target.closest('.btn-dealer-filter');
+      if (dFilterBtn) { dealerFilterMode = dFilterBtn.dataset.dealerFilter || 'all'; renderNavAndMain(); return; }
+      const iFilterBtn = e.target.closest('.btn-inv-filter');
+      if (iFilterBtn) { invFilterMode = iFilterBtn.dataset.invFilter || 'all'; renderNavAndMain(); return; }
+      const oFilterBtn = e.target.closest('.btn-order-filter');
+      if (oFilterBtn) { orderStatusFilter = oFilterBtn.dataset.orderFilter || 'all'; renderNavAndMain(); return; }
+      const tFilterBtn = e.target.closest('.btn-ticket-filter');
+      if (tFilterBtn) { ticketFilterMode = tFilterBtn.dataset.ticketFilter || 'active'; renderNavAndMain(); return; }
+      if (e.target.closest('#btnToggleTeamPins')) { showTeamPins = !showTeamPins; renderNavAndMain(); return; }
       const scrollBtn = e.target.closest('.btn-scroll-section');
       if (scrollBtn) {
         const targetEl = document.getElementById(scrollBtn.dataset.scrollTarget);
