@@ -63,6 +63,40 @@
     </div>
   </div>
 
+  <!-- Deliberate Restock Modal (v2.60) -->
+  <div id="restockModal" class="fixed inset-0 z-[76] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-amber-500/40 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="package-plus" class="w-5 h-5 text-amber-400"></i> Restock Warehouse SKU</h3>
+          <p id="restockSkuMeta" class="text-xs text-slate-400 mt-0.5">Select quantity received in godown</p>
+        </div>
+        <button type="button" data-close-modal="restockModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <div id="restockSkuCard" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+        <p id="restockSkuName" class="text-sm font-bold text-white">—</p>
+        <p id="restockSkuStats" class="text-xs text-slate-400">—</p>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-semibold text-slate-300">Quick Presets (units to add)</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-restock-preset="10" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+10 units</button>
+          <button type="button" data-restock-preset="25" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+25 units</button>
+          <button type="button" data-restock-preset="50" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+50 units</button>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <label for="restockQtyInput" class="block text-xs font-semibold text-slate-300">Custom Quantity to Add</label>
+        <input id="restockQtyInput" type="number" min="1" max="10000" step="1" value="25" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-amber-500" />
+        <input id="restockSkuIdInput" type="hidden" value="" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" data-close-modal="restockModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+        <button type="button" id="btnConfirmRestock" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Confirm Restock</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       theme: {
@@ -129,7 +163,9 @@
     }
     /* Surfaces */
     html.theme-parchment .bg-slate-900,
+    html.theme-parchment .bg-slate-900\/95,
     html.theme-parchment .bg-slate-900\/90,
+    html.theme-parchment .bg-slate-900\/85,
     html.theme-parchment .bg-slate-900\/80,
     html.theme-parchment .bg-slate-900\/70,
     html.theme-parchment .bg-slate-900\/60,
@@ -147,11 +183,16 @@
       background-color: #F3EDE1 !important;
     }
     html.theme-parchment .bg-slate-800,
+    html.theme-parchment .bg-slate-800\/90,
     html.theme-parchment .bg-slate-800\/80,
     html.theme-parchment .bg-slate-800\/70,
     html.theme-parchment .bg-slate-800\/60,
-    html.theme-parchment .bg-slate-800\/50 {
-      background-color: #EAE1D2 !important;
+    html.theme-parchment .bg-slate-800\/50,
+    html.theme-parchment .bg-slate-800\/40 {
+      background-color: #F4EDE0 !important;
+    }
+    html.theme-parchment .bg-slate-700 {
+      background-color: #E3D7C3 !important;
     }
     html.theme-parchment .hover\:bg-slate-700:hover,
     html.theme-parchment .hover\:bg-slate-800:hover,
@@ -338,7 +379,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.58</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.60</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -398,7 +439,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.58</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.60</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1836,40 +1877,215 @@
     // ==================== OWNER DASHBOARD ====================
     function viewOwnerDashboard() {
       const totalDue = state.dealers.reduce((s, d) => s + (Number(d.due) || 0), 0);
-      const overdueCnt = state.dealers.filter(d => Number(d.aging) > 30 && Number(d.due) > 0).length;
+      const dealersWithDue = state.dealers.filter(d => Number(d.due) > 0);
+      const overdueDealers = dealersWithDue.filter(d => Number(d.aging) > 30);
+      const overdueCnt = overdueDealers.length;
+      const overdueAmt = overdueDealers.reduce((s, d) => s + (Number(d.due) || 0), 0);
+      const currentDueAmt = Math.max(0, totalDue - overdueAmt);
       const stockVal = state.inventory.reduce((s, i) => s + ((Number(i.stock) || 0) * (Number(i.cost) || 0)), 0);
       const pendingReqs = (state.dealerRequests || []).filter(r => r.status === 'Pending Approval').length;
-      const openTickets = state.serviceTickets.filter(t => t.status !== 'Resolved').length;
+      const pendingOrders = (state.orders || []).filter(o => o.status === 'Pending' || o.status === 'Pending Approval').length;
+      const pendingTours = (state.tourReports || []).filter(t => t.status === 'Pending Approval').length;
+      const pendingLeaves = (state.leaveRequests || []).filter(l => l.status === 'Pending Approval').length;
+      const openTicketsList = (state.serviceTickets || []).filter(t => t.status !== 'Resolved');
+      const openTickets = openTicketsList.length;
+      const pendingReviewTickets = openTicketsList.filter(t => t.status === 'Pending Review' || t.status === 'Open').length;
+      const activeTickets = Math.max(0, openTickets - pendingReviewTickets);
 
-      const overdueList = [...state.dealers].filter(d => Number(d.due) > 0).sort((a, b) => Number(b.aging) - Number(a.aging)).slice(0, 4);
-      const lowSkus = state.inventory.filter(i => Number(i.stock) <= Number(i.reorder));
+      const overdueList = [...dealersWithDue].sort((a, b) => Number(b.aging) - Number(a.aging) || Number(b.due) - Number(a.due)).slice(0, 4);
+      const lowSkus = state.inventory.filter(i => Number(i.stock) <= Number(i.reorder)).sort((a, b) => (Number(a.stock) - Number(a.reorder)) - (Number(b.stock) - Number(b.reorder)));
+      const totalDecisions = pendingOrders + pendingTours + pendingLeaves + pendingReqs + lowSkus.length;
 
       const ownerAcc = (state.teamUsers || []).find(u => u.role === 'owner') || {};
       const ownerSecured = isStrongPassword(ownerAcc.pin) && normPhone10(ownerAcc.phone).length === 10;
-      return `
-        <div class="glass-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border ${ownerSecured ? 'border-emerald-500/30' : 'border-amber-500/45 bg-amber-500/5'}">
-          <div class="flex items-center gap-2.5">
-            <i data-lucide="${ownerSecured ? 'shield-check' : 'shield-alert'}" class="w-5 h-5 ${ownerSecured ? 'text-emerald-400' : 'text-amber-400'} shrink-0"></i>
-            <div>
-              <p class="text-xs font-bold ${ownerSecured ? 'text-emerald-300' : 'text-amber-300'}">${ownerSecured ? 'Owner Security Active (Mobile + Strong Password)' : 'Security Upgrade Recommended: Set Your Mobile & Strong Password'}</p>
-              <p class="text-[11px] text-slate-400">${ownerSecured ? `Registered Mobile: ${esc(ownerAcc.phone)} · 5-attempt lockout enabled` : 'Replace default 4-digit PIN with an 8+ character password (letters + numbers) & 10-digit mobile'}</p>
+
+      const securityStrip = ownerSecured
+        ? `<div class="glass-card rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 border border-emerald-500/25">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <p class="text-xs text-slate-300 truncate"><strong class="text-emerald-300">Owner Security Active</strong> · ${esc(ownerAcc.phone)} · Lockout ON</p>
             </div>
-          </div>
-          <button type="button" class="btn-open-owner-security shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold ${ownerSecured ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">Change My Password</button>
-        </div>
+            <button type="button" class="btn-open-owner-security shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Change Password</button>
+          </div>`
+        : `<div class="glass-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-amber-500/45 bg-amber-500/5">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400 shrink-0"></i>
+              <div>
+                <p class="text-xs font-bold text-amber-300">Security Upgrade Recommended: Set Your Mobile &amp; Strong Password</p>
+                <p class="text-[11px] text-slate-400">Replace default 4-digit PIN with an 8+ character password (letters + numbers) &amp; 10-digit mobile</p>
+              </div>
+            </div>
+            <button type="button" class="btn-open-owner-security shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Set Strong Password</button>
+          </div>`;
+
+      const decisionPills = [];
+      if (pendingOrders > 0) decisionPills.push(`<button type="button" data-jump-tab="orders" class="jump-tab px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>${pendingOrders} Pending Order${pendingOrders > 1 ? 's' : ''} →</button>`);
+      if (pendingTours > 0) decisionPills.push(`<button type="button" data-scroll-target="ownerTourSection" class="btn-scroll-section px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span>${pendingTours} TA/DA Tour${pendingTours > 1 ? 's' : ''} ↓</button>`);
+      if (pendingLeaves > 0) decisionPills.push(`<button type="button" data-scroll-target="ownerLeaveSection" class="btn-scroll-section px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/35 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-400"></span>${pendingLeaves} Leave Request${pendingLeaves > 1 ? 's' : ''} ↓</button>`);
+      if (pendingReqs > 0) decisionPills.push(`<button type="button" data-jump-tab="dealers" class="jump-tab px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>${pendingReqs} Dealer App${pendingReqs > 1 ? 's' : ''} →</button>`);
+      if (lowSkus.length > 0) decisionPills.push(`<button type="button" data-scroll-target="ownerLowStockSection" class="btn-scroll-section px-3 py-1.5 rounded-full text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span>${lowSkus.length} Low-Stock SKU${lowSkus.length > 1 ? 's' : ''} ↓</button>`);
+
+      return `
+        ${securityStrip}
+
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          ${kpiCard('Total Receivables', formatINR(totalDue), `${overdueCnt} dealer(s) > 30 days`, 'text-amber-400', 'indian-rupee')}
-          ${kpiCard('Warehouse Stock Value', formatINR(stockVal), `${state.inventory.length} active V-CONTROL SKUs`, 'text-emerald-400', 'boxes')}
-          ${kpiCard('Dealer Applications', String(pendingReqs), pendingReqs > 0 ? 'Waiting for Owner approval' : 'No pending requests', pendingReqs > 0 ? 'text-amber-400' : 'text-sky-400', 'user-check')}
-          ${kpiCard('Open Service Tickets', String(openTickets), `${state.serviceOtps.filter(x => !x.used).length} active OTP(s) issued`, openTickets > 0 ? 'text-rose-400' : 'text-emerald-400', 'wrench')}
+          ${kpiCard('Total Receivables', formatINR(totalDue), `${overdueCnt} dealer(s) > 30 days · Open Ledger →`, 'text-amber-400', 'indian-rupee', 'dealers')}
+          ${kpiCard('Warehouse Stock Value', formatINR(stockVal), `${state.inventory.length} active SKUs · ${lowSkus.length} low stock →`, 'text-emerald-400', 'boxes', 'inventory')}
+          ${kpiCard('Dealer Applications', String(pendingReqs), pendingReqs > 0 ? 'Waiting for Owner approval →' : 'No pending requests · View Dealers →', pendingReqs > 0 ? 'text-amber-400' : 'text-sky-400', 'user-check', 'dealers')}
+          ${kpiCard('Open Service Tickets', String(openTickets), openTickets > 0 ? `${pendingReviewTickets} pending review · ${activeTickets} active →` : 'All service tickets resolved →', openTickets > 0 ? 'text-rose-400' : 'text-emerald-400', 'wrench', 'growth')}
         </div>
 
+        <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 border ${totalDecisions > 0 ? 'border-amber-500/35' : 'border-emerald-500/25'}">
+          <div class="flex items-center gap-2 shrink-0">
+            <i data-lucide="${totalDecisions > 0 ? 'zap' : 'check-circle-2'}" class="w-4 h-4 ${totalDecisions > 0 ? 'text-amber-400' : 'text-emerald-400'}"></i>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-white">Needs Your Decision Today</span>
+            ${totalDecisions > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">${totalDecisions}</span>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${decisionPills.length ? decisionPills.join('') : '<span class="text-xs font-semibold text-emerald-400">All caught up — no pending approvals or low-stock alerts.</span>'}
+          </div>
+        </div>
+
+        <!-- Priority Action Row: Cash Collection & Stock Reorder Above the Fold -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i> Overdue &amp; High-Due Dealers</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">Showing top ${overdueList.length} of ${dealersWithDue.length} dealer(s) with dues</p>
+              </div>
+              <button type="button" data-jump-tab="dealers" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Open Ledger →</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold">&gt;30d Overdue: ${formatINR(overdueAmt)}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">≤30d Current: ${formatINR(currentDueAmt)}</span>
+            </div>
+            ${overdueList.length ? overdueList.map(d => `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/80 border ${d.aging > 30 ? 'border-rose-500/35' : 'border-slate-800'}">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white truncate">${esc(d.name)}</p>
+                  <p class="text-xs text-slate-400">${esc(d.city)} · Exec: ${esc(d.assignedTo)} · <span class="${d.aging > 30 ? 'text-rose-400 font-semibold' : ''}">${d.aging}d</span></p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm font-bold ${d.aging > 30 ? 'text-rose-400' : 'text-amber-400'}">${formatINR(d.due)}</p>
+                  <button type="button" data-wa-dealer="${d.id}" class="btn-wa-remind text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">Send WhatsApp</button>
+                </div>
+              </div>
+            `).join('') : '<p class="text-xs text-emerald-400 py-6 text-center">No outstanding dealer dues right now.</p>'}
+          </div>
+
+          <div id="ownerLowStockSection" class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="package-x" class="w-4 h-4 text-amber-400"></i> Low-Stock Reorder Radar</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">${lowSkus.length ? `${lowSkus.length} SKU(s) at or below minimum reorder level` : 'Warehouse buffer healthy'}</p>
+              </div>
+              <button type="button" data-jump-tab="inventory" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Manage Stock →</button>
+            </div>
+            ${lowSkus.length ? lowSkus.map(i => {
+              const cur = Number(i.stock) || 0;
+              const minLvl = Math.max(1, Number(i.reorder) || 1);
+              const fillPct = Math.min(100, Math.round((cur / minLvl) * 100));
+              const shortfall = Math.max(0, minLvl - cur);
+              return `
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-amber-500/35 space-y-2">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-white truncate">${esc(i.name)}</p>
+                      <p class="text-xs text-slate-400">${esc(i.code)} · Min: ${minLvl} · <strong class="text-amber-300">${shortfall > 0 ? 'Need +' + shortfall : 'At reorder threshold'}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300">${cur} left</span>
+                      <button type="button" data-stock-id="${i.id}" class="btn-open-restock px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Restock</button>
+                    </div>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full ${fillPct <= 40 ? 'bg-rose-500' : 'bg-amber-500'}" style="width:${fillPct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<p class="text-xs text-emerald-400 py-6 text-center">All SKUs are above reorder levels.</p>'}
+          </div>
+        </div>
+
+        <!-- Field Approvals Row: Tour TA/DA + Leave Approvals -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div id="ownerTourSection" class="glass-card rounded-2xl p-5 lg:col-span-2 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i> Employee Tour Visits &amp; Travel Reports</h2>
+                <p class="text-xs text-slate-400">Latest field visits, routes, GPS check-ins &amp; TA/DA claims submitted by sales staff</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">${pendingTours} Pending</span>
+                <button type="button" data-jump-tab="growth" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Full Tour Log →</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${(state.tourReports || []).length ? (state.tourReports || []).slice(0, 6).map(t => `
+                <div class="p-3.5 rounded-xl bg-slate-900/85 border ${t.status === 'Pending Approval' ? 'border-amber-500/40' : 'border-slate-800'} space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-white truncate">${esc(t.employee)} · ${esc(t.route || (t.fromPlace + ' → ' + t.toPlace))}</p>
+                      <p class="text-[11px] text-amber-300 truncate">${esc(t.dealerName)} · ${esc(t.purpose)}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${t.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : t.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(t.status)}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300">
+                    <span>Date: <strong class="text-white">${esc(formatDateIN(t.date))}</strong></span>
+                    <span>Mode: <strong class="text-sky-300">${esc(t.travelMode || 'Field')}</strong> (${Number(t.km) || 0} km)</span>
+                    <span>Business: <strong class="text-emerald-300">${formatINR(t.businessAmt)}</strong></span>
+                    <span>Total TA/DA: <strong class="text-amber-300">${formatINR(t.expense)}</strong></span>
+                  </div>
+                  ${t.notes ? `<p class="text-[11px] text-slate-400 line-clamp-2">${esc(t.notes)}</p>` : ''}
+                  ${t.status === 'Pending Approval' ? `
+                    <div class="flex items-center gap-2 pt-1">
+                      <button type="button" data-tour-approve="${esc(t.id)}" data-tour-state="Approved" class="btn-tour-decision flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve TA/DA &amp; A5 PDF</button>
+                      <button type="button" data-tour-approve="${esc(t.id)}" data-tour-state="Rejected" class="btn-tour-decision px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Reject</button>
+                    </div>
+                  ` : (t.status === 'Approved' ? `
+                    <div class="pt-1">
+                      <button type="button" data-print-tour="${esc(t.id)}" class="btn-print-tour px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30">Print A5 TA/DA PDF</button>
+                    </div>
+                  ` : '')}
+                </div>
+              `).join('') : '<p class="text-xs text-slate-400 py-4 text-center md:col-span-2">No tour visit reports submitted yet.</p>'}
+            </div>
+          </div>
+
+          <div id="ownerLeaveSection" class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="calendar-check" class="w-4 h-4 text-amber-400"></i> Leave Approvals</h2>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">${pendingLeaves} Pending</span>
+            </div>
+            <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              ${(state.leaveRequests || []).length ? [...(state.leaveRequests || [])].reverse().map(lv => `
+                <div class="p-3 rounded-xl bg-slate-900/85 border ${lv.status === 'Pending Approval' ? 'border-amber-500/40' : 'border-slate-800'} space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-white">${esc(lv.employee)} · ${lv.days}d</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${lv.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : lv.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(lv.status)}</span>
+                  </div>
+                  <p class="text-[11px] text-sky-300">${esc(formatDateIN(lv.fromDate))}${lv.toDate !== lv.fromDate ? ' → ' + esc(formatDateIN(lv.toDate)) : ''} · ${esc(lv.leaveType)}</p>
+                  <p class="text-[11px] text-slate-300">${esc(lv.reason)}</p>
+                  ${lv.status === 'Pending Approval' ? `
+                    <div class="flex items-center gap-2 pt-1">
+                      <button type="button" data-leave-id="${lv.id}" class="btn-approve-leave flex-1 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve</button>
+                      <button type="button" data-leave-id="${lv.id}" class="btn-reject-leave flex-1 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Reject</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('') : '<p class="text-xs text-slate-400 py-4 text-center">No leave applications yet.</p>'}
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics & Trends Section (Below Immediate Actions) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="glass-card rounded-2xl p-5 lg:col-span-2">
             <div class="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="text-sm font-bold text-white">Monthly Sales vs. Collections</h2>
-                <p class="text-xs text-slate-400">Cash-flow discipline across Nakshatra / V-CONTROL billing (₹)</p>
+                <p class="text-xs text-slate-400">Cash-flow discipline across V-CONTROL ELECTRIC billing (₹)</p>
               </div>
               <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-amber-400 border border-slate-700 font-semibold">FY 2026–27</span>
             </div>
@@ -1884,157 +2100,49 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="glass-card rounded-2xl p-5 lg:col-span-2 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Employee Working Days & Productivity</h2>
-                <p class="text-xs text-slate-400">Net working days (26 minus approved leaves) vs. overall productivity score (%)</p>
-              </div>
-              <button type="button" data-jump-tab="targets" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Targets & Slabs →</button>
-            </div>
-            <div class="relative h-64"><canvas id="productivityChart"></canvas></div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              ${(state.employeeTargets || []).map(emp => {
-                const ws = computeEmployeeWorkSummary(emp.name);
-                return `
-                  <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <p class="text-xs font-bold text-white">${esc(emp.name)} <span class="text-[11px] font-normal text-slate-400">(${esc(emp.region)})</span></p>
-                      <p class="text-[11px] text-slate-300 mt-0.5">Working: <strong class="text-emerald-300">${ws.netWorkingDays}</strong> / ${ws.scheduledDays}d · Leave: <strong class="text-rose-300">${ws.approvedLeaveDays}d</strong></p>
-                      <p class="text-[11px] text-slate-400">Sales/Day: <strong class="text-amber-300">${formatINR(ws.salesPerDay)}</strong> · Visits: <strong class="text-sky-300">${ws.visitsAchieved}</strong></p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${ws.productivityPct >= 80 ? 'bg-emerald-500/20 text-emerald-300' : ws.productivityPct >= 50 ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'} shrink-0">${ws.productivityPct}%</span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="calendar-check" class="w-4 h-4 text-amber-400"></i> Leave Approvals</h2>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">${(state.leaveRequests || []).filter(l => l.status === 'Pending Approval').length} Pending</span>
-            </div>
-            <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-              ${(state.leaveRequests || []).length ? [...(state.leaveRequests || [])].reverse().map(lv => `
-                <div class="p-3 rounded-xl bg-slate-900/85 border ${lv.status === 'Pending Approval' ? 'border-amber-500/40' : 'border-slate-800'} space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-white">${esc(lv.employee)} · ${lv.days}d</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${lv.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : lv.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(lv.status)}</span>
-                  </div>
-                  <p class="text-[11px] text-sky-300">${esc(formatDateIN(lv.fromDate))}${lv.toDate !== lv.fromDate ? ' → ' + esc(lv.toDate) : ''} · ${esc(lv.leaveType)}</p>
-                  <p class="text-[11px] text-slate-300">${esc(lv.reason)}</p>
-                  ${lv.status === 'Pending Approval' ? `
-                    <div class="flex items-center gap-2 pt-1">
-                      <button type="button" data-leave-id="${lv.id}" class="btn-approve-leave flex-1 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve</button>
-                      <button type="button" data-leave-id="${lv.id}" class="btn-reject-leave flex-1 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Reject</button>
-                    </div>
-                  ` : ''}
-                </div>
-              `).join('') : '<p class="text-xs text-slate-400 py-4 text-center">No leave applications yet.</p>'}
-            </div>
-          </div>
-        </div>
-
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i> Employee Tour Visits & Travel Reports</h2>
-              <p class="text-xs text-slate-400">Latest field visits, routes, GPS check-ins & TA/DA claims submitted by sales staff</p>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Employee Working Days &amp; Productivity</h2>
+              <p class="text-xs text-slate-400">Net working days (26 minus approved leaves) vs. overall productivity score (%)</p>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">${(state.tourReports || []).filter(t => t.status === 'Pending Approval').length} Pending</span>
-              <button type="button" data-jump-tab="growth" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Full Tour Log →</button>
-            </div>
+            <button type="button" data-jump-tab="targets" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Targets &amp; Slabs →</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${(state.tourReports || []).length ? (state.tourReports || []).slice(0, 6).map(t => `
-              <div class="p-3.5 rounded-xl bg-slate-900/85 border ${t.status === 'Pending Approval' ? 'border-amber-500/40' : 'border-slate-800'} space-y-2">
-                <div class="flex items-start justify-between gap-2">
+          <div class="relative h-64"><canvas id="productivityChart"></canvas></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+            ${(state.employeeTargets || []).map(emp => {
+              const ws = computeEmployeeWorkSummary(emp.name);
+              return `
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
                   <div class="min-w-0">
-                    <p class="text-xs font-bold text-white truncate">${esc(t.employee)} · ${esc(t.route || (t.fromPlace + ' → ' + t.toPlace))}</p>
-                    <p class="text-[11px] text-amber-300 truncate">${esc(t.dealerName)} · ${esc(t.purpose)}</p>
+                    <p class="text-xs font-bold text-white">${esc(emp.name)} <span class="text-[11px] font-normal text-slate-400">(${esc(emp.region)})</span></p>
+                    <p class="text-[11px] text-slate-300 mt-0.5">Working: <strong class="text-emerald-300">${ws.netWorkingDays}</strong> / ${ws.scheduledDays}d · Leave: <strong class="text-rose-300">${ws.approvedLeaveDays}d</strong></p>
+                    <p class="text-[11px] text-slate-400">Sales/Day: <strong class="text-amber-300">${formatINR(ws.salesPerDay)}</strong> · Visits: <strong class="text-sky-300">${ws.visitsAchieved}</strong></p>
                   </div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${t.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : t.status === 'Rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${esc(t.status)}</span>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${ws.productivityPct >= 80 ? 'bg-emerald-500/20 text-emerald-300' : ws.productivityPct >= 50 ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'} shrink-0">${ws.productivityPct}%</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300">
-                  <span>Date: <strong class="text-white">${esc(formatDateIN(t.date))}</strong></span>
-                  <span>Mode: <strong class="text-sky-300">${esc(t.travelMode || 'Field')}</strong> (${Number(t.km) || 0} km)</span>
-                  <span>Business: <strong class="text-emerald-300">${formatINR(t.businessAmt)}</strong></span>
-                  <span>Total TA/DA: <strong class="text-amber-300">${formatINR(t.expense)}</strong></span>
-                </div>
-                ${t.notes ? `<p class="text-[11px] text-slate-400 line-clamp-2">${esc(t.notes)}</p>` : ''}
-                ${t.status === 'Pending Approval' ? `
-                  <div class="flex items-center gap-2 pt-1">
-                    <button type="button" data-tour-approve="${esc(t.id)}" data-tour-state="Approved" class="btn-tour-decision flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve TA/DA &amp; A5 PDF</button>
-                    <button type="button" data-tour-approve="${esc(t.id)}" data-tour-state="Rejected" class="btn-tour-decision px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Reject</button>
-                  </div>
-                ` : (t.status === 'Approved' ? `
-                  <div class="pt-1">
-                    <button type="button" data-print-tour="${esc(t.id)}" class="btn-print-tour px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30">Print A5 TA/DA PDF</button>
-                  </div>
-                ` : '')}
-              </div>
-            `).join('') : '<p class="text-xs text-slate-400 py-4 text-center md:col-span-2">No tour visit reports submitted yet.</p>'}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i> Overdue & High-Due Dealers</h2>
-              <button type="button" data-jump-tab="dealers" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Open Ledger →</button>
-            </div>
-            ${overdueList.map(d => `
-              <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/80 border ${d.aging > 30 ? 'border-rose-500/35' : 'border-slate-800'}">
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-white truncate">${esc(d.name)}</p>
-                  <p class="text-xs text-slate-400">${esc(d.city)} · Exec: ${esc(d.assignedTo)} · <span class="${d.aging > 30 ? 'text-rose-400 font-semibold' : ''}">${d.aging}d</span></p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-sm font-bold ${d.aging > 30 ? 'text-rose-400' : 'text-amber-400'}">${formatINR(d.due)}</p>
-                  <button type="button" data-wa-dealer="${d.id}" class="btn-wa-remind text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">Send WhatsApp</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="package-x" class="w-4 h-4 text-amber-400"></i> Low-Stock Reorder Radar</h2>
-              <button type="button" data-jump-tab="inventory" class="jump-tab text-xs font-semibold text-amber-400 hover:text-amber-300">Manage Stock →</button>
-            </div>
-            ${lowSkus.length ? lowSkus.map(i => `
-              <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/80 border border-amber-500/35">
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-white truncate">${esc(i.name)}</p>
-                  <p class="text-xs text-slate-400">${esc(i.code)} · Min Level: ${i.reorder}</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300">${i.stock} left</span>
-                  <button type="button" data-stock-id="${i.id}" data-delta="20" class="btn-stock-adj px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+20</button>
-                </div>
-              </div>
-            `).join('') : '<p class="text-xs text-emerald-400 py-6 text-center">All SKUs are above reorder levels.</p>'}
+              `;
+            }).join('')}
           </div>
         </div>
       `;
     }
 
-    function kpiCard(label, value, sub, accent, icon) {
-      return `
-        <div class="glass-card rounded-2xl p-4 flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-medium text-slate-400">${label}</p>
-            <p class="text-2xl font-extrabold text-white mt-1">${value}</p>
-            <p class="text-xs ${accent} mt-1 font-medium">${sub}</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-slate-800/90 border border-slate-700/70 flex items-center justify-center shrink-0">
-            <i data-lucide="${icon}" class="w-5 h-5 ${accent}"></i>
-          </div>
+    function kpiCard(label, value, sub, accent, icon, jumpTab) {
+      const inner = `
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-slate-400">${label}</p>
+          <p class="text-2xl font-extrabold text-white mt-1">${value}</p>
+          <p class="text-xs ${accent} mt-1 font-medium">${sub}</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-slate-800/90 border border-slate-700/70 flex items-center justify-center shrink-0">
+          <i data-lucide="${icon}" class="w-5 h-5 ${accent}"></i>
         </div>
       `;
+      if (jumpTab) {
+        return `<button type="button" data-jump-tab="${jumpTab}" class="jump-tab text-left w-full glass-card rounded-2xl p-4 flex items-start justify-between gap-3 hover:border-amber-500/50 transition cursor-pointer">${inner}</button>`;
+      }
+      return `<div class="glass-card rounded-2xl p-4 flex items-start justify-between gap-3">${inner}</div>`;
     }
 
     // ==================== DEALERS (SCOPED BY ROLE + PENDING APPROVALS) ====================
@@ -4399,21 +4507,33 @@
       if (revenueChartInst) revenueChartInst.destroy();
       if (categoryChartInst) categoryChartInst.destroy();
 
+      const isParchment = document.documentElement.classList.contains('theme-parchment');
+      const legendColor = isParchment ? '#3B2D25' : '#CBD5E1';
+      const tickColor = isParchment ? '#5C4B40' : '#94A3B8';
+      const gridColor = isParchment ? 'rgba(138, 114, 92, 0.2)' : 'rgba(148, 163, 184, 0.1)';
+      const doughnutBorder = isParchment ? '#FFFDF8' : '#0B1120';
+      const salesBarColor = isParchment ? '#C86D1F' : '#F59E0B';
+      const collBarColor = isParchment ? '#15803D' : '#10B981';
+      const leaveBarColor = isParchment ? '#BE123C' : '#F43F5E';
+      const yGreenTick = isParchment ? '#15803D' : '#10B981';
+      const yAmberTick = isParchment ? '#B85D19' : '#F59E0B';
+      const catPalette = isParchment ? ['#B85D19', '#0369A1', '#15803D', '#6D28D9'] : ['#F59E0B', '#38BDF8', '#10B981', '#A78BFA'];
+
       revenueChartInst = new Chart(revCtx, {
         type: 'bar',
         data: {
           labels: state.monthlyHistory.map(m => m.month),
           datasets: [
-            { label: 'Billed Sales (₹)', data: state.monthlyHistory.map(m => m.sales), backgroundColor: '#F59E0B', borderRadius: 6 },
-            { label: 'Collections (₹)', data: state.monthlyHistory.map(m => m.collections), backgroundColor: '#10B981', borderRadius: 6 }
+            { label: 'Billed Sales (₹)', data: state.monthlyHistory.map(m => m.sales), backgroundColor: salesBarColor, borderRadius: 6 },
+            { label: 'Collections (₹)', data: state.monthlyHistory.map(m => m.collections), backgroundColor: collBarColor, borderRadius: 6 }
           ]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#CBD5E1', font: { size: 12 } } } },
+          plugins: { legend: { labels: { color: legendColor, font: { size: 12, weight: '600' } } } },
           scales: {
-            x: { ticks: { color: '#94A3B8' }, grid: { display: false } },
-            y: { ticks: { color: '#94A3B8', callback: v => '₹' + (v / 1000) + 'k' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            x: { ticks: { color: tickColor }, grid: { display: false } },
+            y: { ticks: { color: tickColor, callback: v => '₹' + (v / 1000) + 'k' }, grid: { color: gridColor } }
           }
         }
       });
@@ -4424,9 +4544,9 @@
         type: 'doughnut',
         data: {
           labels: Object.keys(totals),
-          datasets: [{ data: Object.values(totals), backgroundColor: ['#F59E0B', '#38BDF8', '#10B981', '#A78BFA'], borderColor: '#0B1120', borderWidth: 3 }]
+          datasets: [{ data: Object.values(totals), backgroundColor: catPalette, borderColor: doughnutBorder, borderWidth: 3 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1', padding: 14, font: { size: 11 } } } } }
+        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom', labels: { color: legendColor, padding: 14, font: { size: 11, weight: '600' } } } } }
       });
 
       const prodCtx = document.getElementById('productivityChart');
@@ -4439,19 +4559,19 @@
           data: {
             labels: emps.map(e => e.name),
             datasets: [
-              { label: 'Net Working Days', data: summaries.map(s => s.netWorkingDays), backgroundColor: '#10B981', borderRadius: 6, yAxisID: 'y' },
-              { label: 'Approved Leaves (Days)', data: summaries.map(s => s.approvedLeaveDays), backgroundColor: '#F43F5E', borderRadius: 6, yAxisID: 'y' },
-              { label: 'Productivity Score (%)', data: summaries.map(s => s.productivityPct), type: 'line', borderColor: '#F59E0B', backgroundColor: '#F59E0B', tension: 0.25, borderWidth: 3, pointRadius: 5, yAxisID: 'y1' }
+              { label: 'Net Working Days', data: summaries.map(s => s.netWorkingDays), backgroundColor: collBarColor, borderRadius: 6, yAxisID: 'y' },
+              { label: 'Approved Leaves (Days)', data: summaries.map(s => s.approvedLeaveDays), backgroundColor: leaveBarColor, borderRadius: 6, yAxisID: 'y' },
+              { label: 'Productivity Score (%)', data: summaries.map(s => s.productivityPct), type: 'line', borderColor: salesBarColor, backgroundColor: salesBarColor, tension: 0.25, borderWidth: 3, pointRadius: 5, yAxisID: 'y1' }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: '#CBD5E1', font: { size: 11 } } } },
+            plugins: { legend: { labels: { color: legendColor, font: { size: 11, weight: '600' } } } },
             scales: {
-              x: { ticks: { color: '#94A3B8' }, grid: { display: false } },
-              y: { position: 'left', beginAtZero: true, max: 30, ticks: { color: '#10B981' }, grid: { color: 'rgba(148,163,184,0.1)' }, title: { display: true, text: 'Days', color: '#94A3B8', font: { size: 10 } } },
-              y1: { position: 'right', beginAtZero: true, max: 150, ticks: { color: '#F59E0B', callback: v => v + '%' }, grid: { display: false }, title: { display: true, text: 'Productivity %', color: '#F59E0B', font: { size: 10 } } }
+              x: { ticks: { color: tickColor }, grid: { display: false } },
+              y: { position: 'left', beginAtZero: true, max: 30, ticks: { color: yGreenTick }, grid: { color: gridColor }, title: { display: true, text: 'Days', color: tickColor, font: { size: 10 } } },
+              y1: { position: 'right', beginAtZero: true, max: 150, ticks: { color: yAmberTick, callback: v => v + '%' }, grid: { display: false }, title: { display: true, text: 'Productivity %', color: yAmberTick, font: { size: 10 } } }
             }
           }
         });
@@ -5016,6 +5136,41 @@
         }
         return;
       }
+      const scrollBtn = e.target.closest('.btn-scroll-section');
+      if (scrollBtn) {
+        const targetEl = document.getElementById(scrollBtn.dataset.scrollTarget);
+        if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      const openRestockBtn = e.target.closest('.btn-open-restock');
+      if (openRestockBtn && session.role === 'owner') {
+        const sku = state.inventory.find(x => x.id === openRestockBtn.dataset.stockId);
+        if (sku) {
+          const cur = Number(sku.stock) || 0;
+          const minLvl = Number(sku.reorder) || 0;
+          const shortfall = Math.max(0, minLvl - cur);
+          const suggested = Math.max(10, Math.ceil((shortfall + 10) / 5) * 5);
+          const nameEl = document.getElementById('restockSkuName');
+          const metaEl = document.getElementById('restockSkuMeta');
+          const statsEl = document.getElementById('restockSkuStats');
+          const idInp = document.getElementById('restockSkuIdInput');
+          const qtyInp = document.getElementById('restockQtyInput');
+          if (nameEl) nameEl.textContent = sku.name;
+          if (metaEl) metaEl.textContent = `${sku.code} · ${sku.category || 'V-CONTROL SKU'}`;
+          if (statsEl) statsEl.textContent = `Current: ${cur} units · Min Level: ${minLvl} · ${shortfall > 0 ? 'Shortfall: +' + shortfall + ' needed' : 'At reorder threshold'}`;
+          if (idInp) idInp.value = sku.id;
+          if (qtyInp) qtyInp.value = String(suggested);
+          openModal('restockModal');
+          if (window.lucide) lucide.createIcons();
+        }
+        return;
+      }
+      const restockPresetBtn = e.target.closest('.btn-restock-preset');
+      if (restockPresetBtn) {
+        const qtyInp = document.getElementById('restockQtyInput');
+        if (qtyInp) qtyInp.value = String(restockPresetBtn.dataset.restockPreset || '25');
+        return;
+      }
 
       const dispBtn = e.target.closest('.btn-edit-dispatch');
       if (dispBtn) {
@@ -5165,7 +5320,28 @@
           try {
             let cfg = DEFAULT_SUPA_CFG;
             try { const saved = localStorage.getItem(SUPA_CFG_KEY); if (saved) cfg = JSON.parse(saved); } catch (er) {}
-            const endpoint = `${String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '')}/functions/v1/gemini-tts`;
+            const baseSupa = String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '');
+            // Check if 10:30 AM IST server-pre-generated Kannada audio is ready in Supabase Storage
+            if (coachLang === 'kn-IN') {
+              const { dateKey } = getIstParts();
+              const slug = String(session.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+              const pregenUrl = `${baseSupa}/storage/v1/object/public/vcontrol-videos/daily-voices/${dateKey}_${slug}_kn.wav`;
+              try {
+                const headRes = await fetch(pregenUrl, { method: 'HEAD' });
+                if (headRes.ok) {
+                  coachAudioEl = new Audio(pregenUrl);
+                  coachAudioEl.volume = 1.0;
+                  coachLoadingVoice = false;
+                  coachSpeaking = true;
+                  renderNavAndMain();
+                  coachAudioEl.onended = () => { stopCoachAudio(); renderNavAndMain(); };
+                  coachAudioEl.onerror = () => { stopCoachAudio(); renderNavAndMain(); showToast('Audio playback interrupted. Tap Play again.', 'error'); };
+                  await coachAudioEl.play();
+                  return;
+                }
+              } catch (preErr) {}
+            }
+            const endpoint = `${baseSupa}/functions/v1/gemini-tts`;
             const res = await fetch(endpoint, {
               method: 'POST',
               headers: {
@@ -6238,7 +6414,28 @@
         const nextMode = document.documentElement.classList.contains('theme-parchment') ? 'dark' : 'parchment';
         try { localStorage.setItem(THEME_STORAGE_KEY, nextMode); } catch (e) {}
         applyAppTheme(nextMode);
+        if (typeof session !== 'undefined' && session && currentTab === 'dashboard' && session.role === 'owner') renderCharts();
         showToast(nextMode === 'parchment' ? 'Warm Parchment & Espresso theme active' : 'Dark Obsidian theme active');
+      });
+    }
+
+    const confirmRestockBtn = document.getElementById('btnConfirmRestock');
+    if (confirmRestockBtn) {
+      confirmRestockBtn.addEventListener('click', () => {
+        if (!session || session.role !== 'owner') return;
+        const skuId = document.getElementById('restockSkuIdInput')?.value;
+        const addQty = Math.max(0, Math.floor(Number(document.getElementById('restockQtyInput')?.value) || 0));
+        if (!addQty) {
+          showToast('Enter a valid restock quantity (1 or more).', 'error');
+          return;
+        }
+        const sku = state.inventory.find(x => x.id === skuId);
+        if (!sku) return;
+        sku.stock = (Number(sku.stock) || 0) + addQty;
+        saveState();
+        closeModal('restockModal');
+        renderNavAndMain();
+        showToast(`Added +${addQty} units to ${sku.code}. New stock: ${sku.stock} units.`);
       });
     }
 
