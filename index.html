@@ -214,6 +214,17 @@
     html.theme-parchment .text-indigo-200 {
       color: #3E3A85 !important;
     }
+    html.theme-parchment .text-purple-300,
+    html.theme-parchment .text-purple-400 {
+      color: #6B21A8 !important;
+    }
+    html.theme-parchment .bg-purple-500\/20,
+    html.theme-parchment .bg-purple-500\/15 {
+      background-color: rgba(107, 33, 168, 0.11) !important;
+    }
+    html.theme-parchment .border-purple-500\/35 {
+      border-color: rgba(107, 33, 168, 0.35) !important;
+    }
     /* Solid Primary Buttons stay crisp & high-contrast */
     html.theme-parchment .bg-amber-500 {
       background-color: #B85D19 !important;
@@ -311,7 +322,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.71</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.72</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -375,7 +386,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.71</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.72</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1367,9 +1378,13 @@
     let marketTalukFilter = 'all';
     let marketStatusFilter = 'all'; // 'all' | 'prospect' | 'passive' | 'zeroOrders'
     let marketElecSpecFilter = 'all';
+    let marketElecStatusFilter = 'all'; // 'all' | 'vcontrol' | 'competitor' | 'new'
     let marketSearchQ = '';
     let showAddProspectForm = false;
     let showAddElecForm = false;
+    let editingElecId = '';
+    let greetElecDistFilter = 'all';
+    let greetElecTalukFilter = 'all';
 
     const REGION_TALUKS = {
       // Kalyana & North-East Karnataka
@@ -2959,16 +2974,21 @@
       });
 
       const allElecs = (state.electricians || []).filter(el => isSalesRegionMatch(el.district, el.taluk, el.town, el.addedBy));
+      const elecStatusVal = (el) => String((el && el.vcontrolStatus) || 'new').toLowerCase();
       const filteredElecs = allElecs.filter(el => {
         if (marketDistrictFilter !== 'all' && (el.district || '') !== marketDistrictFilter) return false;
         if (marketTalukFilter !== 'all' && (el.taluk || '') !== marketTalukFilter) return false;
         if (marketElecSpecFilter !== 'all' && (el.specialty || '') !== marketElecSpecFilter) return false;
+        if (marketElecStatusFilter !== 'all' && elecStatusVal(el) !== marketElecStatusFilter) return false;
         if (q) {
-          const hay = `${el.name || ''} ${el.phone || ''} ${el.district || ''} ${el.taluk || ''} ${el.town || ''} ${el.specialty || ''} ${el.nearestDealer || ''}`.toLowerCase();
+          const hay = `${el.name || ''} ${el.phone || ''} ${el.district || ''} ${el.taluk || ''} ${el.town || ''} ${el.address || ''} ${el.pincode || ''} ${el.specialty || ''} ${el.nearestDealer || ''} ${el.notes || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+      const editElecObj = editingElecId ? (state.electricians || []).find(x => x.id === editingElecId) : null;
+      const elecFormDist = (editElecObj && editElecObj.district) || (marketDistrictFilter !== 'all' ? marketDistrictFilter : 'Kalaburagi (KA)');
+      const elecFormTaluk = (editElecObj && editElecObj.taluk) || '';
 
       const defaultDist = marketDistrictFilter !== 'all' ? marketDistrictFilter : 'Kalaburagi (KA)';
       const salesUsers = (state.teamUsers || []).filter(u => u.role === 'sales');
@@ -3003,7 +3023,8 @@
             ${marketSubTab === 'prospects' ? `
               <button type="button" id="btnToggleAddProspect" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Add Prospect / Passive Dealer</button>
             ` : `
-              <button type="button" id="btnToggleAddElec" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">+ Add Electrician</button>
+              <button type="button" id="btnToggleAddElec" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">${showAddElecForm && !editingElecId ? 'Close Form' : '+ Add Electrician'}</button>
+              ${isOwner ? `<button type="button" id="btnExportElecsCsv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">Export CSV (${filteredElecs.length})</button>` : ''}
             `}
           </div>
           <input id="marketSearchInput" type="text" value="${esc(marketSearchQ)}" placeholder="${marketSubTab === 'prospects' ? 'Search shop, proprietor, phone, taluk...' : 'Search electrician, phone, town, taluk...'}" class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
@@ -3145,83 +3166,123 @@
             `}
           </div>
         ` : `
-          <!-- ELECTRICIANS DIRECTORY SUB-VIEW -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${['all', 'Submersible / Borewell', '3-Phase / Agri Motor', 'Control Panels', 'Domestic / General'].map(sp => `
-              <button type="button" data-elec-spec="${esc(sp)}" class="btn-elec-spec px-3 py-1.5 rounded-full text-xs border ${pillCls(marketElecSpecFilter === sp)}">${sp === 'all' ? `All Specialties (${allElecs.length})` : esc(sp)}</button>
-            `).join('')}
+          <!-- ELECTRICIANS DIRECTORY SUB-VIEW (Separate Influencer & Service Directory — v2.72) -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-elec-status="all" class="btn-elec-status px-3 py-1.5 rounded-full text-xs border ${pillCls(marketElecStatusFilter === 'all')}">All Status (${allElecs.length})</button>
+              <button type="button" data-elec-status="vcontrol" class="btn-elec-status px-3 py-1.5 rounded-full text-xs border ${pillCls(marketElecStatusFilter === 'vcontrol')}">Active V-CONTROL User (${allElecs.filter(x => elecStatusVal(x) === 'vcontrol').length})</button>
+              <button type="button" data-elec-status="competitor" class="btn-elec-status px-3 py-1.5 rounded-full text-xs border ${pillCls(marketElecStatusFilter === 'competitor')}">Competitor User (${allElecs.filter(x => elecStatusVal(x) === 'competitor').length})</button>
+              <button type="button" data-elec-status="new" class="btn-elec-status px-3 py-1.5 rounded-full text-xs border ${pillCls(marketElecStatusFilter === 'new')}">New Contact (${allElecs.filter(x => elecStatusVal(x) === 'new').length})</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${['all', 'Submersible / Borewell', '3-Phase / Agri Motor', 'Control Panels', 'Domestic / General'].map(sp => `
+                <button type="button" data-elec-spec="${esc(sp)}" class="btn-elec-spec px-3 py-1 rounded-full text-[11px] border ${pillCls(marketElecSpecFilter === sp)}">${sp === 'all' ? 'All Specialties' : esc(sp)}</button>
+              `).join('')}
+            </div>
           </div>
 
-          <!-- Add Electrician Inline Form -->
+          <!-- Add / Edit Electrician Inline Form -->
           <form id="addElectricianForm" class="${showAddElecForm ? '' : 'hidden'} glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/40 space-y-3">
+            <input id="elecEditId" type="hidden" value="${esc(editElecObj ? editElecObj.id : '')}" />
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-emerald-300">Add Local Electrician (District &amp; Taluk Directory)</h3>
+              <h3 class="text-sm font-bold text-emerald-300">${editElecObj ? `Edit Electrician — ${esc(editElecObj.name)}` : 'Add Local Electrician (Separate from Dealers)'}</h3>
               <button type="button" id="btnCancelAddElec" class="text-xs text-slate-400 hover:text-white">Cancel</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Electrician Name *</label>
-                <input id="elecName" type="text" required placeholder="e.g. Basavaraj Electrician" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <input id="elecName" type="text" required value="${esc(editElecObj ? editElecObj.name : '')}" placeholder="e.g. Basavaraj Electrician" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">10-Digit Mobile / WhatsApp *</label>
-                <input id="elecPhone" type="tel" required maxlength="13" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
+                <input id="elecPhone" type="tel" required maxlength="13" value="${esc(editElecObj ? editElecObj.phone : '')}" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">District *</label>
                 <select id="elecDistrict" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                  ${getDistrictOptionsHtml(defaultDist, false)}
+                  ${getDistrictOptionsHtml(elecFormDist, false)}
                 </select>
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Taluk / Mandal *</label>
                 <select id="elecTaluk" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                  ${getTalukOptionsHtml(defaultDist, '', false)}
+                  ${getTalukOptionsHtml(elecFormDist, elecFormTaluk, false)}
                 </select>
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Town / Nearby Village</label>
-                <input id="elecTown" list="elecVillageList" type="text" placeholder="Pick or type village/town" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
-                <datalist id="elecVillageList"></datalist>
+                <input id="elecTown" list="elecVillageList" type="text" value="${esc(editElecObj ? editElecObj.town : '')}" placeholder="Pick or type village/town" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <datalist id="elecVillageList">${getVillageOptionsHtml(elecFormTaluk)}</datalist>
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Specialty</label>
                 <select id="elecSpecialty" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                  <option value="Submersible / Borewell">Submersible / Borewell</option>
-                  <option value="3-Phase / Agri Motor">3-Phase / Agri Motor</option>
-                  <option value="Control Panels">Control Panels</option>
-                  <option value="Domestic / General">Domestic / General</option>
+                  ${['Submersible / Borewell', '3-Phase / Agri Motor', 'Control Panels', 'Domestic / General'].map(sp => `<option value="${sp}" ${(editElecObj?.specialty || 'Submersible / Borewell') === sp ? 'selected' : ''}>${sp}</option>`).join('')}
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Nearest Dealer (Optional)</label>
-                <input id="elecDealer" list="elecDealerList" placeholder="Select or type shop" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
-                <datalist id="elecDealerList">${(state.dealers || []).map(d => `<option value="${esc(d.name)}"></option>`).join('')}</datalist>
+                <label class="block text-[11px] text-slate-400 mb-1">V-CONTROL Brand Status</label>
+                <select id="elecBrandStatus" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-500/35 text-xs font-semibold text-amber-300">
+                  <option value="vcontrol" ${(editElecObj?.vcontrolStatus || 'new') === 'vcontrol' ? 'selected' : ''}>Active V-CONTROL User</option>
+                  <option value="competitor" ${(editElecObj?.vcontrolStatus || 'new') === 'competitor' ? 'selected' : ''}>Competitor User</option>
+                  <option value="new" ${(editElecObj?.vcontrolStatus || 'new') === 'new' ? 'selected' : ''}>New Contact</option>
+                </select>
               </div>
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Notes (Optional)</label>
-                <input id="elecNotes" type="text" placeholder="e.g. Installs 15+ borewell panels/mo" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <label class="block text-[11px] text-slate-400 mb-1">Avg. Monthly Installs (Optional)</label>
+                <input id="elecMonthlyInstalls" type="number" min="0" max="500" value="${esc(editElecObj && editElecObj.monthlyInstalls ? editElecObj.monthlyInstalls : '')}" placeholder="e.g. 12 motors/mo" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-slate-400 mb-1">Address / Landmark (Optional)</label>
+                <input id="elecAddress" type="text" value="${esc(editElecObj ? editElecObj.address : '')}" placeholder="Shop / Cross / Bus Stand Landmark..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">6-Digit Pincode (Optional)</label>
+                <input id="elecPincode" type="text" inputmode="numeric" maxlength="6" value="${esc(editElecObj ? editElecObj.pincode : '')}" placeholder="e.g. 585101" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-amber-300" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Nearest Dealer (Optional)</label>
+                <input id="elecDealer" list="elecDealerList" value="${esc(editElecObj ? editElecObj.nearestDealer : '')}" placeholder="Select or type shop" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <datalist id="elecDealerList">${(state.dealers || []).map(d => `<option value="${esc(d.name)}"></option>`).join('')}</datalist>
               </div>
             </div>
-            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Save Electrician to Directory</button>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Notes / Current Competitor Brand (Optional)</label>
+              <input id="elecNotes" type="text" value="${esc(editElecObj ? editElecObj.notes : '')}" placeholder="e.g. Currently uses L&amp;T/Bentex; interested in V-CONTROL 244 demo" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">${editElecObj ? 'Update Electrician Details' : 'Save Electrician to Directory'}</button>
           </form>
 
           <!-- Electricians Cards -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             ${filteredElecs.length ? filteredElecs.map(el => {
               const telHref = 'tel:' + String(el.phone || '').replace(/[^\d+]/g, '');
+              const stKey = elecStatusVal(el);
+              const stLabel = stKey === 'vcontrol' ? 'V-CONTROL User' : (stKey === 'competitor' ? 'Competitor User' : 'New Contact');
+              const stCls = stKey === 'vcontrol'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35'
+                : (stKey === 'competitor' ? 'bg-rose-500/15 text-rose-300 border-rose-500/35' : 'bg-sky-500/15 text-sky-300 border-sky-500/30');
               return `
                 <div class="glass-card rounded-2xl p-4 space-y-2.5 border border-slate-800 hover:border-emerald-500/35 transition">
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${esc(el.specialty || 'Submersible / Borewell')}</span>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${stCls}">${stLabel}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">${esc(el.specialty || 'Submersible / Borewell')}</span>
+                      </div>
                       <h4 class="text-sm font-bold text-white mt-1 truncate">${esc(el.name)}</h4>
-                      <p class="text-xs font-mono text-amber-300">+91 ${esc(normPhone10(el.phone) || el.phone)}</p>
+                      <p class="text-xs font-mono text-amber-300">+91 ${esc(normPhone10(el.phone) || el.phone)}${Number(el.monthlyInstalls) > 0 ? ` · <span class="font-sans text-emerald-300 font-semibold">~${Number(el.monthlyInstalls)}/mo</span>` : ''}</p>
                     </div>
-                    ${isOwner ? `<button type="button" data-del-elec="${esc(el.id)}" class="btn-del-elec px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300">✕</button>` : ''}
+                    ${isOwner ? `
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-edit-elec="${esc(el.id)}" class="btn-edit-elec px-2 py-1 rounded-lg text-[10px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30">Edit</button>
+                        <button type="button" data-del-elec="${esc(el.id)}" class="btn-del-elec px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300">✕</button>
+                      </div>
+                    ` : ''}
                   </div>
                   <div class="text-[11px] text-slate-300 space-y-0.5">
-                    <p><strong class="text-sky-300">${esc(el.district || '')}</strong>${el.taluk ? ' → ' + esc(el.taluk) : ''}${el.town ? ' · ' + esc(el.town) : ''}</p>
+                    <p><strong class="text-sky-300">${esc(el.district || '')}</strong>${el.taluk ? ' → ' + esc(el.taluk) : ''}${el.town ? ' · ' + esc(el.town) : ''}${el.pincode ? ' - ' + esc(el.pincode) : ''}</p>
+                    ${el.address ? `<p class="text-slate-400 truncate">${esc(el.address)}</p>` : ''}
                     ${el.nearestDealer ? `<p class="text-slate-400">Nearest Shop: <strong class="text-slate-200">${esc(el.nearestDealer)}</strong></p>` : ''}
                     ${el.notes ? `<p class="text-slate-400">${esc(el.notes)}</p>` : ''}
                     <p class="text-[10px] text-slate-500">Added ${esc(formatDateIN(el.addedOn || ''))}${el.addedBy ? ' by ' + esc(el.addedBy) : ''}</p>
@@ -3235,7 +3296,7 @@
               `;
             }).join('') : `
               <div class="glass-card rounded-2xl p-8 text-center md:col-span-2 lg:col-span-3 space-y-2">
-                <p class="text-sm font-bold text-white">No electricians listed in this District / Taluk yet.</p>
+                <p class="text-sm font-bold text-white">No electricians listed in this filter yet.</p>
                 <p class="text-xs text-slate-400">Tap <strong>+ Add Electrician</strong> to save local borewell &amp; motor electricians by District and Taluk.</p>
               </div>
             `}
@@ -5364,9 +5425,16 @@
         ? allCustomers.filter(c => (c.name || '').toLowerCase().includes(q) || (c.city || '').toLowerCase().includes(q) || (c.phone || '').includes(q))
         : allCustomers;
       const allFilteredSelected = filtered.length > 0 && filtered.every(c => greetSelectedIds.has(c.id));
+      const allElecsGreet = state.electricians || [];
+      const filteredElecsGreet = allElecsGreet.filter(el => {
+        if (greetElecDistFilter !== 'all' && (el.district || '') !== greetElecDistFilter) return false;
+        if (greetElecTalukFilter !== 'all' && (el.taluk || '') !== greetElecTalukFilter) return false;
+        return true;
+      });
       const selectedDealers = allCustomers.filter(c => greetSelectedIds.has(c.id));
+      const selectedElecs = allElecsGreet.filter(el => greetSelectedIds.has(el.id));
       const extraContacts = parseExtraGreetNumbers(greetExtraNumbersRaw);
-      const totalQueue = [...selectedDealers, ...extraContacts];
+      const totalQueue = [...selectedDealers, ...selectedElecs, ...extraContacts];
       const unsentCount = totalQueue.filter(c => !greetSentIds.has(c.id) && String(c.phone || '').replace(/\D/g, '').length >= 10).length;
       const templates = state.broadcastTemplates || [];
 
@@ -5377,7 +5445,7 @@
               <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="send" class="w-5 h-5 text-amber-400"></i> WhatsApp Broadcast & Festival Greetings</h2>
               <p class="text-xs text-slate-400">Pick or save multiple message templates, tick dealers, add extra numbers, and send 1-tap on WhatsApp</p>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${selectedDealers.length} Dealers + ${extraContacts.length} Extra = ${totalQueue.length} Total</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${selectedDealers.length} Dealers + ${selectedElecs.length} Electricians + ${extraContacts.length} Extra = ${totalQueue.length}</span>
           </div>
 
           <div class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-3">
@@ -5462,6 +5530,45 @@
                   </div>
                 `;
               }).join('') : '<p class="text-xs text-slate-400 py-6 text-center md:col-span-2">No customers match your search.</p>'}
+            </div>
+
+            <!-- District & Taluk Electricians Picker for Broadcast (v2.72) -->
+            <div class="pt-3 border-t border-slate-800 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Electricians by District &amp; Taluk (${filteredElecsGreet.length})</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="greetElecDistSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-semibold">
+                    ${getDistrictOptionsHtml(greetElecDistFilter, true)}
+                  </select>
+                  <select id="greetElecTalukSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
+                    ${getTalukOptionsHtml(greetElecDistFilter, greetElecTalukFilter, true)}
+                  </select>
+                  ${filteredElecsGreet.length ? `<button type="button" id="btnGreetSelectAllElecs" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35">Select All (${filteredElecsGreet.length})</button>` : ''}
+                </div>
+              </div>
+              ${filteredElecsGreet.length ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  ${filteredElecsGreet.map(el => {
+                    const checked = greetSelectedIds.has(el.id);
+                    const sent = greetSentIds.has(el.id);
+                    const cleanPhone = normPhone10(el.phone);
+                    const personalized = greetDraftMsg.replace(/\{name\}/g, el.name || 'Partner');
+                    const waHref = cleanPhone ? buildWhatsappUrl(cleanPhone, personalized) : '#';
+                    return `
+                      <div class="p-3 rounded-xl bg-slate-900/85 border ${checked ? 'border-emerald-500/55' : 'border-slate-800'} flex items-center justify-between gap-3">
+                        <label class="flex items-start gap-2.5 min-w-0 cursor-pointer flex-1">
+                          <input type="checkbox" data-greet-id="${esc(el.id)}" ${checked ? 'checked' : ''} class="greet-cust-cb mt-0.5 w-4 h-4 accent-emerald-500 rounded shrink-0" />
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">${esc(el.name)} ${sent ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Sent</span>' : ''}</p>
+                            <p class="text-[11px] text-slate-400">${esc(el.district || '')}${el.taluk ? ' · ' + esc(el.taluk) : ''} · ${esc(cleanPhone || el.phone || '')}</p>
+                          </div>
+                        </label>
+                        ${cleanPhone ? `<a href="${waHref}" ${isAndroidDevice() ? '' : 'target="_blank" rel="noopener"'} data-greet-sent="${esc(el.id)}" class="btn-greet-wa shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</a>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : '<p class="text-xs text-slate-400">No electricians saved in this District / Taluk yet. Add them in <strong>Prospects &amp; Electricians</strong>.</p>'}
             </div>
 
             ${extraContacts.length ? `
@@ -6751,6 +6858,17 @@
         renderNavAndMain();
         return;
       }
+      if (e.target.id === 'greetElecDistSelect') {
+        greetElecDistFilter = e.target.value || 'all';
+        greetElecTalukFilter = 'all';
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.id === 'greetElecTalukSelect') {
+        greetElecTalukFilter = e.target.value || 'all';
+        renderNavAndMain();
+        return;
+      }
       if (e.target.id === 'marketTalukFilterSelect') {
         marketTalukFilter = e.target.value || 'all';
         renderNavAndMain();
@@ -6916,8 +7034,23 @@
         showToast('Template deleted.');
         return;
       }
+      if (e.target.closest('#btnGreetSelectAllElecs')) {
+        const list = (state.electricians || []).filter(el => {
+          if (greetElecDistFilter !== 'all' && (el.district || '') !== greetElecDistFilter) return false;
+          if (greetElecTalukFilter !== 'all' && (el.taluk || '') !== greetElecTalukFilter) return false;
+          return true;
+        });
+        const allIn = list.length > 0 && list.every(el => greetSelectedIds.has(el.id));
+        list.forEach(el => { if (allIn) greetSelectedIds.delete(el.id); else greetSelectedIds.add(el.id); });
+        renderNavAndMain();
+        return;
+      }
       if (e.target.closest('#btnGreetSendNext')) {
-        const queue = [...(state.dealers || []).filter(c => greetSelectedIds.has(c.id)), ...parseExtraGreetNumbers(greetExtraNumbersRaw)];
+        const queue = [
+          ...(state.dealers || []).filter(c => greetSelectedIds.has(c.id)),
+          ...(state.electricians || []).filter(el => greetSelectedIds.has(el.id)),
+          ...parseExtraGreetNumbers(greetExtraNumbersRaw)
+        ];
         const next = queue.find(c => !greetSentIds.has(c.id) && String(c.phone || '').replace(/\D/g, '').length >= 10);
         if (!next) return showToast('Select at least one unsent dealer or add an extra number.', 'error');
         const cleanPhone = String(next.phone).replace(/\D/g, '').slice(-10);
@@ -6928,7 +7061,11 @@
         return;
       }
       if (e.target.closest('#btnGreetCopyAll')) {
-        const queue = [...(state.dealers || []).filter(c => greetSelectedIds.has(c.id)), ...parseExtraGreetNumbers(greetExtraNumbersRaw)];
+        const queue = [
+          ...(state.dealers || []).filter(c => greetSelectedIds.has(c.id)),
+          ...(state.electricians || []).filter(el => greetSelectedIds.has(el.id)),
+          ...parseExtraGreetNumbers(greetExtraNumbersRaw)
+        ];
         if (!queue.length) return showToast('Tick at least one dealer or enter extra numbers first.', 'error');
         const txt = `Message:\n${greetDraftMsg}\n\nSelected Recipients (${queue.length}):\n` + queue.map(c => `- ${c.name} (${c.phone || 'No Phone'})`).join('\n');
         navigator.clipboard?.writeText(txt).then(() => showToast(`Copied message & ${queue.length} recipient(s)!`)).catch(() => showToast('Copy failed — please copy manually.', 'error'));
@@ -7225,8 +7362,42 @@
       }
       if (e.target.closest('#btnToggleAddProspect')) { showAddProspectForm = !showAddProspectForm; renderNavAndMain(); return; }
       if (e.target.closest('#btnCancelAddProspect')) { showAddProspectForm = false; renderNavAndMain(); return; }
-      if (e.target.closest('#btnToggleAddElec')) { showAddElecForm = !showAddElecForm; renderNavAndMain(); return; }
-      if (e.target.closest('#btnCancelAddElec')) { showAddElecForm = false; renderNavAndMain(); return; }
+      const elecStatBtn = e.target.closest('.btn-elec-status');
+      if (elecStatBtn) {
+        marketElecStatusFilter = elecStatBtn.dataset.elecStatus || 'all';
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnToggleAddElec')) {
+        if (editingElecId) { editingElecId = ''; showAddElecForm = true; }
+        else showAddElecForm = !showAddElecForm;
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnCancelAddElec')) { editingElecId = ''; showAddElecForm = false; renderNavAndMain(); return; }
+      const editElecBtn = e.target.closest('.btn-edit-elec');
+      if (editElecBtn && session.role === 'owner') {
+        editingElecId = editElecBtn.dataset.editElec || '';
+        showAddElecForm = true;
+        renderNavAndMain();
+        document.getElementById('addElectricianForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (e.target.closest('#btnExportElecsCsv') && session.role === 'owner') {
+        const qCsv = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+        const rows = (state.electricians || []).filter(el => {
+          if (marketDistrictFilter !== 'all' && (el.district || '') !== marketDistrictFilter) return false;
+          if (marketTalukFilter !== 'all' && (el.taluk || '') !== marketTalukFilter) return false;
+          if (marketElecSpecFilter !== 'all' && (el.specialty || '') !== marketElecSpecFilter) return false;
+          if (marketElecStatusFilter !== 'all' && String(el.vcontrolStatus || 'new').toLowerCase() !== marketElecStatusFilter) return false;
+          return true;
+        });
+        const csv = 'name,phone,vcontrol_status,specialty,monthly_installs,district,taluk,town,address,pincode,nearest_dealer,notes,added_on,added_by\n' +
+          rows.map(el => `${qCsv(el.name)},${qCsv(el.phone)},${qCsv(el.vcontrolStatus || 'new')},${qCsv(el.specialty)},${Number(el.monthlyInstalls) || 0},${qCsv(el.district)},${qCsv(el.taluk)},${qCsv(el.town)},${qCsv(el.address)},${qCsv(el.pincode)},${qCsv(el.nearestDealer)},${qCsv(el.notes)},${qCsv(el.addedOn)},${qCsv(el.addedBy)}`).join('\n');
+        downloadFile('vcontrol_electricians.csv', csv, 'text/csv');
+        showToast(`Exported ${rows.length} electrician(s) to CSV.`);
+        return;
+      }
 
       const convBtn = e.target.closest('.btn-convert-active');
       if (convBtn && session.role === 'owner') {
@@ -8105,33 +8276,49 @@ Info: ${ex.url}`);
       }
       if (e.target.id === 'addElectricianForm') {
         e.preventDefault();
+        const editId = (document.getElementById('elecEditId')?.value || '').trim();
         const name = (document.getElementById('elecName')?.value || '').trim();
         const phone = normPhone10(document.getElementById('elecPhone')?.value || '');
         const district = (document.getElementById('elecDistrict')?.value || '').trim();
         const taluk = (document.getElementById('elecTaluk')?.value || '').trim();
         const town = (document.getElementById('elecTown')?.value || '').trim();
+        const address = (document.getElementById('elecAddress')?.value || '').trim();
+        const pincode = (document.getElementById('elecPincode')?.value || '').replace(/\D/g, '').slice(0, 6);
         const specialty = (document.getElementById('elecSpecialty')?.value || 'Submersible / Borewell').trim();
+        const vcontrolStatus = (document.getElementById('elecBrandStatus')?.value || 'new').trim();
+        const monthlyInstalls = Math.max(0, Number(document.getElementById('elecMonthlyInstalls')?.value) || 0);
         const nearestDealer = (document.getElementById('elecDealer')?.value || '').trim();
         const notes = (document.getElementById('elecNotes')?.value || '').trim();
         if (!name || phone.length !== 10) return showToast('Enter electrician name and a valid 10-digit mobile number.', 'error');
         state.electricians = state.electricians || [];
-        state.electricians.unshift({
-          id: 'el_' + Date.now(),
-          name,
-          phone,
-          district,
-          taluk,
-          town,
-          specialty,
-          nearestDealer,
-          notes,
-          addedOn: new Date().toISOString().slice(0, 10),
-          addedBy: session.name
-        });
+        const existing = editId ? state.electricians.find(x => x.id === editId) : null;
+        if (existing) {
+          Object.assign(existing, { name, phone, district, taluk, town, address, pincode, specialty, vcontrolStatus, monthlyInstalls, nearestDealer, notes });
+          showToast(`Updated electrician "${name}".`);
+        } else {
+          state.electricians.unshift({
+            id: 'el_' + Date.now(),
+            name,
+            phone,
+            district,
+            taluk,
+            town,
+            address,
+            pincode,
+            specialty,
+            vcontrolStatus,
+            monthlyInstalls,
+            nearestDealer,
+            notes,
+            addedOn: new Date().toISOString().slice(0, 10),
+            addedBy: session.name
+          });
+          showToast(`Electrician "${name}" added to ${taluk || district}!`);
+        }
+        editingElecId = '';
         showAddElecForm = false;
         saveState();
         renderNavAndMain();
-        showToast(`Electrician "${name}" added to ${taluk || district}!`);
         return;
       }
       if (e.target.id === 'addGmailContactForm') {
