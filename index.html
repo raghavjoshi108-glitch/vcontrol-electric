@@ -20,117 +20,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- A5 Print / Save PDF Modal -->
-  <div id="a5PrintModal" class="fixed inset-0 z-[70] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
-    <div class="w-full max-w-[580px] space-y-3 my-4">
-      <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5">
-        <span class="text-xs font-bold text-amber-300">A5 Print / Save &amp; WhatsApp PDF (148 × 210 mm)</span>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnShareA5PdfWa" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Share PDF on WhatsApp</button>
-          <button type="button" id="btnTriggerA5Print" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Print / Save A5 PDF</button>
-          <button type="button" data-close-modal="a5PrintModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200">Close</button>
-        </div>
-      </div>
-      <div id="a5PrintSheet" class="bg-white text-slate-900 rounded-xl shadow-2xl p-5 space-y-3 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- iOS / iPhone Install Guide Modal -->
-  <div id="iosInstallModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-500/40 shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">📱 Install on iPhone / iPad</h3>
-        <button type="button" data-close-modal="iosInstallModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
-      </div>
-      <p id="iosInstallBrowserHint" class="text-xs text-slate-300 leading-relaxed">Apple iOS installs web apps directly from <strong>Safari</strong> in 3 quick taps:</p>
-      <ol class="space-y-2.5 text-xs text-slate-200">
-        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">1</span>
-          <span>Open <strong>app.vcontrol.in</strong> in <strong>Safari</strong> (the blue compass browser).</span>
-        </li>
-        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">2</span>
-          <span>Tap the <strong>Share</strong> icon at the bottom center (square with an up-arrow <strong>↑</strong>).</span>
-        </li>
-        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">3</span>
-          <span>Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong> at the top-right.</span>
-        </li>
-      </ol>
-      <div class="flex justify-end">
-        <button type="button" data-close-modal="iosInstallModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Got It</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Deliberate Restock Modal (v2.62) -->
-  <div id="restockModal" class="fixed inset-0 z-[76] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-amber-500/40 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="package-plus" class="w-5 h-5 text-amber-400"></i> Restock Warehouse SKU</h3>
-          <p id="restockSkuMeta" class="text-xs text-slate-400 mt-0.5">Select quantity received in godown</p>
-        </div>
-        <button type="button" data-close-modal="restockModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
-      </div>
-      <div id="restockSkuCard" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
-        <p id="restockSkuName" class="text-sm font-bold text-white">—</p>
-        <p id="restockSkuStats" class="text-xs text-slate-400">—</p>
-      </div>
-      <div class="space-y-2">
-        <p class="text-xs font-semibold text-slate-300">Quick Presets (units to add)</p>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-restock-preset="10" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+10 units</button>
-          <button type="button" data-restock-preset="25" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+25 units</button>
-          <button type="button" data-restock-preset="50" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+50 units</button>
-        </div>
-      </div>
-      <div class="space-y-1.5">
-        <label for="restockQtyInput" class="block text-xs font-semibold text-slate-300">Custom Quantity to Add</label>
-        <input id="restockQtyInput" type="number" min="1" max="10000" step="1" value="25" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-amber-500" />
-        <input id="restockSkuIdInput" type="hidden" value="" />
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" data-close-modal="restockModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
-        <button type="button" id="btnConfirmRestock" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Confirm Restock</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Start New WhatsApp Chat Modal (v2.63) -->
-  <div id="waNewChatModal" class="fixed inset-0 z-[77] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-emerald-500/40 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i> Start WhatsApp Chat</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Pick a V-CONTROL employee or dealer, or enter any 10-digit WhatsApp number</p>
-        </div>
-        <button type="button" data-close-modal="waNewChatModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label for="waNewChatDealerSelect" class="block text-xs font-semibold text-slate-300 mb-1">Select Employee or Dealer</label>
-          <select id="waNewChatDealerSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></select>
-        </div>
-        <div class="text-center text-[11px] text-slate-400">— or enter any 10-digit mobile number —</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label for="waNewChatPhone" class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp Mobile *</label>
-            <input id="waNewChatPhone" type="tel" maxlength="13" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono" />
-          </div>
-          <div>
-            <label for="waNewChatName" class="block text-xs font-semibold text-slate-300 mb-1">Contact Name</label>
-            <input id="waNewChatName" type="text" placeholder="Employee / Dealer / Customer" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-          </div>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" data-close-modal="waNewChatModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
-        <button type="button" id="btnStartWaChat" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Open Chat</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     tailwind.config = {
       theme: {
@@ -422,7 +311,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.70</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.71</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -486,7 +375,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.70</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.71</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1217,6 +1106,117 @@
     </div>
   </div>
 
+  <!-- A5 Print / Save PDF Modal -->
+  <div id="a5PrintModal" class="fixed inset-0 z-[70] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-[580px] space-y-3 my-4">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5">
+        <span class="text-xs font-bold text-amber-300">A5 Print / Save &amp; WhatsApp PDF (148 × 210 mm)</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnShareA5PdfWa" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Share PDF on WhatsApp</button>
+          <button type="button" id="btnTriggerA5Print" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Print / Save A5 PDF</button>
+          <button type="button" data-close-modal="a5PrintModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200">Close</button>
+        </div>
+      </div>
+      <div id="a5PrintSheet" class="bg-white text-slate-900 rounded-xl shadow-2xl p-5 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- iOS / iPhone Install Guide Modal -->
+  <div id="iosInstallModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-500/40 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">📱 Install on iPhone / iPad</h3>
+        <button type="button" data-close-modal="iosInstallModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <p id="iosInstallBrowserHint" class="text-xs text-slate-300 leading-relaxed">Apple iOS installs web apps directly from <strong>Safari</strong> in 3 quick taps:</p>
+      <ol class="space-y-2.5 text-xs text-slate-200">
+        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">1</span>
+          <span>Open <strong>app.vcontrol.in</strong> in <strong>Safari</strong> (the blue compass browser).</span>
+        </li>
+        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">2</span>
+          <span>Tap the <strong>Share</strong> icon at the bottom center (square with an up-arrow <strong>↑</strong>).</span>
+        </li>
+        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">3</span>
+          <span>Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong> at the top-right.</span>
+        </li>
+      </ol>
+      <div class="flex justify-end">
+        <button type="button" data-close-modal="iosInstallModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deliberate Restock Modal (v2.62) -->
+  <div id="restockModal" class="fixed inset-0 z-[76] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-amber-500/40 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="package-plus" class="w-5 h-5 text-amber-400"></i> Restock Warehouse SKU</h3>
+          <p id="restockSkuMeta" class="text-xs text-slate-400 mt-0.5">Select quantity received in godown</p>
+        </div>
+        <button type="button" data-close-modal="restockModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <div id="restockSkuCard" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+        <p id="restockSkuName" class="text-sm font-bold text-white">—</p>
+        <p id="restockSkuStats" class="text-xs text-slate-400">—</p>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-semibold text-slate-300">Quick Presets (units to add)</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-restock-preset="10" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+10 units</button>
+          <button type="button" data-restock-preset="25" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+25 units</button>
+          <button type="button" data-restock-preset="50" class="btn-restock-preset py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+50 units</button>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <label for="restockQtyInput" class="block text-xs font-semibold text-slate-300">Custom Quantity to Add</label>
+        <input id="restockQtyInput" type="number" min="1" max="10000" step="1" value="25" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-amber-500" />
+        <input id="restockSkuIdInput" type="hidden" value="" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" data-close-modal="restockModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+        <button type="button" id="btnConfirmRestock" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Confirm Restock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start New WhatsApp Chat Modal (v2.63) -->
+  <div id="waNewChatModal" class="fixed inset-0 z-[77] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-emerald-500/40 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i> Start WhatsApp Chat</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Pick a V-CONTROL employee or dealer, or enter any 10-digit WhatsApp number</p>
+        </div>
+        <button type="button" data-close-modal="waNewChatModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="waNewChatDealerSelect" class="block text-xs font-semibold text-slate-300 mb-1">Select Employee or Dealer</label>
+          <select id="waNewChatDealerSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></select>
+        </div>
+        <div class="text-center text-[11px] text-slate-400">— or enter any 10-digit mobile number —</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="waNewChatPhone" class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp Mobile *</label>
+            <input id="waNewChatPhone" type="tel" maxlength="13" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono" />
+          </div>
+          <div>
+            <label for="waNewChatName" class="block text-xs font-semibold text-slate-300 mb-1">Contact Name</label>
+            <input id="waNewChatName" type="text" placeholder="Employee / Dealer / Customer" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" data-close-modal="waNewChatModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+        <button type="button" id="btnStartWaChat" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Open Chat</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 space-y-2 max-w-sm"></div>
 
@@ -1226,8 +1226,8 @@
     const DEFAULT_STATE = {
       settings: {
         helpline: '+91 9886015571',
-        upiId: 'vcontrol.nakshatra@sbi',
-        bankInfo: 'Nakshatra Marketing · SBI Current A/C · Kalaburagi',
+        upiId: 'Q265239027@ybl',
+        bankInfo: 'V-CONTROL ELECTRIC · Kalaburagi, KA',
         bankAccNo: '30948271650',
         bankIfsc: 'SBIN0004123'
       },
@@ -1289,9 +1289,9 @@
         { id: 'LV-102', employee: 'Mahesh', fromDate: '2026-12-11', toDate: '2026-12-12', days: 2, leaveType: 'Sick / Medical Leave', reason: 'Fever & doctor consultation', status: 'Pending Approval', appliedOn: '2026-12-09', ownerRemark: '' }
       ],
       broadcastTemplates: [
-        { id: 'tpl1', title: 'Festival Wishes (Sankranti)', text: 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC (Nakshatra Marketing), {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.' },
+        { id: 'tpl1', title: 'Festival Wishes (Sankranti)', text: 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC, {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.' },
         { id: 'tpl2', title: 'Scheme / Offer Alert', text: 'Special V-CONTROL ELECTRIC Dealer Scheme for {name}! Book 10+ V-CONTROL 244 Digital Controllers or Single-Phase Panels this week for extra scheme benefits. Reply to confirm your transport order!' },
-        { id: 'tpl3', title: 'New Stock Arrival', text: 'Namaskara {name}, fresh V-CONTROL ELECTRIC stock (MK1, Premium 18A, 244 Controllers & Dry-Run Panels) is ready at Nakshatra Marketing, Kalaburagi. Send your requirement for same-day dispatch!' },
+        { id: 'tpl3', title: 'New Stock Arrival', text: 'Namaskara {name}, fresh V-CONTROL ELECTRIC stock (MK1, Premium 18A, 244 Controllers & Dry-Run Panels) is ready at V-CONTROL ELECTRIC, Kalaburagi. Send your requirement for same-day dispatch!' },
         { id: 'tpl4', title: 'Electrician Video & Helpline', text: 'Hello {name}, share V-CONTROL ELECTRIC wiring & dry-run setup videos with your site electricians! For any technical or warranty support, call our Helpline: +91 9886015571.' }
       ],
       fixedDailyDA: 250,
@@ -1354,9 +1354,11 @@
     let gmailToDraft = '';
     let gmailSubjectDraft = '';
     let gmailBodyDraft = '';
-    const INDUSTRY_NEWS_CACHE_KEY = 'vcontrol_industry_news_cache_v1';
+    const INDUSTRY_NEWS_CACHE_KEY = 'vcontrol_industry_news_cache_v2';
     let industryNewsData = null;
+    let industryNewsSection = 'sector'; // 'sector' | 'global'
     let industryNewsFilter = 'all';
+    let globalNewsFilter = 'all'; // 'all' | 'ai' | 'global_tm'
     let industryNewsSearchQ = '';
     let industryNewsLoading = false;
     let industryNewsError = '';
@@ -1636,7 +1638,7 @@
       return inferDistrictAndTalukFromText(cityStr).district;
     }
     const GREET_TEMPLATES = {
-      'Sankranti': 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC (Nakshatra Marketing), {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.',
+      'Sankranti': 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC, {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.',
       'Ugadi': 'Happy Ugadi & Gudi Padwa, {name}! Wishing you and your family health, growth, and success from V-CONTROL ELECTRIC.',
       'Diwali': 'Happy Diwali, {name}! May the festival of lights brighten your business and home. Thank you for partnering with V-CONTROL ELECTRIC.',
       'Dussehra': 'Happy Dasara / Vijayadashami, {name}! Wishing you victory and prosperity in every venture — Team V-CONTROL ELECTRIC.',
@@ -1729,6 +1731,14 @@
             if (!parsed.gmailSettings || typeof parsed.gmailSettings !== 'object') parsed.gmailSettings = { ownerEmail: '' };
             if (!Array.isArray(parsed.gmailContacts)) parsed.gmailContacts = [];
             if (!Array.isArray(parsed.electricians)) parsed.electricians = [];
+            if (parsed.settings) {
+              if (!parsed.settings.upiId || String(parsed.settings.upiId).toLowerCase().includes('nakshatra')) {
+                parsed.settings.upiId = 'Q265239027@ybl';
+              }
+              if (parsed.settings.bankInfo && String(parsed.settings.bankInfo).toLowerCase().includes('nakshatra')) {
+                parsed.settings.bankInfo = 'V-CONTROL ELECTRIC · Kalaburagi, KA';
+              }
+            }
             return parsed;
           }
         }
@@ -1736,8 +1746,26 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
+    let _lastStorageWarnMs = 0;
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        if (Date.now() - _lastStorageWarnMs > 30000) {
+          _lastStorageWarnMs = Date.now();
+          showToast('Offline storage is full — tap Sync Now & export JSON backup.', 'error');
+        }
+      }
+    }
+
+    let _searchDebounceTimer = null;
+    function scheduleSearchRender(inputId) {
+      if (_searchDebounceTimer) clearTimeout(_searchDebounceTimer);
+      _searchDebounceTimer = setTimeout(() => {
+        renderNavAndMain();
+        const inp = document.getElementById(inputId);
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }, 180);
     }
 
     function formatINR(num) {
@@ -3430,8 +3458,8 @@
         <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5">
           <div>
             <p class="text-base font-black tracking-tight text-slate-900">V-CONTROL ELECTRIC</p>
-            <p class="text-[11px] font-semibold text-slate-600">Nakshatra Marketing · Kalaburagi, KA</p>
-            <p class="text-[10px] text-slate-500">Helpline: ${esc(state.settings?.helpline || '+91 9886015571')} · UPI: ${esc(state.settings?.upiId || 'vcontrol.nakshatra@sbi')}</p>
+            <p class="text-[11px] font-semibold text-slate-600">V-CONTROL ELECTRIC · Kalaburagi, KA</p>
+            <p class="text-[10px] text-slate-500">Helpline: ${esc(state.settings?.helpline || '+91 9886015571')} · UPI: ${esc(state.settings?.upiId || 'Q265239027@ybl')}</p>
           </div>
           <div class="text-right">
             <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Order Approved (A5)</span>
@@ -3488,7 +3516,7 @@
         <div class="pt-5 flex items-end justify-between text-[10px] text-slate-600 border-t border-slate-200">
           <span>Prepared By: __________________</span>
           <div class="text-right">
-            <p class="font-bold text-slate-900">Nakshatra Marketing</p>
+            <p class="font-bold text-slate-900">V-CONTROL ELECTRIC</p>
             <p class="mt-4">Authorised Signatory</p>
           </div>
         </div>
@@ -3516,7 +3544,7 @@
         <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5">
           <div>
             <p class="text-base font-black tracking-tight text-slate-900">V-CONTROL ELECTRIC</p>
-            <p class="text-[11px] font-semibold text-slate-600">Nakshatra Marketing · Field Tour &amp; TA/DA Voucher</p>
+            <p class="text-[11px] font-semibold text-slate-600">V-CONTROL ELECTRIC · Field Tour &amp; TA/DA Voucher</p>
           </div>
           <div class="text-right">
             <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">TA/DA Approved (A5)</span>
@@ -4716,7 +4744,7 @@
         }
         const nm = activeThread.dealer ? activeThread.dealer.name : activeThread.name;
         const dueTxt = activeThread.dealer && Number(activeThread.dealer.due) > 0 ? formatINR(activeThread.dealer.due) : 'your pending balance';
-        const upi = state.settings?.upiId || 'vcontrol.nakshatra@sbi';
+        const upi = state.settings?.upiId || 'Q265239027@ybl';
         return [
           { label: 'Payment Reminder', text: `Namaskara ${nm}, gentle reminder from V-CONTROL ELECTRIC regarding pending balance of ${dueTxt}. Kindly clear via UPI (${upi}) or NEFT and share UTR. Thank you!` },
           { label: 'Order Confirmed', text: `Namaskara ${nm}, your V-CONTROL ELECTRIC order is confirmed and being packed at our Kalaburagi godown. We will share the LR copy shortly.` },
@@ -4898,7 +4926,7 @@
       const totalDue = (state.dealers || []).reduce((s, d) => s + (Number(d.due) || 0), 0);
       const overdueCnt = (state.dealers || []).filter(d => Number(d.aging) > 30 && Number(d.due) > 0).length;
       const stockVal = (state.inventory || []).reduce((s, i) => s + ((Number(i.stock) || 0) * (Number(i.cost) || 0)), 0);
-      const upi = state.settings?.upiId || 'vcontrol.nakshatra@sbi';
+      const upi = state.settings?.upiId || 'Q265239027@ybl';
       const helpline = state.settings?.helpline || '+91 9886015571';
       return [
         {
@@ -5186,11 +5214,14 @@
         ? 'bg-amber-500 text-slate-950 font-bold border-amber-500'
         : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border-slate-700 font-semibold';
 
-      const byCat = (industryNewsData && industryNewsData.byCategory) || { pumps: [], expos: [], policy: [], products: [] };
+      const byCat = (industryNewsData && industryNewsData.byCategory) || { pumps: [], expos: [], policy: [], products: [], ai: [], global_tm: [] };
       const mixed = (industryNewsData && Array.isArray(industryNewsData.mixed)) ? industryNewsData.mixed : [];
-      const baseList = industryNewsFilter === 'all'
-        ? mixed
-        : (byCat[industryNewsFilter] || []);
+      const globalMixed = (industryNewsData && Array.isArray(industryNewsData.globalMixed)) ? industryNewsData.globalMixed : [];
+
+      const isGlobal = industryNewsSection === 'global';
+      const baseList = isGlobal
+        ? (globalNewsFilter === 'all' ? globalMixed : (byCat[globalNewsFilter] || []))
+        : (industryNewsFilter === 'all' ? mixed : (byCat[industryNewsFilter] || []));
 
       const q = industryNewsSearchQ.trim().toLowerCase();
       const visibleItems = q
@@ -5201,7 +5232,9 @@
         pumps: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
         expos: 'bg-sky-500/20 text-sky-300 border-sky-500/35',
         policy: 'bg-amber-500/20 text-amber-300 border-amber-500/35',
-        products: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35'
+        products: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35',
+        ai: 'bg-purple-500/20 text-purple-300 border-purple-500/35',
+        global_tm: 'bg-rose-500/20 text-rose-300 border-rose-500/35'
       };
       const pumpsPct = industryNewsData?.mixRatio?.pumpsPct ?? 70;
       const otherPct = industryNewsData?.mixRatio?.otherPct ?? 30;
@@ -5210,75 +5243,91 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white flex flex-wrap items-center gap-2">
-              <i data-lucide="newspaper" class="w-5 h-5 text-amber-400"></i> Live Pump &amp; Electrical Industry News
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">${pumpsPct}% Pumps &amp; Starters · ${otherPct}% Expos/Policy/Tech</span>
+              <i data-lucide="newspaper" class="w-5 h-5 text-amber-400"></i> ${isGlobal ? 'Global Radar: AI, Policy &amp; Business' : 'Live Pump &amp; Electrical Sector Wire'}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isGlobal ? 'bg-purple-500/20 text-purple-300 border border-purple-500/35' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'}">${isGlobal ? 'AI Updates · Trump &amp; Musk Global Impact' : `${pumpsPct}% Pumps &amp; Starters · ${otherPct}% Expos/Policy/Tech`}</span>
             </h2>
-            <p class="text-xs text-slate-400">Owner-only live sector wire: water pumps, motor starters, nearby exhibitions, PM-KUSUM/BIS policies &amp; new launches</p>
+            <p class="text-xs text-slate-400">${isGlobal ? 'Owner-only global briefing: live AI breakthroughs &amp; global policy, trade, and product moves by Trump &amp; Elon Musk' : 'Owner-only sector wire: water pumps, motor starters, nearby exhibitions, PM-KUSUM/BIS policies &amp; new launches'}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl p-1 bg-slate-900 border border-slate-700">
+              <button type="button" data-news-section="sector" class="btn-news-section px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isGlobal ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}">
+                Sector Wire (${mixed.length})
+              </button>
+              <button type="button" data-news-section="global" class="btn-news-section px-3 py-1.5 rounded-lg text-xs font-bold transition ${isGlobal ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}">
+                Global Radar (${globalMixed.length})
+              </button>
+            </div>
             ${industryNewsData?.fetchedAt ? `<span class="text-[11px] text-slate-400">Updated ${esc(formatNewsAgo(industryNewsData.fetchedAt))}</span>` : ''}
             <button type="button" id="btnRefreshIndustryNews" ${industryNewsLoading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 disabled:opacity-50">
-              ${industryNewsLoading ? 'Fetching Live...' : 'Refresh Live News'}
+              ${industryNewsLoading ? 'Fetching Live...' : 'Refresh Live'}
             </button>
           </div>
         </div>
 
-        <!-- Nearby Exhibition Radar (Kalaburagi -> Hyderabad / Bengaluru / Mumbai) -->
-        <div class="glass-card rounded-2xl p-4 space-y-3 border border-sky-500/30">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-sky-300 flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4"></i> Nearby Pump &amp; Motor Exhibitions Radar (2027)</h3>
-              <p class="text-[11px] text-slate-400">Verified upcoming water pump, electric motor &amp; starter expos reachable from Kalaburagi</p>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">${UPCOMING_REGIONAL_EXPOS.length} Upcoming</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            ${UPCOMING_REGIONAL_EXPOS.map((ex, idx) => `
-              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between gap-2">
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">${esc(ex.dates)}</span>
-                    <span class="text-[10px] text-sky-300 font-semibold truncate">${esc(ex.city)}</span>
-                  </div>
-                  <p class="text-xs font-bold text-white leading-snug">${esc(ex.name)}</p>
-                  <p class="text-[11px] text-slate-400">${esc(ex.focus)}</p>
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-                  <span class="text-[10px] text-slate-400">${esc(ex.distance)}</span>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" data-expo-wa-idx="${idx}" class="btn-expo-wa px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">WA Share</button>
-                    <a href="${esc(ex.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Details ↗</a>
-                  </div>
-                </div>
+        ${!isGlobal ? `
+          <!-- Nearby Exhibition Radar (Shown in Sector Wire only) -->
+          <div class="glass-card rounded-2xl p-4 space-y-3 border border-sky-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-sky-300 flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4"></i> Nearby Pump &amp; Motor Exhibitions Radar (2027)</h3>
+                <p class="text-[11px] text-slate-400">Verified upcoming water pump, electric motor &amp; starter expos reachable from Kalaburagi</p>
               </div>
-            `).join('')}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">${UPCOMING_REGIONAL_EXPOS.length} Upcoming</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${UPCOMING_REGIONAL_EXPOS.map((ex, idx) => `
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between gap-2">
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">${esc(ex.dates)}</span>
+                      <span class="text-[10px] text-sky-300 font-semibold truncate">${esc(ex.city)}</span>
+                    </div>
+                    <p class="text-xs font-bold text-white leading-snug">${esc(ex.name)}</p>
+                    <p class="text-[11px] text-slate-400">${esc(ex.focus)}</p>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+                    <span class="text-[10px] text-slate-400">${esc(ex.distance)}</span>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-expo-wa-idx="${idx}" class="btn-expo-wa px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">WA Share</button>
+                      <a href="${esc(ex.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Details ↗</a>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
           </div>
-        </div>
+        ` : ''}
 
         <!-- Category Filter & Search Bar -->
         <div class="glass-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-news-filter="all" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'all')}">All 70/30 Mix (${mixed.length})</button>
-            <button type="button" data-news-filter="pumps" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'pumps')}">Pumps &amp; Starters (${(byCat.pumps || []).length})</button>
-            <button type="button" data-news-filter="expos" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'expos')}">Exhibitions (${(byCat.expos || []).length})</button>
-            <button type="button" data-news-filter="policy" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'policy')}">Govt Policies (${(byCat.policy || []).length})</button>
-            <button type="button" data-news-filter="products" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'products')}">New Products (${(byCat.products || []).length})</button>
+            ${!isGlobal ? `
+              <button type="button" data-news-filter="all" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'all')}">All 70/30 Mix (${mixed.length})</button>
+              <button type="button" data-news-filter="pumps" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'pumps')}">Pumps &amp; Starters (${(byCat.pumps || []).length})</button>
+              <button type="button" data-news-filter="expos" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'expos')}">Exhibitions (${(byCat.expos || []).length})</button>
+              <button type="button" data-news-filter="policy" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'policy')}">Govt Policies (${(byCat.policy || []).length})</button>
+              <button type="button" data-news-filter="products" class="btn-news-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(industryNewsFilter === 'products')}">New Products (${(byCat.products || []).length})</button>
+            ` : `
+              <button type="button" data-global-filter="all" class="btn-global-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(globalNewsFilter === 'all')}">All Global (${globalMixed.length})</button>
+              <button type="button" data-global-filter="ai" class="btn-global-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(globalNewsFilter === 'ai')}">AI Updates (${(byCat.ai || []).length})</button>
+              <button type="button" data-global-filter="global_tm" class="btn-global-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(globalNewsFilter === 'global_tm')}">Trump &amp; Musk (${(byCat.global_tm || []).length})</button>
+            `}
           </div>
-          <input id="industryNewsSearchInput" type="text" value="${esc(industryNewsSearchQ)}" placeholder="Search pumps, PM-KUSUM, starters, expo..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          <input id="industryNewsSearchInput" type="text" value="${esc(industryNewsSearchQ)}" placeholder="${isGlobal ? 'Search AI, Trump, Musk, tariffs, Tesla...' : 'Search pumps, PM-KUSUM, starters, expo...'}" class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
         </div>
 
         ${industryNewsError ? `
           <div class="glass-card rounded-2xl p-4 border border-amber-500/45 bg-amber-500/5 text-xs text-amber-200 space-y-2">
             <p class="font-bold text-amber-300">1-Time Supabase Setup Needed for Live News Feed</p>
-            <p class="text-slate-300">Deploy the included <code>industry-news</code> Edge Function in Supabase (no API keys required), then tap <strong>Refresh Live News</strong>. Error: ${esc(industryNewsError)}</p>
+            <p class="text-slate-300">Deploy the updated <code>industry-news</code> Edge Function in Supabase (no API keys required), then tap <strong>Refresh Live</strong>. Error: ${esc(industryNewsError)}</p>
           </div>
         ` : ''}
 
         <!-- Live Articles Grid -->
         ${industryNewsLoading && !visibleItems.length ? `
           <div class="glass-card rounded-2xl p-10 text-center space-y-2">
-            <p class="text-sm font-bold text-white">Fetching live Water Pump, Motor Starter &amp; Electrical News...</p>
-            <p class="text-xs text-slate-400">Filtering out unrelated EV/stock noise and balancing 70% Pumps &amp; Starters + 30% Expos, Policies &amp; New Tech</p>
+            <p class="text-sm font-bold text-white">${isGlobal ? 'Fetching Global Radar (AI Updates &amp; Trump / Elon Musk)...' : 'Fetching live Water Pump, Motor Starter &amp; Electrical News...'}</p>
+            <p class="text-xs text-slate-400">${isGlobal ? 'Pulling latest AI breakthroughs and global policy, business &amp; product moves' : 'Filtering out unrelated EV/stock noise and balancing 70% Pumps &amp; Starters + 30% Expos, Policies &amp; New Tech'}</p>
           </div>
         ` : (visibleItems.length ? `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -5301,8 +5350,8 @@
           </div>
         ` : (!industryNewsError ? `
           <div class="glass-card rounded-2xl p-8 text-center space-y-2">
-            <p class="text-sm font-bold text-white">No news stories match this filter yet.</p>
-            <p class="text-xs text-slate-400">Tap <strong>Refresh Live News</strong> or switch back to <strong>All 70/30 Mix</strong>.</p>
+            <p class="text-sm font-bold text-white">${isGlobal ? 'No Global Radar stories loaded yet.' : 'No news stories match this filter yet.'}</p>
+            <p class="text-xs text-slate-400">${isGlobal ? 'Redeploy the updated <code>industry-news</code> Edge Function in Supabase and tap <strong>Refresh Live</strong>.' : 'Tap <strong>Refresh Live</strong> or switch back to <strong>All 70/30 Mix</strong>.'}</p>
           </div>
         ` : ''))}
       `;
@@ -6035,11 +6084,11 @@
         return { s, q, unitRate, gstPct, lineTotal };
       }).filter(Boolean);
       const grandTotal = lineItems.reduce((sum, x) => sum + x.lineTotal, 0);
-      const upiId = state.settings?.upiId || 'vcontrol.nakshatra@sbi';
-      const bankInfo = state.settings?.bankInfo || 'Nakshatra Marketing · SBI Current A/C · Kalaburagi';
+      const upiId = state.settings?.upiId || 'Q265239027@ybl';
+      const bankInfo = state.settings?.bankInfo || 'V-CONTROL ELECTRIC · Kalaburagi, KA';
       const accNo = state.settings?.bankAccNo || '30948271650';
       const ifsc = state.settings?.bankIfsc || 'SBIN0004123';
-      const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Nakshatra Marketing')}&am=${grandTotal}&cu=INR&tn=${encodeURIComponent('V-CONTROL Order - ' + d.name)}`;
+      const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('V-CONTROL ELECTRIC')}&am=${grandTotal}&cu=INR&tn=${encodeURIComponent('V-CONTROL Order - ' + d.name)}`;
       const availCredit = Math.max(0, (Number(d.limit) || 0) - (Number(d.due) || 0));
 
       return `
@@ -6795,33 +6844,23 @@
       }
       if (e.target.id === 'dealerSearchInput') {
         dealerSearchQ = e.target.value;
-        renderNavAndMain();
-        const inp = document.getElementById('dealerSearchInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        scheduleSearchRender('dealerSearchInput');
       }
       if (e.target.id === 'invSearchInput') {
         invSearchQ = e.target.value;
-        renderNavAndMain();
-        const inp = document.getElementById('invSearchInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        scheduleSearchRender('invSearchInput');
       }
       if (e.target.id === 'orderSearchInput') {
         orderSearchQ = e.target.value;
-        renderNavAndMain();
-        const inp = document.getElementById('orderSearchInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        scheduleSearchRender('orderSearchInput');
       }
       if (e.target.id === 'catalogSearchInput') {
         catalogSearchQ = e.target.value;
-        renderNavAndMain();
-        const inp = document.getElementById('catalogSearchInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        scheduleSearchRender('catalogSearchInput');
       }
       if (e.target.id === 'waInboxSearchInput') {
         waInboxSearchQ = e.target.value;
-        renderNavAndMain();
-        const inp = document.getElementById('waInboxSearchInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        scheduleSearchRender('waInboxSearchInput');
       }
       if (e.target.id === 'waComposerInput') {
         waDraftText = e.target.value;
@@ -6836,15 +6875,11 @@
       }
       if (e.target.id === 'marketSearchInput') {
         marketSearchQ = e.target.value;
-        renderNavAndMain();
-        const inp = document.getElementById('marketSearchInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        scheduleSearchRender('marketSearchInput');
       }
       if (e.target.id === 'industryNewsSearchInput') {
         industryNewsSearchQ = e.target.value;
-        renderNavAndMain();
-        const inp = document.getElementById('industryNewsSearchInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        scheduleSearchRender('industryNewsSearchInput');
       }
       if (e.target.id === 'gmailToInput') { gmailToDraft = e.target.value; }
       if (e.target.id === 'gmailSubjectInput') { gmailSubjectDraft = e.target.value; }
@@ -7271,9 +7306,21 @@ For technical help call: ${state.settings?.helpline || '+91 9886015571'}`);
         if (session.role === 'owner') loadIndustryNews(true);
         return;
       }
+      const nSecBtn = e.target.closest('.btn-news-section');
+      if (nSecBtn) {
+        industryNewsSection = nSecBtn.dataset.newsSection || 'sector';
+        renderNavAndMain();
+        return;
+      }
       const nFiltBtn = e.target.closest('.btn-news-filter');
       if (nFiltBtn) {
         industryNewsFilter = nFiltBtn.dataset.newsFilter || 'all';
+        renderNavAndMain();
+        return;
+      }
+      const gFiltBtn = e.target.closest('.btn-global-filter');
+      if (gFiltBtn) {
+        globalNewsFilter = gFiltBtn.dataset.globalFilter || 'all';
         renderNavAndMain();
         return;
       }
@@ -8813,6 +8860,15 @@ Info: ${ex.url}`);
       }
       cloudSyncInFlight = true;
       try {
+        // Lightweight timestamp check (~120 bytes) before downloading full payload blob
+        if (!opts.force && lastCloudUpdatedAt) {
+          const { data: meta, error: metaErr } = await supaClient.from('vcontrol_state').select('updated_at').eq('id', 1).single();
+          if (!metaErr && meta && meta.updated_at && meta.updated_at === lastCloudUpdatedAt) {
+            const lbl = document.getElementById('syncStatusLabel');
+            if (lbl) lbl.textContent = 'Live Sync · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            return false;
+          }
+        }
         const { data, error } = await supaClient.from('vcontrol_state').select('payload, updated_at').eq('id', 1).single();
         if (error || !data || !data.payload || !Array.isArray(data.payload.dealers)) return false;
         const incomingTs = data.updated_at || '';
