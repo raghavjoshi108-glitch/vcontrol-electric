@@ -422,7 +422,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.65</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.66</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -486,7 +486,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.65</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.66</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1301,6 +1301,9 @@
     let waInboxFilter = 'all';
     let waInboxSearchQ = '';
     let waDraftText = '';
+    let waVoiceLang = 'en-IN';
+    let activeVoiceRec = null;
+    let activeVoiceBtn = null;
     let waSending = false;
     let waInboxLoading = false;
     let waInboxTableReady = true;
@@ -1671,32 +1674,54 @@
       return s;
     }
 
-    function startVoiceInput(targetId, btn) {
+    function startVoiceInput(targetId, btn, langOverride) {
       const el = document.getElementById(targetId);
       if (!el) return;
+      if (activeVoiceRec) {
+        const wasSame = activeVoiceBtn === btn;
+        try { activeVoiceRec.stop(); } catch (e) {}
+        activeVoiceRec = null;
+        if (wasSame) return;
+      }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         showToast('Voice typing not supported in this browser — tap the mic icon on your phone keyboard.', 'error');
         return;
       }
       const rec = new SR();
-      rec.lang = 'en-IN';
+      rec.lang = langOverride || 'en-IN';
       rec.interimResults = false;
       rec.maxAlternatives = 1;
-      const orig = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Listening...';
+      const orig = btn.dataset.origLabel || btn.textContent;
+      btn.dataset.origLabel = orig;
+      activeVoiceRec = rec;
+      activeVoiceBtn = btn;
+      btn.textContent = '⏹ Stop';
+      btn.classList.add('ring-2', 'ring-rose-400', 'text-rose-300');
+      const resetBtn = () => {
+        btn.textContent = orig;
+        btn.classList.remove('ring-2', 'ring-rose-400', 'text-rose-300');
+        if (activeVoiceRec === rec) { activeVoiceRec = null; activeVoiceBtn = null; }
+      };
       rec.onresult = (ev) => {
         const spoken = ev.results?.[0]?.[0]?.transcript?.trim() || '';
         if (spoken) {
           el.value = el.value.trim() ? (el.value.trim() + ' ' + spoken) : spoken;
           el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.focus();
           showToast('Voice text added!');
         }
       };
-      rec.onerror = () => { showToast('Could not hear clearly — please try again or use keyboard mic.', 'error'); };
-      rec.onend = () => { btn.disabled = false; btn.textContent = orig; };
-      try { rec.start(); } catch (err) { btn.disabled = false; btn.textContent = orig; }
+      rec.onerror = (ev) => {
+        if (ev && ev.error === 'not-allowed') {
+          showToast('Microphone permission blocked — please allow mic access in browser settings.', 'error');
+        } else if (!ev || ev.error !== 'aborted') {
+          showToast('Could not hear clearly — please try again or use keyboard mic.', 'error');
+        }
+        resetBtn();
+      };
+      rec.onend = () => { resetBtn(); };
+      try { rec.start(); } catch (err) { resetBtn(); }
     }
 
     async function fixEnglishWithGemini(targetId, contextLabel, btn) {
@@ -4044,12 +4069,27 @@
                 ${quickReplies.map((qr) => `<button type="button" data-wa-qr="${esc(qr.text)}" class="btn-wa-qr px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">${esc(qr.label)}</button>`).join('')}
               </div>
 
-              <!-- Composer -->
-              <div class="p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <input id="waComposerInput" type="text" value="${esc(waDraftText)}" placeholder="Type a WhatsApp reply to ${esc(activeThread.name)}..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
-                <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" id="btnWaSendLive" ${waSending ? 'disabled' : ''} class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-50">${waSending ? 'Sending...' : 'Send Live'}</button>
-                  <button type="button" id="btnWaOpenExternal" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700" title="Open in WhatsApp Business App">WA App ↗</button>
+              <!-- Composer with Multilingual Voice Typing & AI Polish (v2.66) -->
+              <div class="p-3.5 space-y-2 border-t border-slate-800/70">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <select id="waVoiceLangSelect" aria-label="Voice typing language" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-semibold text-sky-300 focus:outline-none focus:border-sky-400">
+                      <option value="en-IN" ${waVoiceLang === 'en-IN' ? 'selected' : ''}>Mic: English</option>
+                      <option value="kn-IN" ${waVoiceLang === 'kn-IN' ? 'selected' : ''}>Mic: ಕನ್ನಡ</option>
+                      <option value="hi-IN" ${waVoiceLang === 'hi-IN' ? 'selected' : ''}>Mic: हिन्दी</option>
+                      <option value="mr-IN" ${waVoiceLang === 'mr-IN' ? 'selected' : ''}>Mic: मराठी</option>
+                    </select>
+                    <button type="button" id="btnWaVoiceType" data-voice-target="waComposerInput" data-voice-lang="${esc(waVoiceLang)}" class="btn-voice-type px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-sky-300 border border-sky-500/35">🎤 Speak</button>
+                    <button type="button" data-ai-target="waComposerInput" data-ai-ctx="Polite, clear V-CONTROL ELECTRIC WhatsApp business reply (keep concise; if spoken in Kannada, Hindi, or Marathi, polish into clear professional English)" class="btn-ai-fix px-3 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-[11px] font-bold text-indigo-300 border border-indigo-500/35">✨ Polish</button>
+                  </div>
+                  <span class="text-[10px] text-slate-400 hidden sm:inline">Speak in Kannada, Hindi, Marathi, or English</span>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <input id="waComposerInput" type="text" value="${esc(waDraftText)}" placeholder="Type or tap 🎤 Speak to reply to ${esc(activeThread.name)}..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btnWaSendLive" ${waSending ? 'disabled' : ''} class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-50">${waSending ? 'Sending...' : 'Send Live'}</button>
+                    <button type="button" id="btnWaOpenExternal" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700" title="Open in WhatsApp Business App">WA App ↗</button>
+                  </div>
                 </div>
               </div>
             ` : `
@@ -5847,6 +5887,12 @@
     document.getElementById('orderGstPct')?.addEventListener('input', updateOrderPreview);
 
     document.body.addEventListener('change', e => {
+      if (e.target.id === 'waVoiceLangSelect') {
+        waVoiceLang = e.target.value || 'en-IN';
+        const micBtn = document.getElementById('btnWaVoiceType');
+        if (micBtn) micBtn.dataset.voiceLang = waVoiceLang;
+        return;
+      }
       if (e.target.id === 'gmailContactPicker' && e.target.value) {
         gmailToDraft = e.target.value;
         const toInp = document.getElementById('gmailToInput');
@@ -6698,7 +6744,7 @@ Info: ${ex.url}`);
       }
       const voiceBtn = e.target.closest('.btn-voice-type');
       if (voiceBtn) {
-        startVoiceInput(voiceBtn.dataset.voiceTarget, voiceBtn);
+        startVoiceInput(voiceBtn.dataset.voiceTarget, voiceBtn, voiceBtn.dataset.voiceLang || 'en-IN');
         return;
       }
       const aiFixBtn = e.target.closest('.btn-ai-fix');
