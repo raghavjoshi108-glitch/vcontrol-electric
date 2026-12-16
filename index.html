@@ -322,7 +322,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.74</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.76</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -344,7 +344,7 @@
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Sync Now</span>
         </button>
-        <button id="btnHeaderGmail" type="button" title="Owner Gmail Hub" class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
+        <button id="btnHeaderGmail" type="button" title="Director Gmail Hub" class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
           <i data-lucide="mail" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Gmail</span>
         </button>
@@ -386,7 +386,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.74</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.76</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -401,7 +401,7 @@
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-medium text-slate-300">Password (Owner/Accounts) or Security PIN (e.g. NM123V)</label>
+            <label class="block text-xs font-medium text-slate-300">Password (Director/Accounts) or Security PIN (e.g. NM123V)</label>
             <button id="btnTogglePinVis" type="button" class="text-[11px] text-amber-400 hover:text-amber-300 font-semibold">Show</button>
           </div>
           <input id="pinInput" type="password" maxlength="32" required placeholder="Password or PIN (e.g. NM123V)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-wider text-amber-300 focus:outline-none focus:border-amber-400" />
@@ -425,7 +425,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white">Owner Account Security</h3>
+          <h3 class="text-lg font-bold text-white">Director Account Security</h3>
           <p class="text-xs text-slate-400">Set your registered mobile &amp; strong password (8+ chars, letters + numbers)</p>
         </div>
         <button data-close-modal="ownerSecurityModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -436,7 +436,7 @@
           <input id="secCurrentPin" type="password" required placeholder="Enter current PIN or password" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Owner Registered 10-Digit Mobile *</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Director Registered 10-Digit Mobile *</label>
           <input id="secOwnerMobile" type="tel" inputmode="numeric" required placeholder="e.g. 9886015571" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-white" />
         </div>
         <div>
@@ -461,7 +461,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 id="dealerApplyTitle" class="text-lg font-bold text-white">Apply to Become a V-CONTROL Dealer</h3>
-          <p id="dealerApplySub" class="text-xs text-slate-400">Submit your shop details for Owner verification & Dealer PIN activation</p>
+          <p id="dealerApplySub" class="text-xs text-slate-400">Submit your shop details for Director verification & Dealer PIN activation</p>
         </div>
         <button data-close-modal="dealerApplyModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -825,7 +825,7 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD SKU (Owner Only) -->
+  <!-- MODAL: ADD SKU (Director Only) -->
   <div id="skuModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="glass-card rounded-2xl w-full max-w-lg p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -878,7 +878,7 @@
     </div>
   </div>
 
-  <!-- MODAL: SET EMPLOYEE TARGET (Owner) -->
+  <!-- MODAL: SET EMPLOYEE TARGET (Director) -->
   <div id="targetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -1228,6 +1228,23 @@
     </div>
   </div>
 
+  <!-- Receipt Photo Zoom Viewer Modal (v2.75) -->
+  <div id="receiptViewerModal" class="fixed inset-0 z-[78] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-2xl w-full p-4 border border-amber-500/40 space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="receiptViewerTitle" class="text-sm font-bold text-white truncate">Receipt Proof</h3>
+        <button type="button" data-close-modal="receiptViewerModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <div class="rounded-xl overflow-hidden bg-black flex items-center justify-center">
+        <img id="receiptViewerImg" src="" alt="Receipt Proof" class="max-h-[70vh] w-auto object-contain" />
+      </div>
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span id="receiptViewerMeta" class="text-slate-400"></span>
+        <a id="receiptViewerOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950">Open Full Image ↗</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 space-y-2 max-w-sm"></div>
 
@@ -1243,7 +1260,7 @@
         bankIfsc: 'SBIN0004123'
       },
       teamUsers: [
-        { id: 'u_owner', name: 'Raghav (Owner)', role: 'owner', pin: '1111' },
+        { id: 'u_owner', name: 'Raghav (Director)', role: 'owner', pin: '1111' },
         { id: 'u_acc', name: 'Accounts Team', role: 'accounts', pin: '2222' },
         { id: 'u_srv', name: 'Service Team', role: 'service', pin: '3333' },
         { id: 'u_suresh', name: 'Suresh', role: 'sales', pin: '4444' },
@@ -1391,6 +1408,9 @@
     let plannerScopeFilter = 'all'; // 'all' | 'private' | 'mine' | employeeName
     let plannerCatFilter = 'all'; // 'all' | 'order' | 'new_dealer' | 'payment' | 'tour' | 'general'
     let showPlannerForm = false;
+    let pendingTourReceipts = []; // [{ url, path, name }]
+    let tourReceiptUploading = false;
+    let expandedClaimIds = new Set();
 
     const REGION_TALUKS = {
       // Kalyana & North-East Karnataka
@@ -1757,6 +1777,14 @@
             if (!Array.isArray(parsed.gmailContacts)) parsed.gmailContacts = [];
             if (!Array.isArray(parsed.electricians)) parsed.electricians = [];
             if (!Array.isArray(parsed.plannerReminders)) parsed.plannerReminders = [];
+            if (!Array.isArray(parsed.tadaClaims)) parsed.tadaClaims = [];
+            if (!Array.isArray(parsed.tadaBypassPins)) parsed.tadaBypassPins = [];
+            (parsed.teamUsers || []).forEach(u => {
+              if (u.role === 'owner' && String(u.name || '').includes('(Owner)')) {
+                u.name = String(u.name).replace('(Owner)', '(Director)');
+              }
+              if (!u.tadaCycle) u.tadaCycle = 'fortnightly';
+            });
             if (parsed.settings) {
               if (!parsed.settings.upiId || String(parsed.settings.upiId).toLowerCase().includes('nakshatra')) {
                 parsed.settings.upiId = 'Q265239027@ybl';
@@ -2235,7 +2263,7 @@
     function validateRoleCredential(role, secret) {
       const s = String(secret || '').trim();
       if (role === 'owner' || role === 'accounts') {
-        if (!isStrongPassword(s)) return 'Owner & Accounts require a strong password (8+ chars with letters & numbers).';
+        if (!isStrongPassword(s)) return 'Director & Accounts require a strong password (8+ chars with letters & numbers).';
         return '';
       }
       const up = s.toUpperCase();
@@ -2325,7 +2353,7 @@
         return false;
       }
 
-      // Match staff: exact match for Owner/Accounts passwords; case-insensitive for Sales/Service PINs
+      // Match staff: exact match for Director/Accounts passwords; case-insensitive for Sales/Service PINs
       const staff = (state.teamUsers || []).find(u => {
         const isPwRole = u.role === 'owner' || u.role === 'accounts';
         const pinOk = isPwRole
@@ -2339,7 +2367,7 @@
 
       if (staff) {
         if (staff.active === false) {
-          showToast('This account is disabled. Contact Owner.', 'error');
+          showToast('This account is disabled. Contact Director.', 'error');
           return false;
         }
         saveLoginLockState({ attempts: 0, lockedUntil: 0 });
@@ -2474,7 +2502,7 @@
         ? `<div class="glass-card rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 border border-emerald-500/25">
             <div class="flex items-center gap-2 min-w-0">
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-              <p class="text-xs text-slate-300 truncate"><strong class="text-emerald-300">Owner Security Active</strong> · ${esc(ownerAcc.phone)} · Lockout ON</p>
+              <p class="text-xs text-slate-300 truncate"><strong class="text-emerald-300">Director Security Active</strong> · ${esc(ownerAcc.phone)} · Lockout ON</p>
             </div>
             <button type="button" class="btn-open-owner-security shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Change Password</button>
           </div>`
@@ -2502,7 +2530,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           ${kpiCard('Total Receivables', formatINR(totalDue), `${overdueCnt} dealer(s) > 30 days · Open Ledger →`, 'text-amber-400', 'indian-rupee', 'dealers')}
           ${kpiCard('Warehouse Stock Value', formatINR(stockVal), `${state.inventory.length} active SKUs · ${lowSkus.length} low stock →`, 'text-emerald-400', 'boxes', 'inventory')}
-          ${kpiCard('Dealer Applications', String(pendingReqs), pendingReqs > 0 ? 'Waiting for Owner approval →' : 'No pending requests · View Dealers →', pendingReqs > 0 ? 'text-amber-400' : 'text-sky-400', 'user-check', 'dealers')}
+          ${kpiCard('Dealer Applications', String(pendingReqs), pendingReqs > 0 ? 'Waiting for Director approval →' : 'No pending requests · View Dealers →', pendingReqs > 0 ? 'text-amber-400' : 'text-sky-400', 'user-check', 'dealers')}
           ${kpiCard('Open Service Tickets', String(openTickets), openTickets > 0 ? `${pendingReviewTickets} pending review · ${activeTickets} active →` : 'All service tickets resolved →', openTickets > 0 ? 'text-rose-400' : 'text-emerald-400', 'wrench', 'growth')}
         </div>
 
@@ -2734,7 +2762,7 @@
       const isAccounts = session.role === 'accounts';
       const isSales = session.role === 'sales';
 
-      // Sales Executive sees ONLY dealers assigned to them; Owner & Accounts see ALL dealers
+      // Sales Executive sees ONLY dealers assigned to them; Director & Accounts see ALL dealers
       const baseDealers = isSales
         ? state.dealers.filter(d => (d.assignedTo || '').toLowerCase() === session.name.toLowerCase())
         : state.dealers;
@@ -2767,7 +2795,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white">${isSales ? `My Assigned Dealers &amp; Dues (${esc(session.name)})` : 'Dealers &amp; Receivables Ledger'}</h2>
-            <p class="text-xs text-slate-400">${isSales ? 'Privacy Locked: Showing only dealers handled by you. You can propose new dealers for Owner approval.' : 'Manage credit limits, sales executive mapping, payments &amp; pending dealer requests'}</p>
+            <p class="text-xs text-slate-400">${isSales ? 'Privacy Locked: Showing only dealers handled by you. You can propose new dealers for Director approval.' : 'Manage credit limits, sales executive mapping, payments &amp; pending dealer requests'}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="reminderLangSelect" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-300 font-semibold">
@@ -2796,11 +2824,11 @@
           </div>
         </div>
 
-        <!-- Pending Dealer Requests (Owner Only) -->
+        <!-- Pending Dealer Requests (Director Only) -->
         ${isOwner && pendingReqs.length ? `
           <div class="glass-card rounded-2xl p-5 border-amber-500/40 space-y-3">
             <h3 class="text-sm font-bold text-amber-300 flex items-center gap-2">
-              <i data-lucide="user-check" class="w-4 h-4"></i> Pending Dealer Applications (${pendingReqs.length}) — Owner Approval Required
+              <i data-lucide="user-check" class="w-4 h-4"></i> Pending Dealer Applications (${pendingReqs.length}) — Director Approval Required
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${pendingReqs.map(r => `
@@ -3339,7 +3367,7 @@
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl font-bold text-white">${isOwner ? 'Godown Stock &amp; Margin Engine (Owner)' : 'Godown Stock Availability (View-Only)'}</h2>
+            <h2 class="text-xl font-bold text-white">${isOwner ? 'Godown Stock &amp; Margin Engine (Director)' : 'Godown Stock Availability (View-Only)'}</h2>
             <p class="text-xs text-slate-400">${isOwner ? 'Purchase costs, dealer rates, profit margins, and deliberate restocking' : 'Live warehouse unit availability &amp; dealer rates — purchase costs &amp; margins are hidden'}</p>
           </div>
           ${isOwner ? '<button type="button" class="btn-open-sku inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="plus" class="w-4 h-4"></i> Add SKU</button>' : ''}
@@ -3658,7 +3686,7 @@
             </tr>
             <tr>
               <td class="p-1.5 font-semibold">Fixed Daily Allowance (DA)</td>
-              <td class="p-1.5 text-slate-600">Owner-Locked Rate</td>
+              <td class="p-1.5 text-slate-600">Director-Locked Rate</td>
               <td class="p-1.5 text-right font-semibold">${formatINR(da)}</td>
             </tr>
             <tr>
@@ -3678,7 +3706,7 @@
         <div class="pt-5 flex items-end justify-between text-[10px] text-slate-600 border-t border-slate-200">
           <span>Employee Sign: __________________</span>
           <div class="text-right">
-            <p class="font-bold text-slate-900">Approved By: Owner</p>
+            <p class="font-bold text-slate-900">Approved By: Director</p>
             <p class="mt-4">Authorised Signatory</p>
           </div>
         </div>
@@ -3871,7 +3899,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5 text-amber-400"></i> Leave Application & Working Days (${esc(session.name)})</h2>
-              <p class="text-xs text-slate-400">Submit leave requests with a reason for Owner approval to track accurate monthly working days</p>
+              <p class="text-xs text-slate-400">Submit leave requests with a reason for Director approval to track accurate monthly working days</p>
             </div>
           </div>
 
@@ -4508,6 +4536,13 @@
                 <label class="block text-[11px] text-slate-400 mb-1">Collection Target (₹)</label>
                 <input id="newEmpCollTgt" type="number" min="0" value="150000" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">TA/DA Claim Cycle</label>
+                <select id="newEmpTadaCycle" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-xs font-semibold text-amber-300">
+                  <option value="fortnightly">15-Day (1–15 &amp; 16–End)</option>
+                  <option value="monthly">Monthly (1–Month End)</option>
+                </select>
+              </div>
             </div>
             <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Create Employee Account</button>
           </form>
@@ -4516,7 +4551,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="p-3.5 rounded-xl bg-slate-900/90 border border-sky-500/30 space-y-2.5">
               <div>
-                <p class="text-xs font-bold text-sky-300 flex items-center gap-1.5"><i data-lucide="wallet" class="w-4 h-4"></i> Fixed Tour Allowances (Owner Locked)</p>
+                <p class="text-xs font-bold text-sky-300 flex items-center gap-1.5"><i data-lucide="wallet" class="w-4 h-4"></i> Fixed Tour Allowances (Director Locked)</p>
                 <p class="text-[11px] text-slate-400">Applied automatically to all field employee tour claims</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -4592,7 +4627,7 @@
                       <div>
                         <label class="block text-[10px] text-slate-400 mb-0.5">Role</label>
                         <select class="emp-fld-role w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" ${isSelfOwner ? 'disabled' : ''}>
-                          <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>Owner</option>
+                          <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>Director</option>
                           <option value="sales" ${u.role === 'sales' ? 'selected' : ''}>Sales</option>
                           <option value="accounts" ${u.role === 'accounts' ? 'selected' : ''}>Accounts</option>
                           <option value="service" ${u.role === 'service' ? 'selected' : ''}>Service</option>
@@ -4630,6 +4665,13 @@
                         <div>
                           <label class="block text-[10px] text-slate-400 mb-0.5">Collection Target (₹)</label>
                           <input type="number" min="0" value="${Number(tgt?.collectionTarget ?? 150000)}" class="emp-fld-colltgt w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <div>
+                          <label class="block text-[10px] text-slate-400 mb-0.5">TA/DA Claim Cycle</label>
+                          <select class="emp-fld-tadacycle w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-amber-500/35 text-xs font-semibold text-amber-300">
+                            <option value="fortnightly" ${(u.tadaCycle || 'fortnightly') === 'fortnightly' ? 'selected' : ''}>15-Day (1–15 &amp; 16–End)</option>
+                            <option value="monthly" ${u.tadaCycle === 'monthly' ? 'selected' : ''}>Monthly (1–End)</option>
+                          </select>
                         </div>
                       </div>
                       ${tgt && ws ? `
@@ -4840,7 +4882,7 @@
             phone: phone10,
             contactName,
             text,
-            sentBy: session.role === 'owner' ? 'Owner' : 'Accounts'
+            sentBy: session.role === 'owner' ? 'Director' : 'Accounts'
           })
         });
         const data = await res.json();
@@ -4914,7 +4956,7 @@
               <i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i> WhatsApp Business Inbox
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${waInboxTableReady ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : 'bg-amber-500/20 text-amber-300 border border-amber-500/35'}">${waInboxTableReady ? '2-Way Cloud API' : 'Supabase Setup Pending'}</span>
             </h2>
-            <p class="text-xs text-slate-400">Owner &amp; Accounts live 2-way WhatsApp inbox with auto-matched V-CONTROL dealers &amp; employees</p>
+            <p class="text-xs text-slate-400">Director &amp; Accounts live 2-way WhatsApp inbox with auto-matched V-CONTROL dealers &amp; employees</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btnRefreshWaInbox" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">${waInboxLoading ? 'Syncing...' : 'Refresh Inbox'}</button>
@@ -5126,8 +5168,8 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white flex items-center gap-2">
-              <i data-lucide="mail" class="w-5 h-5 text-rose-400"></i> Owner Gmail Hub
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35">Owner Only</span>
+              <i data-lucide="mail" class="w-5 h-5 text-rose-400"></i> Director Gmail Hub
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35">Director Only</span>
             </h2>
             <p class="text-xs text-slate-400">1-tap Gmail app launcher, pre-filled V-CONTROL ELECTRIC email templates &amp; synced business email directory</p>
           </div>
@@ -5147,7 +5189,7 @@
         <!-- Owner Default Gmail Account -->
         <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-amber-500/30">
           <div class="min-w-0">
-            <p class="text-xs font-bold text-amber-300 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Linked Owner Gmail Account</p>
+            <p class="text-xs font-bold text-amber-300 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Linked Director Gmail Account</p>
             <p class="text-[11px] text-slate-400 mt-0.5">Optional: save your business Gmail so 1-tap links always open the right Google account</p>
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -5399,7 +5441,7 @@
               <i data-lucide="newspaper" class="w-5 h-5 text-amber-400"></i> ${isGlobal ? 'Global Radar: AI, Policy &amp; Business' : 'Live Pump &amp; Electrical Sector Wire'}
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isGlobal ? 'bg-purple-500/20 text-purple-300 border border-purple-500/35' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'}">${isGlobal ? 'AI Updates · Trump &amp; Musk Global Impact' : `${pumpsPct}% Pumps &amp; Starters · ${otherPct}% Expos/Policy/Tech`}</span>
             </h2>
-            <p class="text-xs text-slate-400">${isGlobal ? 'Owner-only global briefing: live AI breakthroughs &amp; global policy, trade, and product moves by Trump &amp; Elon Musk' : 'Owner-only sector wire: water pumps, motor starters, nearby exhibitions, PM-KUSUM/BIS policies &amp; new launches'}</p>
+            <p class="text-xs text-slate-400">${isGlobal ? 'Director-only global briefing: live AI breakthroughs &amp; global policy, trade, and product moves by Trump &amp; Elon Musk' : 'Director-only sector wire: water pumps, motor starters, nearby exhibitions, PM-KUSUM/BIS policies &amp; new launches'}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex rounded-xl p-1 bg-slate-900 border border-slate-700">
@@ -5611,7 +5653,7 @@
           });
         });
       }
-      // 4. 2027 Pump Expos (Owner)
+      // 4. 2027 Pump Expos (Director)
       if (isOwner) {
         const expoDates = [
           { date: '2027-01-29', name: 'EverythingAboutWater Expo — HITEX Hyderabad' },
@@ -5625,7 +5667,7 @@
             date: ex.date,
             title: `Expo: ${ex.name}`,
             category: 'general',
-            assignedTo: 'Owner',
+            assignedTo: 'Director',
             notes: 'Nearby Pump & Motor Exhibition',
             status: 'pending',
             isAuto: true,
@@ -5742,7 +5784,7 @@
             <h2 class="text-xl font-bold text-white flex items-center gap-2">
               <i data-lucide="calendar-days" class="w-5 h-5 text-amber-400"></i> ${isOwner ? 'Master Business Planner &amp; Team Calendar' : `My Work Planner &amp; Follow-Ups (${esc(session.name)})`}
             </h2>
-            <p class="text-xs text-slate-400">${isOwner ? 'Assign Order, New Dealer, Payment &amp; Tour follow-ups to staff, or keep Owner-Private reminders' : 'Your assigned follow-ups, personal reminders, tour dates &amp; leaves (Privacy Locked)'}</p>
+            <p class="text-xs text-slate-400">${isOwner ? 'Assign Order, New Dealer, Payment &amp; Tour follow-ups to staff, or keep Director-Private reminders' : 'Your assigned follow-ups, personal reminders, tour dates &amp; leaves (Privacy Locked)'}</p>
           </div>
           <button type="button" id="btnTogglePlannerForm" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 self-start sm:self-auto">
             ${showPlannerForm ? 'Close Form' : '+ Add / Assign Follow-Up'}
@@ -5811,7 +5853,7 @@
               ${isOwner ? `
                 <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-950 border border-rose-500/35 text-xs font-semibold text-rose-300 cursor-pointer w-full">
                   <input id="planPrivateCb" type="checkbox" class="accent-rose-500" />
-                  <span>🔒 Owner Private Only</span>
+                  <span>🔒 Director Private Only</span>
                 </label>
               ` : '<div class="text-[11px] text-slate-400 py-2">Synced live to Owner &amp; your Planner</div>'}
             </div>
@@ -5834,7 +5876,7 @@
           ${isOwner ? `
             <select id="plannerScopeSelect" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-semibold">
               <option value="all" ${plannerScopeFilter === 'all' ? 'selected' : ''}>View: All Team + Private</option>
-              <option value="private" ${plannerScopeFilter === 'private' ? 'selected' : ''}>🔒 Owner Private Only</option>
+              <option value="private" ${plannerScopeFilter === 'private' ? 'selected' : ''}>🔒 Director Private Only</option>
               <option value="mine" ${plannerScopeFilter === 'mine' ? 'selected' : ''}>My Reminders Only</option>
               ${staffList.filter(u => u.role !== 'owner').map(u => `<option value="${esc(u.name)}" ${plannerScopeFilter === u.name ? 'selected' : ''}>Staff: ${esc(u.name)} (${esc(u.role)})</option>`).join('')}
             </select>
@@ -6119,7 +6161,7 @@
         <!-- Team Access PIN Manager (Privacy-Masked by Default, v2.62) -->
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i> Team Access PINs (Owner Controlled)</h2>
+            <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i> Team Access PINs (Director Controlled)</h2>
             <button type="button" id="btnToggleTeamPins" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">${showTeamPins ? 'Hide PINs' : 'Show PINs'}</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -6157,6 +6199,394 @@
       return `https://maps.google.com/maps?q=${encodeURIComponent(t || f || 'Kalaburagi, Karnataka')}&output=embed`;
     }
 
+    // ==================== TA/DA FORTNIGHTLY & MONTHLY ENGINE + RECEIPTS + 3-DIGIT BYPASS PIN (v2.75) ====================
+    function getEmployeeTadaCycle(empName) {
+      const u = (state.teamUsers || []).find(x => String(x.name || '').toLowerCase() === String(empName || '').toLowerCase());
+      return (u && u.tadaCycle === 'monthly') ? 'monthly' : 'fortnightly';
+    }
+
+    function getCycleInfoForDate(dateStr, cycleType) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const now = new Date();
+      const y = m ? Number(m[1]) : now.getFullYear();
+      const mo = m ? Number(m[2]) : (now.getMonth() + 1);
+      const d = m ? Number(m[3]) : now.getDate();
+      const lastDay = new Date(y, mo, 0).getDate();
+      const ym = `${y}-${String(mo).padStart(2, '0')}`;
+      const moName = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo - 1];
+      if (cycleType === 'monthly') {
+        return {
+          key: `${ym}-M`,
+          label: `1–${lastDay} ${moName} ${y} (Monthly)`,
+          startDate: `${ym}-01`,
+          endDate: `${ym}-${String(lastDay).padStart(2, '0')}`
+        };
+      }
+      if (d <= 15) {
+        return {
+          key: `${ym}-C1`,
+          label: `1–15 ${moName} ${y} (Cycle 1)`,
+          startDate: `${ym}-01`,
+          endDate: `${ym}-15`
+        };
+      }
+      return {
+        key: `${ym}-C2`,
+        label: `16–${lastDay} ${moName} ${y} (Cycle 2)`,
+        startDate: `${ym}-16`,
+        endDate: `${ym}-${String(lastDay).padStart(2, '0')}`
+      };
+    }
+
+    function computeCycleTotals(visits) {
+      const uniqueDates = new Set();
+      const lodgeDates = new Set();
+      let mainTotal = 0, localTotal = 0, kmTotal = 0, bizTotal = 0, daTotal = 0, lodgeTotal = 0, receiptCount = 0;
+      (visits || []).forEach(v => {
+        const dt = String(v.date || '');
+        mainTotal += Number(v.mainExpense ?? 0);
+        localTotal += Number(v.localFare ?? 0);
+        kmTotal += Number(v.km ?? 0);
+        bizTotal += Number(v.businessAmt ?? 0);
+        receiptCount += (Array.isArray(v.receipts) ? v.receipts.length : 0) || Number(v.receiptWaCount || 0);
+        // 1-DA-Per-Day Guard: Fixed Daily DA counted only once per unique date
+        if (dt && !uniqueDates.has(dt)) {
+          uniqueDates.add(dt);
+          daTotal += Number(v.fixedDA ?? state.fixedDailyDA ?? 250);
+        }
+        // 1-Lodge-Per-Night Guard
+        if (v.lodgeStay && dt && !lodgeDates.has(dt)) {
+          lodgeDates.add(dt);
+          lodgeTotal += Number(v.lodgeCharge ?? state.fixedLodgeCharge ?? 600);
+        }
+      });
+      return {
+        travelDays: uniqueDates.size,
+        lodgeNights: lodgeDates.size,
+        kmTotal,
+        bizTotal,
+        mainTotal,
+        localTotal,
+        daTotal,
+        lodgeTotal,
+        receiptCount,
+        grandTotal: mainTotal + localTotal + daTotal + lodgeTotal
+      };
+    }
+
+    function isWithinCycleExceptionWindow(endDateStr) {
+      const todayStr = getIstParts().dateKey;
+      const endMs = new Date(`${endDateStr}T23:59:59+05:30`).getTime();
+      const todayMs = new Date(`${todayStr}T12:00:00+05:30`).getTime();
+      if (isNaN(endMs) || isNaN(todayMs)) return true;
+      const daysPast = Math.floor((todayMs - endMs) / 86400000);
+      return daysPast <= 2; // Flexible anytime during cycle + 2-day grace/exception after cycle ends
+    }
+
+    async function compressImageFile(file, maxW = 1280, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Read failed'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.onload = () => {
+            const scale = Math.min(1, maxW / Math.max(img.width || 1, img.height || 1));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(blob => {
+              if (blob) resolve({ blob, dataUrl: canvas.toDataURL('image/jpeg', quality) });
+              else reject(new Error('Compression failed'));
+            }, 'image/jpeg', quality);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getDirectorPhone() {
+      const dir = (state.teamUsers || []).find(u => u.role === 'owner' && normPhone10(u.phone).length === 10);
+      return dir ? dir.phone : (state.settings?.helpline || '');
+    }
+
+    async function sendTourReceiptsDirectToWhatsApp(files) {
+      const emp = (document.getElementById('tourEmployee')?.value || session.name || 'Employee').trim();
+      const fromP = (document.getElementById('tourFrom')?.value || '').trim();
+      const toP = (document.getElementById('tourTo')?.value || '').trim();
+      const mode = document.getElementById('tourTravelMode')?.value || 'Travel';
+      const fare = Number(document.getElementById('tourExpense')?.value) || 0;
+      const lodge = document.getElementById('tourStayType')?.value === 'Yes';
+      const todayStr = formatDateIN(getIstParts().dateKey);
+      const caption = `V-CONTROL ELECTRIC TA/DA Receipt\nEmployee: ${emp}\nDate: ${todayStr}\nRoute: ${fromP || 'Field'} -> ${toP || 'Tour'}\nMode: ${mode}${lodge ? ' + Overnight Lodge' : ''}\nClaimed Fare: ${formatINR(fare)}\n(${files.length} bill photo${files.length > 1 ? 's' : ''} attached — sent directly via WhatsApp, 0 cloud storage used)`;
+
+      // Compress in temporary RAM only (never saved to localStorage or Supabase)
+      const shareFiles = [];
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const { blob } = await compressImageFile(files[i], 1280, 0.78);
+          shareFiles.push(new File([blob], `VCONTROL_Bill_${emp.replace(/[^A-Za-z0-9]/g, '')}_${i + 1}.jpg`, { type: 'image/jpeg' }));
+        } catch (e) {
+          shareFiles.push(files[i]);
+        }
+      }
+
+      let sharedNative = false;
+      if (shareFiles.length && navigator.share && navigator.canShare && navigator.canShare({ files: shareFiles })) {
+        try {
+          await navigator.share({ title: `V-CONTROL TA/DA Receipt (${emp})`, text: caption, files: shareFiles });
+          sharedNative = true;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return { cancelled: true };
+        }
+      }
+      if (!sharedNative) {
+        openWhatsAppDirect(getDirectorPhone(), caption);
+      }
+      const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      return {
+        cancelled: false,
+        sharedNative,
+        records: shareFiles.map((f, idx) => ({
+          label: `WA Bill #${pendingTourReceipts.length + idx + 1} (${nowTime})`,
+          sentViaWa: true,
+          sentAt: nowTime
+        }))
+      };
+    }
+
+    function generate3DigitBypassPin() {
+      const activePins = new Set((state.tadaBypassPins || []).filter(p => !p.used).map(p => String(p.code)));
+      for (let i = 0; i < 60; i++) {
+        const cand = String(Math.floor(100 + Math.random() * 900));
+        if (!/^(\d)\1{2}$/.test(cand) && !activePins.has(cand)) return cand;
+      }
+      return String(Math.floor(200 + Math.random() * 799));
+    }
+
+    function openEmployeeWaForClaim(claimId) {
+      const clm = (state.tadaClaims || []).find(c => c.id === claimId);
+      if (!clm) return;
+      const emp = (state.teamUsers || []).find(u => String(u.name || '').toLowerCase() === String(clm.employee || '').toLowerCase());
+      const payable = Math.max(0, (Number(clm.claimedTotal) || 0) - (Number(clm.deduction) || 0));
+      const msg = `V-CONTROL ELECTRIC TA/DA (${clm.id})\nPeriod: ${clm.cycleLabel}\nStatus: ${clm.status}\nNet Payable: ${formatINR(payable)}${clm.paidMode ? ' via ' + clm.paidMode : ''}`;
+      openWhatsAppDirect(emp?.phone || '', msg);
+    }
+
+    function openA5ConsolidatedClaimVoucher(clm, autoPrint = false) {
+      const sheet = document.getElementById('a5PrintSheet');
+      if (!sheet) return;
+      const visits = (state.tourReports || []).filter(t => (clm.visitIds || []).includes(t.id));
+      const payable = Math.max(0, (Number(clm.claimedTotal) || 0) - (Number(clm.deduction) || 0));
+      const empUser = (state.teamUsers || []).find(u => (u.name || '').toLowerCase() === String(clm.employee || '').toLowerCase()) || {};
+      currentA5Meta = {
+        filename: `VCONTROL_TADA_${String(clm.id || 'Claim').replace(/[^A-Za-z0-9_-]/g, '')}.pdf`,
+        title: `V-CONTROL TA/DA ${clm.id}`,
+        phone: empUser.phone || '',
+        summary: `V-CONTROL ELECTRIC TA/DA Statement ${clm.id}\nEmployee: ${clm.employee}\nPeriod: ${clm.cycleLabel}\nPayable: ${formatINR(payable)} (${clm.status})`
+      };
+      sheet.innerHTML = `
+        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-2.5">
+          <div>
+            <p class="text-base font-black tracking-tight text-slate-900">V-CONTROL ELECTRIC</p>
+            <p class="text-[11px] font-semibold text-slate-600">Consolidated TA/DA Settlement Statement</p>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">${esc(clm.status)} (A5)</span>
+            <p class="text-xs font-bold text-slate-900 mt-1">${esc(clm.id)}</p>
+            <p class="text-[10px] text-slate-600">${esc(clm.cycleLabel)}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded border border-slate-200 text-[11px]">
+          <div>
+            <p>Employee: <strong>${esc(clm.employee)}</strong></p>
+            <p>Travel Days: <strong>${clm.travelDays}d</strong> · KM: <strong>${clm.kmTotal} km</strong></p>
+          </div>
+          <div class="text-right">
+            <p>Business Generated: <strong>${formatINR(clm.bizTotal)}</strong></p>
+            <p>Receipts: <strong>${clm.receiptCount ? clm.receiptCount + ' bill(s) sent via WhatsApp' : 'Bypass PIN / No Bill'}</strong></p>
+          </div>
+        </div>
+        <table class="w-full border-collapse text-[10px]">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="p-1.5 text-left">Date</th>
+              <th class="p-1.5 text-left">Route &amp; Visited</th>
+              <th class="p-1.5 text-center">Mode/KM</th>
+              <th class="p-1.5 text-right">Fare+Local</th>
+              <th class="p-1.5 text-right">Lodge</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 border border-slate-200">
+            ${visits.map(v => `
+              <tr>
+                <td class="p-1.5">${esc(formatDateIN(v.date))}</td>
+                <td class="p-1.5"><strong>${esc(v.route || '')}</strong><br/><span class="text-slate-600">${esc(v.dealerName || '')}</span></td>
+                <td class="p-1.5 text-center">${esc(v.travelMode || 'Field')} (${Number(v.km) || 0}km)</td>
+                <td class="p-1.5 text-right">${formatINR((Number(v.mainExpense) || 0) + (Number(v.localFare) || 0))}</td>
+                <td class="p-1.5 text-right">${v.lodgeStay ? formatINR(v.lodgeCharge) : '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-50 border-t border-slate-300 font-semibold">
+              <td colspan="3" class="p-1.5">Fixed Daily DA (${clm.travelDays} unique day × ${formatINR(state.fixedDailyDA ?? 250)})</td>
+              <td colspan="2" class="p-1.5 text-right">${formatINR(clm.daTotal)}</td>
+            </tr>
+            ${Number(clm.deduction) > 0 ? `
+              <tr class="bg-rose-50 text-rose-800 font-semibold">
+                <td colspan="3" class="p-1.5">Director Deduction ${clm.directorRemark ? '(' + esc(clm.directorRemark) + ')' : ''}</td>
+                <td colspan="2" class="p-1.5 text-right">-${formatINR(clm.deduction)}</td>
+              </tr>
+            ` : ''}
+            <tr class="bg-slate-100 border border-slate-300 font-extrabold text-xs">
+              <td colspan="3" class="p-1.5">Net TA/DA Payable ${clm.paidMode ? '(' + esc(clm.paidMode) + ')' : ''}</td>
+              <td colspan="2" class="p-1.5 text-right">${formatINR(payable)}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="pt-5 flex items-end justify-between text-[10px] text-slate-600 border-t border-slate-200">
+          <span>Employee Sign: __________________</span>
+          <div class="text-right">
+            <p class="font-bold text-slate-900">Approved By: Director</p>
+            <p class="mt-4">Authorised Signatory</p>
+          </div>
+        </div>
+      `;
+      openModal('a5PrintModal');
+      if (autoPrint) setTimeout(() => window.print(), 250);
+    }
+
+    function renderTadaClaimsPanel(isDirector) {
+      const claims = (state.tadaClaims || []).filter(c => isDirector || String(c.employee || '').toLowerCase() === String(session.name || '').toLowerCase());
+      const activePins = (state.tadaBypassPins || []).filter(p => !p.used).slice(0, 6);
+
+      // Build unsubmitted cycle buckets for current employee (or all sales staff if Director)
+      const me = session.name;
+      const myCycleType = getEmployeeTadaCycle(me);
+      const myUnsubmitted = (state.tourReports || []).filter(t => !t.claimId && String(t.employee || '').toLowerCase() === String(me || '').toLowerCase());
+      const bucketsMap = {};
+      myUnsubmitted.forEach(t => {
+        const ci = getCycleInfoForDate(t.date, myCycleType);
+        if (!bucketsMap[ci.key]) bucketsMap[ci.key] = { ...ci, visits: [] };
+        bucketsMap[ci.key].visits.push(t);
+      });
+      const myBuckets = Object.values(bucketsMap).sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+      return `
+        <div class="space-y-4">
+          ${isDirector ? `
+            <!-- Director 3-Digit Receipt-Bypass PIN Generator -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold text-amber-300">🔐 Director 3-Digit Receipt-Bypass PINs</p>
+                <p class="text-[11px] text-slate-400">Bus, Train &amp; Lodge require a receipt photo. Generate a 1-time 3-digit PIN if an employee lost a receipt.</p>
+                ${activePins.length ? `<div class="flex flex-wrap gap-1.5 mt-2">${activePins.map(p => `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-xs font-extrabold border border-amber-500/35">${esc(p.code)}</span>`).join('')}</div>` : ''}
+              </div>
+              <button type="button" id="btnGenBypassPin" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Generate 3-Digit PIN</button>
+            </div>
+          ` : `
+            <!-- Employee Unsubmitted Cycle Buckets (Fortnightly 1-15 / 16-End OR Monthly 1-End) -->
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-emerald-500/35 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-emerald-300">My TA/DA Claim Cycle: ${myCycleType === 'monthly' ? 'Monthly (1st–Month End)' : '15-Day (1st–15th & 16th–End)'}</h3>
+                  <p class="text-[11px] text-slate-400">Fixed Daily DA is counted once per unique date · Flexible submit (+2-day exception after cycle close)</p>
+                </div>
+              </div>
+              ${myBuckets.length ? myBuckets.map(b => {
+                const tot = computeCycleTotals(b.visits);
+                const canSub = isWithinCycleExceptionWindow(b.endDate);
+                return `
+                  <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                      <p class="text-xs font-bold text-white">${esc(b.label)} · <span class="text-sky-300">${b.visits.length} visit(s) across ${tot.travelDays} day(s)</span></p>
+                      <p class="text-[11px] text-slate-300">Fare+Local: <strong>${formatINR(tot.mainTotal + tot.localTotal)}</strong> · DA (${tot.travelDays}d): <strong>${formatINR(tot.daTotal)}</strong> · Lodge: <strong>${formatINR(tot.lodgeTotal)}</strong> · Bills: <strong class="text-emerald-300">${tot.receiptCount}</strong></p>
+                      <p class="text-xs font-extrabold text-amber-400">Total Claimable: ${formatINR(tot.grandTotal)}</p>
+                    </div>
+                    ${canSub ? `<button type="button" data-submit-cycle="${esc(b.key)}" class="btn-submit-tada-cycle shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Submit TA/DA Claim →</button>` : '<span class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">Past 2-Day Grace Window</span>'}
+                  </div>
+                `;
+              }).join('') : '<p class="text-xs text-slate-400">No unsubmitted visits yet. Log your daily visits below to build your claim.</p>'}
+            </div>
+          `}
+
+          <!-- Submitted / Approved / Paid Consolidated Claim Batches -->
+          ${claims.length ? `
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Consolidated TA/DA Claims (${claims.length})</h3>
+              <div class="space-y-3">
+                ${claims.map(clm => {
+                  const payable = Math.max(0, (Number(clm.claimedTotal) || 0) - (Number(clm.deduction) || 0));
+                  const isExp = expandedClaimIds.has(clm.id);
+                  const visits = (state.tourReports || []).filter(t => (clm.visitIds || []).includes(t.id));
+                  const stCls = clm.status === 'Paid' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35' : clm.status === 'Approved' ? 'bg-sky-500/20 text-sky-300 border-sky-500/35' : clm.status === 'Sent Back' ? 'bg-rose-500/20 text-rose-300 border-rose-500/35' : 'bg-amber-500/20 text-amber-300 border-amber-500/35';
+                  return `
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border ${clm.status === 'Submitted' ? 'border-amber-500/45' : 'border-slate-800'} space-y-3">
+                      <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono text-xs font-bold text-amber-400">${esc(clm.id)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${stCls}">${esc(clm.status)}</span>
+                            ${clm.waArchivedAt ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300">${clm.receiptsCleaned ? '✓ Archived to WA (Cloud Cleared)' : '✓ Sent to WA (24h Auto-Delete Active)'}</span>` : ''}
+                          </div>
+                          <p class="text-sm font-bold text-white mt-1">${esc(clm.employee)} · ${esc(clm.cycleLabel)}</p>
+                          <p class="text-[11px] text-slate-300 mt-0.5">Days: <strong>${clm.travelDays}d</strong> · KM: <strong>${clm.kmTotal}</strong> · Business: <strong class="text-emerald-300">${formatINR(clm.bizTotal)}</strong> · Claimed: <strong class="text-amber-300">${formatINR(clm.claimedTotal)}</strong>${clm.deduction ? ` · Deducted: <strong class="text-rose-300">-${formatINR(clm.deduction)}</strong>` : ''} · Net Payable: <strong class="text-white">${formatINR(payable)}</strong></p>
+                          ${clm.directorRemark ? `<p class="text-[11px] text-amber-300 mt-0.5">Director Remark: ${esc(clm.directorRemark)}</p>` : ''}
+                        </div>
+                        <button type="button" data-toggle-claim="${esc(clm.id)}" class="btn-toggle-claim px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">${isExp ? 'Hide Visits ▲' : `View ${visits.length} Visit(s) & Bills ▼`}</button>
+                      </div>
+
+                      ${isExp ? `
+                        <div class="space-y-2 pt-2 border-t border-slate-800">
+                          ${visits.map(v => `
+                            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] space-y-1.5">
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-bold text-white">${esc(formatDateIN(v.date))} · ${esc(v.route || '')} (${esc(v.travelMode || 'Field')}, ${Number(v.km) || 0}km)</span>
+                                <span class="text-amber-300 font-semibold">Fare: ${formatINR(v.mainExpense)} · Local: ${formatINR(v.localFare)} ${v.lodgeStay ? '· Lodge: ' + formatINR(v.lodgeCharge) : ''}</span>
+                              </div>
+                              <p class="text-slate-400">${esc(v.dealerName || '')} · ${esc(v.notes || '')}${v.bypassPinUsed ? ` · <strong class="text-amber-300">Director Bypass PIN: ${esc(v.bypassPinUsed)}</strong>` : ''}</p>
+                              ${Array.isArray(v.receipts) && v.receipts.length ? `
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                  ${v.receipts.map((r, ri) => r.url
+                                    ? `<button type="button" data-view-receipt-url="${esc(r.url)}" data-view-receipt-title="${esc(v.employee + ' · ' + formatDateIN(v.date) + ' · Bill #' + (ri + 1))}" class="btn-view-receipt inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 font-bold">📎 View Bill #${ri + 1}</button>`
+                                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold">✓ ${esc(r.label || ('Bill #' + (ri + 1) + ' Sent on WA'))}</span>`
+                                  ).join('')}
+                                </div>
+                              ` : (v.receiptWaCount ? `<p class="text-[10px] text-emerald-400">✓ ${v.receiptWaCount} bill photo(s) sent directly to Director WhatsApp</p>` : '')}
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+
+                      <div class="flex flex-wrap items-center gap-2 pt-1">
+                        ${isDirector && clm.status === 'Submitted' ? `
+                          <button type="button" data-claim-approve="${esc(clm.id)}" class="btn-claim-approve px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Approve Full</button>
+                          <button type="button" data-claim-deduct="${esc(clm.id)}" class="btn-claim-deduct px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/35">Approve w/ Deduction</button>
+                          <button type="button" data-claim-sendback="${esc(clm.id)}" class="btn-claim-sendback px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Send Back</button>
+                        ` : ''}
+                        ${isDirector && clm.status === 'Approved' ? `
+                          <button type="button" data-claim-paid="${esc(clm.id)}" class="btn-claim-paid px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Mark Paid (UPI / Bank / Cash)</button>
+                        ` : ''}
+                        ${isDirector ? `
+                          <button type="button" data-claim-wa="${esc(clm.id)}" class="btn-claim-wa px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35">Verify Bills on Employee WA ↗</button>
+                        ` : ''}
+                        <button type="button" data-print-claim="${esc(clm.id)}" class="btn-print-claim px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30">Consolidated A5 PDF</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function viewTourVisitsPanel(isOwner) {
       const allTours = state.tourReports || [];
       const tours = isOwner ? allTours : allTours.filter(t => t.employee.toLowerCase() === session.name.toLowerCase());
@@ -6192,7 +6622,7 @@
           ${isOwner ? `
             <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/80 border border-sky-500/30">
               <div>
-                <p class="text-xs font-bold text-sky-300">Company Fixed Tour Rates (Owner Locked)</p>
+                <p class="text-xs font-bold text-sky-300">Company Fixed Tour Rates (Director Locked)</p>
                 <p class="text-[11px] text-slate-400">Sales staff cannot edit Fixed DA or Lodge/Boarding charges</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -6208,6 +6638,7 @@
               </div>
             </div>
           ` : ''}
+          ${renderTadaClaimsPanel(isOwner)}
           <form id="tourVisitForm" class="p-3.5 sm:p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-3">
             <datalist id="tourPlaceList">${placeSuggestions.map(p => `<option value="${esc(p)}"></option>`).join('')}</datalist>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -6364,6 +6795,30 @@
                   <button type="button" id="btnStampGps" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">Stamp GPS</button>
                 </div>
                 <button type="submit" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Submit Visit</button>
+              </div>
+              <!-- Mandatory Ticket / Lodge Receipt -> Direct to WhatsApp (0 Cloud/Local Storage, v2.76) -->
+              <div class="p-3 rounded-xl bg-slate-950/80 border border-emerald-500/35 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-[11px] font-bold text-emerald-300">📷 Snap &amp; WhatsApp Ticket / Lodge Bill <span class="text-amber-300">(Required for Bus, Train or Lodge · 0 Storage Used)</span></label>
+                  <label class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer">
+                    ${tourReceiptUploading ? 'Opening WhatsApp...' : '📷 Snap & Send to Director WA'}
+                    <input id="tourReceiptFileInput" type="file" accept="image/*" capture="environment" multiple class="hidden" />
+                  </label>
+                </div>
+                ${pendingTourReceipts.length ? `
+                  <div class="flex flex-wrap gap-2">
+                    ${pendingTourReceipts.map((r, idx) => `
+                      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[11px] text-emerald-300 font-semibold">
+                        <span>✓ ${esc(r.label || ('Sent Bill #' + (idx + 1) + ' on WA'))}</span>
+                        <button type="button" data-rm-receipt="${idx}" class="btn-rm-pending-receipt text-rose-300 hover:text-rose-200 font-bold">✕</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : '<p class="text-[10px] text-slate-400">Photo goes straight to WhatsApp with route &amp; fare caption — never saved in app memory or cloud.</p>'}
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="text-[10px] text-slate-400">Lost receipt? Enter 3-Digit Director Bypass PIN:</span>
+                  <input id="tourBypassPin" type="text" inputmode="numeric" maxlength="3" placeholder="3-digit PIN" class="w-24 px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-500/40 text-xs font-mono text-amber-300" />
+                </div>
               </div>
             </div>
           </form>
@@ -7330,6 +7785,28 @@
         renderNavAndMain();
         return;
       }
+      if (e.target.id === 'tourReceiptFileInput') {
+        const files = Array.from(e.target.files || []).slice(0, Math.max(0, 3 - pendingTourReceipts.length));
+        e.target.value = '';
+        if (!files.length) return;
+        tourReceiptUploading = true;
+        renderNavAndMain();
+        sendTourReceiptsDirectToWhatsApp(files).then(res => {
+          tourReceiptUploading = false;
+          if (res && !res.cancelled && Array.isArray(res.records)) {
+            pendingTourReceipts.push(...res.records);
+            showToast(res.sharedNative
+              ? `Sent ${res.records.length} bill photo(s) via WhatsApp! Now tap Submit Visit.`
+              : `Opened Director WhatsApp — attach the photo there, then tap Submit Visit.`);
+          }
+          renderNavAndMain();
+        }).catch(() => {
+          tourReceiptUploading = false;
+          renderNavAndMain();
+          showToast('Could not open WhatsApp share — please try again.', 'error');
+        });
+        return;
+      }
       if (e.target.id === 'plannerScopeSelect') {
         plannerScopeFilter = e.target.value || 'all';
         renderNavAndMain();
@@ -7688,7 +8165,7 @@
       if (e.target.closest('.btn-open-apply-dealer')) {
         const isSales = session.role === 'sales';
         document.getElementById('dealerApplyTitle').textContent = isSales ? `Propose New Dealer (${session.name})` : 'Apply to Become a V-CONTROL Dealer';
-        document.getElementById('dealerApplySub').textContent = isSales ? 'Submit shop details for Owner approval & credit limit setup' : 'Submit your shop details for Owner verification & Dealer PIN';
+        document.getElementById('dealerApplySub').textContent = isSales ? 'Submit shop details for Director approval & credit limit setup' : 'Submit your shop details for Director verification & Dealer PIN';
         openModal('dealerApplyModal');
         return;
       }
@@ -7839,6 +8316,141 @@
       }
       if (e.target.closest('#btnToggleAddProspect')) { showAddProspectForm = !showAddProspectForm; renderNavAndMain(); return; }
       if (e.target.closest('#btnCancelAddProspect')) { showAddProspectForm = false; renderNavAndMain(); return; }
+      const rmPendRec = e.target.closest('.btn-rm-pending-receipt');
+      if (rmPendRec) {
+        const idx = Number(rmPendRec.dataset.rmReceipt);
+        if (!isNaN(idx)) pendingTourReceipts.splice(idx, 1);
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnGenBypassPin') && session.role === 'owner') {
+        state.tadaBypassPins = state.tadaBypassPins || [];
+        const code = generate3DigitBypassPin();
+        state.tadaBypassPins.unshift({ code, createdAt: new Date().toISOString().slice(0, 10), used: false });
+        saveState();
+        renderNavAndMain();
+        copyText(code, `Director 3-Digit Bypass PIN: ${code} (copied to clipboard!)`);
+        return;
+      }
+      const subCycBtn = e.target.closest('.btn-submit-tada-cycle');
+      if (subCycBtn) {
+        const cKey = subCycBtn.dataset.submitCycle;
+        const myCycleType = getEmployeeTadaCycle(session.name);
+        const visits = (state.tourReports || []).filter(t => !t.claimId && String(t.employee || '').toLowerCase() === String(session.name || '').toLowerCase() && getCycleInfoForDate(t.date, myCycleType).key === cKey);
+        if (!visits.length) return showToast('No unsubmitted visits in this cycle.', 'error');
+        const ci = getCycleInfoForDate(visits[0].date, myCycleType);
+        const tot = computeCycleTotals(visits);
+        const clmId = `CLM-${cKey}-${String(session.name || 'EMP').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6)}`;
+        state.tadaClaims = state.tadaClaims || [];
+        state.tadaClaims.unshift({
+          id: clmId,
+          employee: session.name,
+          cycleKey: cKey,
+          cycleLabel: ci.label,
+          visitIds: visits.map(v => v.id),
+          travelDays: tot.travelDays,
+          kmTotal: tot.kmTotal,
+          bizTotal: tot.bizTotal,
+          daTotal: tot.daTotal,
+          claimedTotal: tot.grandTotal,
+          receiptCount: tot.receiptCount,
+          deduction: 0,
+          directorRemark: '',
+          status: 'Submitted',
+          submittedAt: getIstParts().dateKey
+        });
+        visits.forEach(v => { v.claimId = clmId; });
+        saveState();
+        renderNavAndMain();
+        showToast(`Submitted ${ci.label} TA/DA claim (${formatINR(tot.grandTotal)}) to Director!`);
+        return;
+      }
+      const togClm = e.target.closest('.btn-toggle-claim');
+      if (togClm) {
+        const cid = togClm.dataset.toggleClaim;
+        if (expandedClaimIds.has(cid)) expandedClaimIds.delete(cid); else expandedClaimIds.add(cid);
+        renderNavAndMain();
+        return;
+      }
+      const viewRecBtn = e.target.closest('.btn-view-receipt');
+      if (viewRecBtn) {
+        const url = viewRecBtn.dataset.viewReceiptUrl || '';
+        const title = viewRecBtn.dataset.viewReceiptTitle || 'Receipt Proof';
+        const imgEl = document.getElementById('receiptViewerImg');
+        const tEl = document.getElementById('receiptViewerTitle');
+        const lnkEl = document.getElementById('receiptViewerOpenLink');
+        if (imgEl) imgEl.src = url;
+        if (tEl) tEl.textContent = title;
+        if (lnkEl) lnkEl.href = url;
+        openModal('receiptViewerModal');
+        return;
+      }
+      const clmApp = e.target.closest('.btn-claim-approve');
+      if (clmApp && session.role === 'owner') {
+        const clm = (state.tadaClaims || []).find(c => c.id === clmApp.dataset.claimApprove);
+        if (clm) {
+          clm.status = 'Approved';
+          (state.tourReports || []).forEach(v => { if ((clm.visitIds || []).includes(v.id)) v.status = 'Approved'; });
+          saveState(); renderNavAndMain();
+          showToast(`Approved ${clm.id} (${formatINR(clm.claimedTotal)}).`);
+        }
+        return;
+      }
+      const clmDed = e.target.closest('.btn-claim-deduct');
+      if (clmDed && session.role === 'owner') {
+        const clm = (state.tadaClaims || []).find(c => c.id === clmDed.dataset.claimDeduct);
+        if (clm) {
+          const dedRaw = prompt(`Enter deduction amount (₹) for ${clm.employee} (Claimed: ${formatINR(clm.claimedTotal)}):`, String(clm.deduction || 0));
+          if (dedRaw === null) return;
+          const ded = Math.max(0, Number(dedRaw) || 0);
+          const rem = prompt('Short remark for deduction (optional):', clm.directorRemark || '') || '';
+          clm.deduction = ded;
+          clm.directorRemark = rem.trim();
+          clm.status = 'Approved';
+          (state.tourReports || []).forEach(v => { if ((clm.visitIds || []).includes(v.id)) v.status = 'Approved'; });
+          saveState(); renderNavAndMain();
+          showToast(`Approved ${clm.id} with ₹${ded} deduction.`);
+        }
+        return;
+      }
+      const clmBack = e.target.closest('.btn-claim-sendback');
+      if (clmBack && session.role === 'owner') {
+        const clm = (state.tadaClaims || []).find(c => c.id === clmBack.dataset.claimSendback);
+        if (clm) {
+          const rem = prompt('Reason for sending back:', clm.directorRemark || 'Please attach missing receipt') || '';
+          clm.directorRemark = rem.trim();
+          clm.status = 'Sent Back';
+          (state.tourReports || []).forEach(v => { if ((clm.visitIds || []).includes(v.id)) delete v.claimId; });
+          saveState(); renderNavAndMain();
+          showToast(`Sent back ${clm.id} to ${clm.employee}.`);
+        }
+        return;
+      }
+      const clmPaid = e.target.closest('.btn-claim-paid');
+      if (clmPaid && session.role === 'owner') {
+        const clm = (state.tadaClaims || []).find(c => c.id === clmPaid.dataset.claimPaid);
+        if (clm) {
+          const mode = prompt('Payment mode (UPI / Bank / Cash):', 'UPI');
+          if (mode === null) return;
+          clm.status = 'Paid';
+          clm.paidMode = mode.trim() || 'UPI';
+          clm.paidDate = getIstParts().dateKey;
+          saveState(); renderNavAndMain();
+          showToast(`Marked ${clm.id} as Paid (${clm.paidMode})!`);
+        }
+        return;
+      }
+      const clmWa = e.target.closest('.btn-claim-wa');
+      if (clmWa && session.role === 'owner') {
+        openEmployeeWaForClaim(clmWa.dataset.claimWa);
+        return;
+      }
+      const prtClm = e.target.closest('.btn-print-claim');
+      if (prtClm) {
+        const clm = (state.tadaClaims || []).find(c => c.id === prtClm.dataset.printClaim);
+        if (clm) openA5ConsolidatedClaimVoucher(clm, false);
+        return;
+      }
       if (e.target.closest('#btnTogglePlannerForm')) { showPlannerForm = !showPlannerForm; renderNavAndMain(); return; }
       if (e.target.closest('#btnCancelPlannerForm')) { showPlannerForm = false; renderNavAndMain(); return; }
       if (e.target.closest('#btnPlanAddForDay')) { showPlannerForm = true; renderNavAndMain(); document.getElementById('plannerAddForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -8088,7 +8700,7 @@ Info: ${ex.url}`);
         state.gmailSettings.ownerEmail = val;
         saveState();
         renderNavAndMain();
-        showToast(val ? `Owner Gmail saved (${val})` : 'Owner Gmail cleared.');
+        showToast(val ? `Director Gmail saved (${val})` : 'Owner Gmail cleared.');
         return;
       }
       const gTplBtn = e.target.closest('.btn-gmail-tpl');
@@ -8874,7 +9486,7 @@ Info: ${ex.url}`);
         showPlannerForm = false;
         saveState();
         renderNavAndMain();
-        showToast(isPrivate ? 'Private Owner reminder saved.' : `Follow-up assigned to ${assignedTo} for ${formatDateIN(date)}.`);
+        showToast(isPrivate ? 'Private Director reminder saved.' : `Follow-up assigned to ${assignedTo} for ${formatDateIN(date)}.`);
         return;
       }
       if (e.target.id === 'addElectricianForm') {
@@ -8957,7 +9569,8 @@ Info: ${ex.url}`);
           return showToast('That mobile number is already assigned to another employee.', 'error');
         }
         state.teamUsers = state.teamUsers || [];
-        state.teamUsers.push({ id: 'u_' + Date.now(), name, role, pin, phone, active: true });
+        const tadaCycle = document.getElementById('newEmpTadaCycle')?.value || 'fortnightly';
+        state.teamUsers.push({ id: 'u_' + Date.now(), name, role, pin, phone, active: true, tadaCycle });
         if (role === 'sales') {
           state.employeeTargets = state.employeeTargets || [];
           state.employeeTargets.push({
@@ -9003,11 +9616,27 @@ Info: ${ex.url}`);
         });
         saveState();
         renderNavAndMain();
-        showToast('Leave application submitted for Owner approval!');
+        showToast('Leave application submitted for Director approval!');
         return;
       }
       if (e.target.id === 'tourVisitForm') {
         e.preventDefault();
+        if (tourReceiptUploading) return showToast('Please wait — receipt photo is still uploading.', 'error');
+        const travelModeVal = document.getElementById('tourTravelMode')?.value || 'Private Vehicle';
+        const isLodgeStay = document.getElementById('tourStayType')?.value === 'Yes';
+        const needsReceipt = travelModeVal === 'Bus' || travelModeVal === 'Train' || isLodgeStay;
+        let bypassPinUsed = '';
+        if (needsReceipt && pendingTourReceipts.length === 0) {
+          const enteredPin = (document.getElementById('tourBypassPin')?.value || '').trim();
+          const pinRec = (state.tadaBypassPins || []).find(p => !p.used && String(p.code) === enteredPin);
+          if (!pinRec) {
+            return showToast('Receipt photo is mandatory for Bus, Train, or Overnight Lodge — attach a photo or enter a valid 3-digit Director Bypass PIN.', 'error');
+          }
+          pinRec.used = true;
+          pinRec.usedBy = session.name;
+          pinRec.usedAt = new Date().toISOString().slice(0, 10);
+          bypassPinUsed = pinRec.code;
+        }
         const nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
         const fromPlace = (document.getElementById('tourFrom')?.value || '').trim();
         const toPlace = (document.getElementById('tourTo')?.value || '').trim();
@@ -9035,8 +9664,12 @@ Info: ${ex.url}`);
           followUp: document.getElementById('tourFollowUp').value,
           gps: document.getElementById('tourGps').value || `Check-In · ${nowStr}`,
           notes: document.getElementById('tourNotes').value.trim(),
+          receipts: [...pendingTourReceipts],
+          receiptWaCount: pendingTourReceipts.length,
+          bypassPinUsed,
           status: 'Pending Approval'
         };
+        pendingTourReceipts = [];
         state.tourReports.unshift(rec);
         // Permanent Visit Memory: link visit to existing dealer or auto-save new shop as a permanent Prospect Dealer
         const rawVisitedShop = (document.getElementById('tourDealer')?.value || '').trim();
@@ -9173,7 +9806,7 @@ Info: ${ex.url}`);
         status: 'Pending Approval'
       });
       saveState(); closeModal('dealerApplyModal'); e.target.reset(); renderNavAndMain();
-      showToast('Application submitted! Owner will review and activate your Dealer PIN.');
+      showToast('Application submitted! Director will review and activate your Dealer PIN.');
     });
 
     document.getElementById('approveDealerForm').addEventListener('submit', e => {
@@ -10010,6 +10643,8 @@ Info: ${ex.url}`);
         if (user.role !== 'owner') {
           user.role = newRole;
           user.active = newActive;
+          const cycEl = card.querySelector('.emp-fld-tadacycle');
+          if (cycEl) user.tadaCycle = cycEl.value || 'fortnightly';
         }
         if (session.role === 'owner' && user.role === 'owner') session.name = newName;
 
