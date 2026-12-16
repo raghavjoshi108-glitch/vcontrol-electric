@@ -422,7 +422,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.63</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.64</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -443,6 +443,10 @@
         <button id="btnSyncNow" type="button" title="Sync latest cloud data now" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/35 transition">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Sync Now</span>
+        </button>
+        <button id="btnHeaderGmail" type="button" title="Owner Gmail Hub" class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
+          <i data-lucide="mail" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Gmail</span>
         </button>
         <button id="btnHeaderNewOrder" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -482,7 +486,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.63</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.64</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1302,6 +1306,9 @@
     let waInboxTableReady = true;
     let waRealtimeChannel = null;
     let waCustomContacts = {};
+    let gmailToDraft = '';
+    let gmailSubjectDraft = '';
+    let gmailBodyDraft = '';
     const GREET_TEMPLATES = {
       'Sankranti': 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC (Nakshatra Marketing), {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.',
       'Ugadi': 'Happy Ugadi & Gudi Padwa, {name}! Wishing you and your family health, growth, and success from V-CONTROL ELECTRIC.',
@@ -1346,6 +1353,7 @@
         { id: 'inventory', label: 'Godown Stock', short: 'Stock', icon: 'package' },
         { id: 'targets', label: 'Employees', short: 'Employees', icon: 'user-cog' },
         { id: 'waInbox', label: 'WA Inbox', short: 'WA Inbox', icon: 'message-circle' },
+        { id: 'gmailHub', label: 'Gmail', short: 'Gmail', icon: 'mail' },
         { id: 'greetings', label: 'Festival Greetings', short: 'Greetings', icon: 'send' },
         { id: 'growth', label: 'Offers, Service & PINs', short: 'Offers/PINs', icon: 'sparkles' }
       ],
@@ -1389,6 +1397,8 @@
             if (!Array.isArray(parsed.tourReports)) parsed.tourReports = JSON.parse(JSON.stringify(DEFAULT_STATE.tourReports));
             if (!Array.isArray(parsed.leaveRequests)) parsed.leaveRequests = JSON.parse(JSON.stringify(DEFAULT_STATE.leaveRequests));
             if (!Array.isArray(parsed.broadcastTemplates)) parsed.broadcastTemplates = JSON.parse(JSON.stringify(DEFAULT_STATE.broadcastTemplates));
+            if (!parsed.gmailSettings || typeof parsed.gmailSettings !== 'object') parsed.gmailSettings = { ownerEmail: '' };
+            if (!Array.isArray(parsed.gmailContacts)) parsed.gmailContacts = [];
             return parsed;
           }
         }
@@ -1569,6 +1579,7 @@
       document.getElementById('headerSubtitle').textContent = subtitles[session.role];
 
       const canOrder = session.role === 'owner' || session.role === 'accounts' || session.role === 'sales';
+      document.getElementById('btnHeaderGmail')?.classList.toggle('hidden', session.role !== 'owner');
       document.getElementById('btnHeaderNewOrder').classList.toggle('hidden', !canOrder);
       document.getElementById('btnOpenSettingsModal').classList.toggle('hidden', session.role !== 'owner' && session.role !== 'accounts');
       document.getElementById('loginBtnLabel').textContent = session.role === 'public' ? 'Staff / Dealer Login' : `${session.name.split(' ')[0]} (Switch)`;
@@ -1924,6 +1935,7 @@
       else if (currentTab === 'targets') main.innerHTML = renderTargetsScoreboard(session.role === 'owner');
       else if (currentTab === 'leaves' && (session.role === 'sales' || session.role === 'owner')) main.innerHTML = viewLeavesPanel(session.role === 'owner');
       else if (currentTab === 'waInbox' && (session.role === 'owner' || session.role === 'accounts')) main.innerHTML = viewWaInbox();
+      else if (currentTab === 'gmailHub' && session.role === 'owner') main.innerHTML = viewOwnerGmailHub();
       else if (currentTab === 'greetings' && session.role === 'owner') main.innerHTML = viewOwnerGreetings();
       else if (currentTab === 'growth' && session.role === 'owner') main.innerHTML = viewOwnerGrowthAndService();
       else if (currentTab === 'tourVisits') main.innerHTML = viewTourVisitsPanel(session.role === 'owner');
@@ -4044,6 +4056,210 @@
       `;
     }
 
+    // ==================== OWNER GMAIL HUB & 1-TAP APP LAUNCHER (v2.64) ====================
+    function getOwnerGmailBaseUrl(hashPath = '#inbox') {
+      const em = String(state.gmailSettings?.ownerEmail || '').trim();
+      if (em) return `https://mail.google.com/mail/?authuser=${encodeURIComponent(em)}${hashPath}`;
+      return `https://mail.google.com/mail/u/0/${hashPath}`;
+    }
+
+    function buildGmailComposeUrl(to, subject, body) {
+      const em = String(state.gmailSettings?.ownerEmail || '').trim();
+      const params = new URLSearchParams({ view: 'cm', fs: '1' });
+      if (em) params.set('authuser', em);
+      if (to) params.set('to', to);
+      if (subject) params.set('su', subject);
+      if (body) params.set('body', body);
+      return `https://mail.google.com/mail/?${params.toString()}`;
+    }
+
+    function buildMailtoUrl(to, subject, body) {
+      const q = [];
+      if (subject) q.push('subject=' + encodeURIComponent(subject));
+      if (body) q.push('body=' + encodeURIComponent(body));
+      return `mailto:${encodeURIComponent(to || '')}${q.length ? '?' + q.join('&') : ''}`;
+    }
+
+    function getGmailBusinessTemplates() {
+      const totalDue = (state.dealers || []).reduce((s, d) => s + (Number(d.due) || 0), 0);
+      const overdueCnt = (state.dealers || []).filter(d => Number(d.aging) > 30 && Number(d.due) > 0).length;
+      const stockVal = (state.inventory || []).reduce((s, i) => s + ((Number(i.stock) || 0) * (Number(i.cost) || 0)), 0);
+      const upi = state.settings?.upiId || 'vcontrol.nakshatra@sbi';
+      const helpline = state.settings?.helpline || '+91 9886015571';
+      return [
+        {
+          id: 'pay_remind',
+          label: 'Payment Reminder',
+          subject: 'Payment Reminder — V-CONTROL ELECTRIC',
+          body: `Namaskara,\n\nThis is a gentle reminder from V-CONTROL ELECTRIC regarding your pending ledger balance.\n\nKindly arrange payment via UPI (${upi}) or NEFT/RTGS and share the UTR reference for immediate ledger update.\n\nRegards,\nV-CONTROL ELECTRIC\nHelpline: ${helpline}`
+        },
+        {
+          id: 'dispatch_lr',
+          label: 'Order & Dispatch LR',
+          subject: 'Order Dispatched & LR Details — V-CONTROL ELECTRIC',
+          body: `Namaskara,\n\nYour V-CONTROL ELECTRIC order has been packed and dispatched from our Kalaburagi godown.\n\nTransporter: \nLR / Waybill No.: \nCartons: \n\nPlease confirm once received safely.\n\nRegards,\nV-CONTROL ELECTRIC\nHelpline: ${helpline}`
+        },
+        {
+          id: 'ca_tally',
+          label: 'CA / Tally Summary',
+          subject: 'V-CONTROL ELECTRIC — Monthly Receivables & Stock Summary',
+          body: `Hello,\n\nSharing the latest V-CONTROL ELECTRIC snapshot for GST / Tally review:\n\n- Total Dealer Receivables: ${formatINR(totalDue)} (${overdueCnt} dealer(s) > 30 days)\n- Current Warehouse Stock Value: ${formatINR(stockVal)} (${(state.inventory || []).length} SKUs)\n- Active Dealers: ${(state.dealers || []).length}\n\nPlease find the exported Tally CSV attached.\n\nRegards,\nV-CONTROL ELECTRIC`
+        },
+        {
+          id: 'supplier_po',
+          label: 'Supplier Inquiry / PO',
+          subject: 'Purchase Order / Rate Inquiry — V-CONTROL ELECTRIC',
+          body: `Hello,\n\nPlease share your best dealer/distributor pricing, GST details, and earliest dispatch timeline for our upcoming V-CONTROL ELECTRIC requirement:\n\n1. Item / Model: \n2. Quantity: \n3. Delivery Location: Kalaburagi, Karnataka\n\nRegards,\nV-CONTROL ELECTRIC\nPhone: ${helpline}`
+        },
+        {
+          id: 'dealer_welcome',
+          label: 'Dealer Onboarding',
+          subject: 'Welcome to V-CONTROL ELECTRIC Dealer Network',
+          body: `Namaskara,\n\nWelcome to the V-CONTROL ELECTRIC authorized dealer network!\n\nYou can track your orders, offers, and ledger directly on our app: https://app.vcontrol.in\n\nFor orders or service support, reach us anytime at ${helpline}.\n\nRegards,\nV-CONTROL ELECTRIC`
+        }
+      ];
+    }
+
+    function viewOwnerGmailHub() {
+      if (!state.gmailSettings || typeof state.gmailSettings !== 'object') state.gmailSettings = { ownerEmail: '' };
+      if (!Array.isArray(state.gmailContacts)) state.gmailContacts = [];
+      const ownerEmail = state.gmailSettings.ownerEmail || '';
+      const contacts = state.gmailContacts;
+      const templates = getGmailBusinessTemplates();
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="mail" class="w-5 h-5 text-rose-400"></i> Owner Gmail Hub
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35">Owner Only</span>
+            </h2>
+            <p class="text-xs text-slate-400">1-tap Gmail app launcher, pre-filled V-CONTROL ELECTRIC email templates &amp; synced business email directory</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="${esc(getOwnerGmailBaseUrl('#inbox'))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-400 text-white shadow-sm">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Gmail App ↗
+            </a>
+            <a href="${esc(getOwnerGmailBaseUrl('#search/V-CONTROL'))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">
+              Search V-CONTROL ↗
+            </a>
+            <a href="${esc(getOwnerGmailBaseUrl('#sent'))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+              Sent ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Owner Default Gmail Account -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-amber-500/30">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-amber-300 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Linked Owner Gmail Account</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Optional: save your business Gmail so 1-tap links always open the right Google account</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input id="ownerGmailAddrInput" type="email" value="${esc(ownerEmail)}" placeholder="owner@gmail.com" class="flex-1 sm:w-64 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <button type="button" id="btnSaveOwnerGmail" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shrink-0">Save</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Quick-Compose Business Email -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="send" class="w-4 h-4 text-amber-400"></i> Quick-Compose Business Email</h3>
+                <p class="text-[11px] text-slate-400">Pick a template or saved contact, then open pre-filled in Gmail</p>
+              </div>
+              <button type="button" id="btnClearGmailDraft" class="text-[11px] font-semibold text-slate-400 hover:text-white">Clear</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Templates:</span>
+              ${templates.map(t => `<button type="button" data-gmail-tpl="${esc(t.id)}" class="btn-gmail-tpl px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">${esc(t.label)}</button>`).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">To (Email Address)</label>
+                <input id="gmailToInput" type="email" value="${esc(gmailToDraft)}" placeholder="recipient@example.com" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Pick Saved Contact</label>
+                <select id="gmailContactPicker" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                  <option value="">-- Choose saved email --</option>
+                  ${contacts.map(c => `<option value="${esc(c.email)}">${esc(c.name)} (${esc(c.tag || 'Business')}) — ${esc(c.email)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Subject</label>
+              <input id="gmailSubjectInput" type="text" value="${esc(gmailSubjectDraft)}" placeholder="Subject line..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Message Body</label>
+              <textarea id="gmailBodyInput" rows="6" placeholder="Write your email or tap a template above..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 leading-relaxed">${esc(gmailBodyDraft)}</textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" id="btnGmailComposeWeb" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-400 text-white">
+                <i data-lucide="mail" class="w-3.5 h-3.5"></i> Open in Gmail ↗
+              </button>
+              <button type="button" id="btnGmailComposeMailto" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">
+                Phone Mail App ↗
+              </button>
+              <button type="button" id="btnGmailCopyDraft" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+                Copy Text
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Saved Business Email Directory -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="book-user" class="w-4 h-4 text-sky-400"></i> Business Email Directory</h3>
+              <p class="text-[11px] text-slate-400">Save CA, suppliers, bank, and dealer emails (auto-synced to cloud)</p>
+            </div>
+
+            <form id="addGmailContactForm" class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="newGmailName" type="text" required placeholder="Contact Name (e.g. CA Office)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <select id="newGmailTag" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  <option value="CA / Auditor">CA / Auditor</option>
+                  <option value="Supplier">Supplier</option>
+                  <option value="Dealer">Dealer</option>
+                  <option value="Bank / Finance">Bank / Finance</option>
+                  <option value="Team / Staff">Team / Staff</option>
+                </select>
+              </div>
+              <div class="flex gap-2">
+                <input id="newGmailEmail" type="email" required placeholder="email@domain.com" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <button type="submit" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shrink-0">+ Save</button>
+              </div>
+            </form>
+
+            <div class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+              ${contacts.length ? contacts.map(c => `
+                <div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <p class="text-xs font-bold text-white truncate">${esc(c.name)}</p>
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">${esc(c.tag || 'Business')}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-mono truncate mt-0.5">${esc(c.email)}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-gmail-pick="${esc(c.email)}" class="btn-gmail-pick px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Email</button>
+                    <button type="button" data-gmail-del="${esc(c.id)}" class="btn-gmail-del px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300">✕</button>
+                  </div>
+                </div>
+              `).join('') : '<p class="text-xs text-slate-400 text-center py-6">No business emails saved yet. Add your CA, suppliers, or key dealers above.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function viewOwnerGreetings() {
       const allCustomers = state.dealers || [];
       const q = greetSearchQuery.trim().toLowerCase();
@@ -5365,6 +5581,9 @@
       closeModal('playerModal');
     });
 
+    document.getElementById('btnHeaderGmail')?.addEventListener('click', () => {
+      if (session.role === 'owner') setTab('gmailHub');
+    });
     document.getElementById('btnHeaderNewOrder').addEventListener('click', openOrderModal);
     document.getElementById('btnOpenSettingsModal').addEventListener('click', () => {
       document.getElementById('setHelpline').value = state.settings.helpline;
@@ -5383,6 +5602,12 @@
     document.getElementById('orderGstPct')?.addEventListener('input', updateOrderPreview);
 
     document.body.addEventListener('change', e => {
+      if (e.target.id === 'gmailContactPicker' && e.target.value) {
+        gmailToDraft = e.target.value;
+        const toInp = document.getElementById('gmailToInput');
+        if (toInp) toInp.value = gmailToDraft;
+        return;
+      }
       if (e.target.id === 'greetSavedTplSelect') {
         greetActiveTplId = e.target.value;
         if (greetActiveTplId !== '__custom') {
@@ -5490,6 +5715,9 @@
       if (e.target.id === 'waComposerInput') {
         waDraftText = e.target.value;
       }
+      if (e.target.id === 'gmailToInput') { gmailToDraft = e.target.value; }
+      if (e.target.id === 'gmailSubjectInput') { gmailSubjectDraft = e.target.value; }
+      if (e.target.id === 'gmailBodyInput') { gmailBodyDraft = e.target.value; }
     });
 
     document.body.addEventListener('click', e => {
@@ -5782,6 +6010,77 @@
         return;
       }
       if (e.target.closest('#btnWaBackThreads')) { waActivePhone = ''; renderNavAndMain(); return; }
+      if (e.target.closest('#btnSaveOwnerGmail')) {
+        if (session.role !== 'owner') return;
+        const val = (document.getElementById('ownerGmailAddrInput')?.value || '').trim();
+        state.gmailSettings = state.gmailSettings || {};
+        state.gmailSettings.ownerEmail = val;
+        saveState();
+        renderNavAndMain();
+        showToast(val ? `Owner Gmail saved (${val})` : 'Owner Gmail cleared.');
+        return;
+      }
+      const gTplBtn = e.target.closest('.btn-gmail-tpl');
+      if (gTplBtn) {
+        const tpl = getGmailBusinessTemplates().find(t => t.id === gTplBtn.dataset.gmailTpl);
+        if (tpl) {
+          gmailSubjectDraft = tpl.subject;
+          gmailBodyDraft = tpl.body;
+          const sEl = document.getElementById('gmailSubjectInput');
+          const bEl = document.getElementById('gmailBodyInput');
+          if (sEl) sEl.value = gmailSubjectDraft;
+          if (bEl) bEl.value = gmailBodyDraft;
+          showToast(`Loaded "${tpl.label}" template.`);
+        }
+        return;
+      }
+      if (e.target.closest('#btnClearGmailDraft')) {
+        gmailToDraft = '';
+        gmailSubjectDraft = '';
+        gmailBodyDraft = '';
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnGmailComposeWeb')) {
+        const to = (document.getElementById('gmailToInput')?.value || gmailToDraft || '').trim();
+        const su = (document.getElementById('gmailSubjectInput')?.value || gmailSubjectDraft || '').trim();
+        const bd = (document.getElementById('gmailBodyInput')?.value || gmailBodyDraft || '').trim();
+        window.open(buildGmailComposeUrl(to, su, bd), '_blank', 'noopener');
+        return;
+      }
+      if (e.target.closest('#btnGmailComposeMailto')) {
+        const to = (document.getElementById('gmailToInput')?.value || gmailToDraft || '').trim();
+        const su = (document.getElementById('gmailSubjectInput')?.value || gmailSubjectDraft || '').trim();
+        const bd = (document.getElementById('gmailBodyInput')?.value || gmailBodyDraft || '').trim();
+        window.location.href = buildMailtoUrl(to, su, bd);
+        return;
+      }
+      if (e.target.closest('#btnGmailCopyDraft')) {
+        const su = (document.getElementById('gmailSubjectInput')?.value || gmailSubjectDraft || '').trim();
+        const bd = (document.getElementById('gmailBodyInput')?.value || gmailBodyDraft || '').trim();
+        if (!su && !bd) return showToast('Nothing to copy yet.', 'error');
+        copyText((su ? `Subject: ${su}
+
+` : '') + bd, 'Email text copied!');
+        return;
+      }
+      const gPickBtn = e.target.closest('.btn-gmail-pick');
+      if (gPickBtn) {
+        gmailToDraft = gPickBtn.dataset.gmailPick || '';
+        const toEl = document.getElementById('gmailToInput');
+        if (toEl) { toEl.value = gmailToDraft; toEl.focus(); }
+        showToast(`Selected ${gmailToDraft}`);
+        return;
+      }
+      const gDelBtn = e.target.closest('.btn-gmail-del');
+      if (gDelBtn) {
+        if (session.role !== 'owner') return;
+        state.gmailContacts = (state.gmailContacts || []).filter(c => c.id !== gDelBtn.dataset.gmailDel);
+        saveState();
+        renderNavAndMain();
+        showToast('Email contact removed.');
+        return;
+      }
       if (e.target.closest('#btnRefreshWaInbox')) { loadWaMessages(false); return; }
       const empWaBtn = e.target.closest('.btn-emp-wa-chat');
       if (empWaBtn) {
@@ -6418,6 +6717,20 @@
         });
         dealerCart = {}; dealerCheckoutMode = false; saveState(); setTab('dealerTrack');
         showToast(`Payment (${payRef}) recorded & Order placed!`);
+        return;
+      }
+      if (e.target.id === 'addGmailContactForm') {
+        e.preventDefault();
+        if (session.role !== 'owner') return;
+        const name = (document.getElementById('newGmailName')?.value || '').trim();
+        const tag = (document.getElementById('newGmailTag')?.value || 'Business').trim();
+        const email = (document.getElementById('newGmailEmail')?.value || '').trim();
+        if (!name || !email) return showToast('Enter both name and email address.', 'error');
+        state.gmailContacts = state.gmailContacts || [];
+        state.gmailContacts.unshift({ id: 'gm_' + Date.now(), name, tag, email });
+        saveState();
+        renderNavAndMain();
+        showToast(`Saved "${name}" to Gmail Directory.`);
         return;
       }
       if (e.target.id === 'addEmployeeForm') {
