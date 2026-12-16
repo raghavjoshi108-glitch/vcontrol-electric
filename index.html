@@ -422,7 +422,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.68</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.70</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -486,8 +486,8 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.68</span></h3>
-          <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.70</span></h3>
+          <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -501,10 +501,10 @@
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-medium text-slate-300">Password (Owner/Accounts) or 6-Digit PIN</label>
+            <label class="block text-xs font-medium text-slate-300">Password (Owner/Accounts) or Security PIN (e.g. NM123V)</label>
             <button id="btnTogglePinVis" type="button" class="text-[11px] text-amber-400 hover:text-amber-300 font-semibold">Show</button>
           </div>
-          <input id="pinInput" type="password" maxlength="32" required placeholder="Enter Password or 6-Digit PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-wider text-amber-300 focus:outline-none focus:border-amber-400" />
+          <input id="pinInput" type="password" maxlength="32" required placeholder="Password or PIN (e.g. NM123V)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-wider text-amber-300 focus:outline-none focus:border-amber-400" />
         </div>
         <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Unlock Portal</button>
         <p class="text-[11px] text-slate-400 text-center">Protected by 5-attempt / 15-minute lockout</p>
@@ -596,9 +596,15 @@
             <input id="appTransport" type="text" placeholder="e.g. VRL / SRS / Local" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Full Shop Address *</label>
-          <textarea id="appAddress" rows="2" required placeholder="Shop No., Market Road, Pincode..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Full Shop Address *</label>
+            <textarea id="appAddress" rows="2" required placeholder="Shop No., Building, Market Road, Landmark..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">6-Digit Pincode *</label>
+            <input id="appPincode" type="text" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" required placeholder="e.g. 585101" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-white" />
+          </div>
         </div>
         <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
           <label class="block text-xs font-semibold text-amber-300">Authorized Pump Brands (Select all that apply)</label>
@@ -647,8 +653,8 @@
             <input id="approveLimit" type="number" min="0" value="50000" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Dealer 6-Digit Login PIN</label>
-            <input id="approvePin" type="text" inputmode="numeric" maxlength="6" required placeholder="e.g. 482917" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-300" />
+            <label class="block text-xs font-medium text-slate-300 mb-1">Dealer Security PIN (NM123V)</label>
+            <input id="approvePin" type="text" maxlength="6" required placeholder="e.g. NM482V" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono uppercase text-amber-300" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -707,6 +713,16 @@
             <datalist id="dealerVillageList"></datalist>
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Full Shop Address (Building, Road, Landmark)</label>
+            <textarea id="dealerAddress" rows="2" placeholder="Shop No., Building, Market Road, Landmark..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">6-Digit Pincode</label>
+            <input id="dealerPincode" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 585101" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-300" />
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
           <div>
             <div class="flex items-center justify-between gap-1 mb-1">
@@ -738,8 +754,11 @@
             <select id="dealerAssignedTo" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Dealer 6-Digit Login PIN</label>
-            <input id="dealerPin" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 482917" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-300" />
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label class="block text-xs font-medium text-slate-300">Dealer Security PIN (NM123V)</label>
+              <button type="button" id="btnGenDealerPin" class="text-[10px] font-bold text-amber-300 hover:text-amber-200">New PIN ↻</button>
+            </div>
+            <input id="dealerPin" type="text" maxlength="6" placeholder="e.g. NM482V" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono uppercase text-amber-300" />
           </div>
         </div>
         <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
@@ -1843,6 +1862,19 @@
         filledFields.push(locMatch.taluk ? 'District & Taluk' : 'District');
       }
 
+      const pinMatch = (addrLine + ' ' + txtNoGstin).match(/\b([1-9]\d{5})\b/);
+      const pinEl = document.getElementById('dealerPincode');
+      if (pinMatch && pinEl) {
+        pinEl.value = pinMatch[1];
+        filledFields.push('Pincode');
+      }
+
+      const addrEl = document.getElementById('dealerAddress');
+      if (addrEl && addrLine) {
+        addrEl.value = addrLine.replace(/\s+/g, ' ').trim();
+        filledFields.push('Full Address');
+      }
+
       const cityEl = document.getElementById('dealerCity');
       if (cityEl) {
         const stCode = locMatch.district
@@ -2140,27 +2172,40 @@
       return s.length >= 8 && /[A-Za-z]/.test(s) && /[0-9]/.test(s);
     }
 
+    function normalizePinByRole(role, secret) {
+      const s = String(secret || '').trim();
+      if (role === 'owner' || role === 'accounts') return s;
+      return s.toUpperCase();
+    }
+
     function validateRoleCredential(role, secret) {
       const s = String(secret || '').trim();
       if (role === 'owner' || role === 'accounts') {
         if (!isStrongPassword(s)) return 'Owner & Accounts require a strong password (8+ chars with letters & numbers).';
         return '';
       }
-      if (!/^\d{6}$/.test(s)) return 'Sales, Service & Dealer accounts require a 6-digit numeric PIN.';
-      if (isWeakPin(s)) return 'PIN is too easy to guess (avoid repeated or 123456 patterns).';
+      const up = s.toUpperCase();
+      if (!/^[A-Z]{2}\d{3}[A-Z]$/.test(up)) {
+        return 'Security PIN must be 6 characters: 2 letters + 3 digits + 1 letter (e.g. NM482V).';
+      }
       return '';
     }
 
     function generateStrong6Pin() {
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // skips confusing I and O
       const used = new Set([
-        ...(state.teamUsers || []).map(u => String(u.pin || '')),
-        ...(state.dealers || []).map(d => String(d.pin || ''))
+        ...(state.teamUsers || []).map(u => String(u.pin || '').toUpperCase()),
+        ...(state.dealers || []).map(d => String(d.pin || '').toUpperCase())
       ]);
-      for (let k = 0; k < 50; k++) {
-        const cand = String(Math.floor(100000 + Math.random() * 900000));
-        if (!isWeakPin(cand) && !used.has(cand)) return cand;
+      for (let k = 0; k < 80; k++) {
+        const num = Math.floor(100 + Math.random() * 900);
+        const numStr = String(num);
+        if (/^(\d)\1{2}$/.test(numStr) || numStr === '123' || numStr === '321') continue;
+        const tail = letters[Math.floor(Math.random() * letters.length)];
+        const cand = `NM${numStr}${tail}`;
+        if (!used.has(cand)) return cand;
       }
-      return String(Math.floor(200000 + Math.random() * 799999));
+      return `NM${Math.floor(200 + Math.random() * 799)}V`;
     }
 
     function getLoginLockState() {
@@ -2226,9 +2271,13 @@
         return false;
       }
 
-      // Match staff: require matching 10-digit mobile whenever phone is set on account
+      // Match staff: exact match for Owner/Accounts passwords; case-insensitive for Sales/Service PINs
       const staff = (state.teamUsers || []).find(u => {
-        if (u.pin !== clean) return false;
+        const isPwRole = u.role === 'owner' || u.role === 'accounts';
+        const pinOk = isPwRole
+          ? (String(u.pin || '') === clean)
+          : (String(u.pin || '').toUpperCase() === clean.toUpperCase());
+        if (!pinOk) return false;
         const uMob = normPhone10(u.phone);
         if (uMob.length === 10) return uMob === mobile10;
         return true; // legacy account without phone set yet (smooth upgrade)
@@ -2254,9 +2303,9 @@
         return true;
       }
 
-      // Match dealer: require matching 10-digit mobile whenever phone is set
+      // Match dealer: case-insensitive alphanumeric PIN (legacy numeric PINs also continue working)
       const dealer = (state.dealers || []).find(d => {
-        if (d.pin !== clean) return false;
+        if (String(d.pin || '').toUpperCase() !== clean.toUpperCase()) return false;
         const dMob = normPhone10(d.phone);
         if (dMob.length === 10) return dMob === mobile10;
         return true;
@@ -2733,7 +2782,8 @@
                       <p class="font-bold text-white text-sm leading-snug">${esc(d.name)}</p>
                       ${getDealerStatus(d) !== 'active' ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${getDealerStatus(d) === 'prospect' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35' : 'bg-slate-700 text-slate-300 border border-slate-600'}">${esc(getDealerStatus(d))}</span>` : ''}
                     </div>
-                    <p class="text-xs text-slate-400 mt-0.5">${esc(d.city)} · ${esc(d.phone)}${d.gstin ? ' · ' + esc(d.gstin) : ''}</p>
+                    <p class="text-xs text-slate-400 mt-0.5">${esc(d.city)}${d.pincode ? ' - ' + esc(d.pincode) : ''} · ${esc(d.phone)}${d.gstin ? ' · ' + esc(d.gstin) : ''}</p>
+                    ${d.address ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${esc(d.address)}</p>` : ''}
                   </div>
                   <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${over ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300'}">${d.aging}d</span>
                 </div>
@@ -2788,7 +2838,8 @@
                           <p class="font-semibold text-white">${esc(d.name)}</p>
                           ${getDealerStatus(d) !== 'active' ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${getDealerStatus(d) === 'prospect' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35' : 'bg-slate-700 text-slate-300 border border-slate-600'}">${esc(getDealerStatus(d))}</span>` : ''}
                         </div>
-                        <p class="text-xs text-slate-400">${esc(d.city)} · ${esc(d.phone)} ${d.gstin ? '· ' + esc(d.gstin) : ''}</p>
+                        <p class="text-xs text-slate-400">${esc(d.city)}${d.pincode ? ' - ' + esc(d.pincode) : ''} · ${esc(d.phone)} ${d.gstin ? '· ' + esc(d.gstin) : ''}</p>
+                        ${d.address ? `<p class="text-[11px] text-slate-400 truncate max-w-md">${esc(d.address)}</p>` : ''}
                         <p class="text-[11px] text-sky-300 mt-0.5">Exec: <strong>${esc(d.assignedTo || 'Unassigned')}</strong> · Transport: ${esc(d.transporter || '-')}${Number(d.discountPct) > 0 ? ' · <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">' + d.discountPct + '% OFF</span>' : ''}${isOwner ? ' · PIN: <span class="font-mono text-amber-300">' + esc(d.pin) + '</span>' : ''}</p>
                         ${renderPumpBadges(d)}
                       </td>
@@ -2992,6 +3043,16 @@
                 ` : `<input id="prosExec" type="text" readonly value="${esc(session.name)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300" />`}
               </div>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] text-slate-400 mb-1">Full Shop Address (Optional)</label>
+                <input id="prosAddress" type="text" placeholder="Shop No., Market Road, Landmark..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">6-Digit Pincode</label>
+                <input id="prosPincode" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 585101" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-amber-300" />
+              </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Pump Brands Sold (Optional)</label>
@@ -3025,7 +3086,8 @@
                         <span class="text-[10px] text-amber-300 font-semibold">${esc(d._district)}${d._taluk ? ' · ' + esc(d._taluk) : ''}</span>
                       </div>
                       <h4 class="text-sm font-bold text-white mt-1 truncate">${esc(d.name)}</h4>
-                      <p class="text-xs text-slate-400">${d.proprietor ? esc(d.proprietor) + ' · ' : ''}${esc(d.phone || 'No Phone')} · ${esc(d.city || '')}</p>
+                      <p class="text-xs text-slate-400">${d.proprietor ? esc(d.proprietor) + ' · ' : ''}${esc(d.phone || 'No Phone')} · ${esc(d.city || '')}${d.pincode ? ' - ' + esc(d.pincode) : ''}</p>
+                      ${d.address ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${esc(d.address)}</p>` : ''}
                     </div>
                   </div>
                   <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] space-y-1">
@@ -3381,7 +3443,8 @@
           <div>
             <p class="text-[9px] font-bold uppercase text-slate-500">Dealer</p>
             <p class="font-bold text-slate-900">${esc(o.dealerName)}</p>
-            ${dealer.city ? `<p class="text-slate-600">${esc(dealer.city)} · ${esc(dealer.phone || '')}</p>` : ''}
+            ${dealer.address ? `<p class="text-slate-600">${esc(dealer.address)}</p>` : ''}
+            ${dealer.city ? `<p class="text-slate-600">${esc(dealer.city)}${dealer.pincode ? ' - ' + esc(dealer.pincode) : ''} · ${esc(dealer.phone || '')}</p>` : ''}
             ${dealer.gstin ? `<p class="text-slate-600">GSTIN: ${esc(dealer.gstin)}</p>` : ''}
           </div>
           <div class="text-right">
@@ -4241,8 +4304,8 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">6-Digit PIN / Accounts Password *</label>
-                <input id="newEmpPin" type="text" required minlength="6" placeholder="6-digit PIN (or 8+ pw for Accounts)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-mono" />
+                <label class="block text-[11px] text-slate-400 mb-1">Security PIN (NM123V) / Accounts Password *</label>
+                <input id="newEmpPin" type="text" required minlength="6" placeholder="e.g. NM482V (or 8+ pw for Accounts)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-mono" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">10-Digit Mobile (Login ID) *</label>
@@ -4337,7 +4400,7 @@
                       <input type="text" value="${esc(u.name)}" class="emp-fld-name w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
                     </div>
                     <div>
-                      <label class="block text-[10px] text-slate-400 mb-0.5">${(u.role === 'owner' || u.role === 'accounts') ? 'Password (8+ A-Z & 0-9)' : '6-Digit Login PIN'}</label>
+                      <label class="block text-[10px] text-slate-400 mb-0.5">${(u.role === 'owner' || u.role === 'accounts') ? 'Password (8+ A-Z & 0-9)' : 'Security PIN (NM123V)'}</label>
                       <input type="text" value="${esc(u.pin)}" class="emp-fld-pin w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono font-bold text-amber-300" />
                     </div>
                     <div>
@@ -6927,6 +6990,10 @@
         if (spFb) { spFb.className = 'text-[10px] text-slate-400 leading-snug'; spFb.textContent = 'Tip: Paste once → all top boxes fill automatically.'; }
         document.getElementById('dealerPhone').value = d.phone || '';
         document.getElementById('dealerCity').value = d.city || '';
+        const addrEditEl = document.getElementById('dealerAddress');
+        if (addrEditEl) addrEditEl.value = d.address || '';
+        const pinEditEl = document.getElementById('dealerPincode');
+        if (pinEditEl) pinEditEl.value = d.pincode || '';
         document.getElementById('dealerGstin').value = d.gstin || '';
         document.getElementById('dealerTransport').value = d.transporter || '';
         populateExecDropdown('dealerAssignedTo', d.assignedTo || 'Suresh');
@@ -7949,6 +8016,8 @@ Info: ${ex.url}`);
         const statusVal = (document.getElementById('prosStatus')?.value || 'prospect').trim();
         const prop = (document.getElementById('prosProp')?.value || '').trim();
         const execName = (document.getElementById('prosExec')?.value || session.name).trim();
+        const address = (document.getElementById('prosAddress')?.value || '').trim();
+        const pincode = (document.getElementById('prosPincode')?.value || '').replace(/\D/g, '').slice(0, 6);
         const pumps = (document.getElementById('prosPumps')?.value || '').trim();
         const note = (document.getElementById('prosNote')?.value || '').trim();
         if (!firm || !phone) return showToast('Enter shop name and mobile number.', 'error');
@@ -7964,6 +8033,8 @@ Info: ${ex.url}`);
           district: dist,
           taluk,
           city: cityLabel,
+          address,
+          pincode,
           phone,
           gstin: '',
           transporter: '',
@@ -8035,7 +8106,7 @@ Info: ${ex.url}`);
         if (session.role !== 'owner') return;
         const name = document.getElementById('newEmpName')?.value.trim();
         const role = document.getElementById('newEmpRole')?.value || 'sales';
-        const pin = document.getElementById('newEmpPin')?.value.trim();
+        const pin = normalizePinByRole(role, document.getElementById('newEmpPin')?.value.trim());
         const phone = document.getElementById('newEmpPhone')?.value.trim() || '';
         const region = document.getElementById('newEmpRegion')?.value.trim() || 'Kalaburagi District';
         const workDays = Math.max(1, Number(document.getElementById('newEmpWorkDays')?.value) || 26);
@@ -8259,6 +8330,7 @@ Info: ${ex.url}`);
         gstin: document.getElementById('appGstin').value.trim().toUpperCase(),
         transporter: document.getElementById('appTransport').value.trim(),
         address: document.getElementById('appAddress').value.trim(),
+        pincode: (document.getElementById('appPincode')?.value || '').replace(/\D/g, '').slice(0, 6),
         pumpBrands: Array.from(document.querySelectorAll('.app-pump-cb:checked')).map(cb => cb.value),
         otherPumps: (document.getElementById('appOtherPumps')?.value || '').trim(),
         status: 'Pending Approval'
@@ -8274,12 +8346,15 @@ Info: ${ex.url}`);
       if (!req) return;
       const assignedTo = document.getElementById('approveAssignedTo').value;
       const limit = Math.max(0, Number(document.getElementById('approveLimit').value) || 0);
-      const pin = document.getElementById('approvePin').value.trim() || generateStrong6Pin();
+      const pin = normalizePinByRole('dealer', document.getElementById('approvePin').value.trim() || generateStrong6Pin());
       const pinErr = validateRoleCredential('dealer', pin);
       if (pinErr) return showToast(pinErr, 'error');
 
+      const reqLoc = inferDistrictAndTalukFromText(`${req.address || ''} ${req.city || ''}`);
       state.dealers.unshift({
-        id: 'd' + Date.now(), name: req.firm, proprietor: req.proprietor, city: req.city,
+        id: 'd' + Date.now(), name: req.firm, proprietor: req.proprietor, dealerStatus: 'active',
+        district: reqLoc.district || '', taluk: reqLoc.taluk || '',
+        city: req.city, address: req.address || '', pincode: req.pincode || '',
         phone: req.phone, gstin: req.gstin, transporter: req.transporter,
         assignedTo, limit, due: 0, aging: 0, pin,
         pumpBrands: Array.isArray(req.pumpBrands) ? req.pumpBrands : [],
@@ -8287,15 +8362,16 @@ Info: ${ex.url}`);
       });
       req.status = 'Approved';
       saveState(); closeModal('approveDealerModal'); renderNavAndMain();
-      copyText(`Welcome to V-CONTROL ELECTRIC, ${req.firm}! Your Dealer Portal is active on app.vcontrol.in. Login Mobile: ${req.phone} | 6-Digit PIN: ${pin} (Credit Limit: ${formatINR(limit)}).`, `Approved ${req.firm}! Welcome & login details copied for WhatsApp.`);
+      copyText(`Welcome to V-CONTROL ELECTRIC, ${req.firm}! Your Dealer Portal is active on app.vcontrol.in. Login Mobile: ${req.phone} | Security PIN: ${pin} (Credit Limit: ${formatINR(limit)}).`, `Approved ${req.firm}! Welcome & login details copied for WhatsApp.`);
     });
 
     document.getElementById('dealerForm').addEventListener('submit', e => {
       e.preventDefault();
       const editId = (document.getElementById('dealerEditId')?.value || '').trim();
       const existing = editId ? (state.dealers || []).find(x => x.id === editId) : null;
-      const dPin = document.getElementById('dealerPin').value.trim() || (existing ? existing.pin : generateStrong6Pin());
-      if (!existing || dPin !== existing.pin) {
+      const rawDPin = document.getElementById('dealerPin').value.trim();
+      const dPin = rawDPin ? normalizePinByRole('dealer', rawDPin) : (existing ? existing.pin : generateStrong6Pin());
+      if (!existing || dPin.toUpperCase() !== String(existing.pin || '').toUpperCase()) {
         const dPinErr = validateRoleCredential('dealer', dPin);
         if (dPinErr) return showToast(dPinErr, 'error');
       }
@@ -8311,6 +8387,8 @@ Info: ${ex.url}`);
         taluk: dTalVal,
         phone: document.getElementById('dealerPhone').value.trim(),
         city: document.getElementById('dealerCity').value.trim(),
+        address: (document.getElementById('dealerAddress')?.value || '').trim(),
+        pincode: (document.getElementById('dealerPincode')?.value || '').replace(/\D/g, '').slice(0, 6),
         gstin: document.getElementById('dealerGstin').value.trim().toUpperCase(),
         transporter: document.getElementById('dealerTransport').value.trim(),
         assignedTo: document.getElementById('dealerAssignedTo').value,
@@ -8510,8 +8588,9 @@ Info: ${ex.url}`);
     });
 
     document.getElementById('btnExportDealersCsv').addEventListener('click', () => {
-      const csv = 'name,proprietor,city,phone,gstin,transporter,assignedTo,limit,due,aging\n' +
-        state.dealers.map(d => `"${d.name}","${d.proprietor || ''}","${d.city}","${d.phone}","${d.gstin || ''}","${d.transporter || ''}","${d.assignedTo || ''}",${d.limit},${d.due},${d.aging}`).join('\n');
+      const q = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const csv = 'name,proprietor,status,district,taluk,city,address,pincode,phone,gstin,transporter,assignedTo,limit,due,aging\n' +
+        state.dealers.map(d => `${q(d.name)},${q(d.proprietor)},${q(getDealerStatus(d))},${q(d.district)},${q(d.taluk)},${q(d.city)},${q(d.address)},${q(d.pincode)},${q(d.phone)},${q(d.gstin)},${q(d.transporter)},${q(d.assignedTo)},${d.limit},${d.due},${d.aging}`).join('\n');
       downloadFile('vcontrol_dealers_tally.csv', csv, 'text/csv');
     });
 
@@ -9023,8 +9102,21 @@ Info: ${ex.url}`);
     });
 
     document.body.addEventListener('click', e => {
+      if (e.target.closest('#btnGenDealerPin')) {
+        const dp = document.getElementById('dealerPin');
+        if (dp) { dp.value = generateStrong6Pin(); showToast(`Generated Security PIN: ${dp.value}`); }
+        return;
+      }
       if (e.target.closest('#btnToggleAddEmp')) {
-        document.getElementById('addEmployeeForm')?.classList.toggle('hidden');
+        const frm = document.getElementById('addEmployeeForm');
+        if (frm) {
+          frm.classList.toggle('hidden');
+          const pInp = document.getElementById('newEmpPin');
+          const rSel = document.getElementById('newEmpRole');
+          if (!frm.classList.contains('hidden') && pInp && !pInp.value.trim() && rSel && rSel.value !== 'accounts') {
+            pInp.value = generateStrong6Pin();
+          }
+        }
         return;
       }
       if (e.target.closest('#btnCancelAddEmp')) {
@@ -9051,7 +9143,8 @@ Info: ${ex.url}`);
         if (!card || !user) return;
         const oldName = user.name;
         const newName = card.querySelector('.emp-fld-name')?.value.trim();
-        const newPin = card.querySelector('.emp-fld-pin')?.value.trim();
+        const newPinRaw = card.querySelector('.emp-fld-pin')?.value.trim();
+        const newPin = normalizePinByRole(user.role === 'owner' ? 'owner' : (card.querySelector('.emp-fld-role')?.value || user.role), newPinRaw);
         const newPhone = card.querySelector('.emp-fld-phone')?.value.trim() || '';
         const newRole = card.querySelector('.emp-fld-role')?.value || user.role;
         const newActive = card.querySelector('.emp-fld-active')?.value !== 'false';
