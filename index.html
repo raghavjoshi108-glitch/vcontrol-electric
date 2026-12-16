@@ -322,7 +322,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.72</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.73</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -386,7 +386,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.72</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.73</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1385,6 +1385,12 @@
     let editingElecId = '';
     let greetElecDistFilter = 'all';
     let greetElecTalukFilter = 'all';
+    let plannerYear = new Date().getFullYear();
+    let plannerMonth = new Date().getMonth(); // 0-11
+    let plannerSelectedDate = new Date().toISOString().slice(0, 10);
+    let plannerScopeFilter = 'all'; // 'all' | 'private' | 'mine' | employeeName
+    let plannerCatFilter = 'all'; // 'all' | 'order' | 'new_dealer' | 'payment' | 'tour' | 'general'
+    let showPlannerForm = false;
 
     const REGION_TALUKS = {
       // Kalyana & North-East Karnataka
@@ -1691,6 +1697,7 @@
       ],
       owner: [
         { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'layout-dashboard' },
+        { id: 'planner', label: 'Planner', short: 'Planner', icon: 'calendar-days' },
         { id: 'orders', label: 'Orders', short: 'Orders', icon: 'truck' },
         { id: 'dealers', label: 'Dealers', short: 'Dealers', icon: 'users' },
         { id: 'marketHub', label: 'Prospects & Electricians', short: 'Market', icon: 'compass' },
@@ -1703,12 +1710,14 @@
         { id: 'growth', label: 'Offers, Service & PINs', short: 'Offers/PINs', icon: 'sparkles' }
       ],
       accounts: [
+        { id: 'planner', label: 'Planner', short: 'Planner', icon: 'calendar-days' },
         { id: 'dealers', label: 'All Dealers & Dues', short: 'Dealers', icon: 'users' },
         { id: 'orders', label: 'Orders & LR', short: 'Orders/LR', icon: 'truck' },
         { id: 'waInbox', label: 'WA Inbox', short: 'WA Inbox', icon: 'message-circle' },
         { id: 'inventory', label: 'Godown Stock', short: 'Stock', icon: 'package' }
       ],
       sales: [
+        { id: 'planner', label: 'Planner', short: 'Planner', icon: 'calendar-days' },
         { id: 'dealers', label: 'My Dealers & Dues', short: 'My Dealers', icon: 'users' },
         { id: 'marketHub', label: 'Prospects & Electricians', short: 'Market', icon: 'compass' },
         { id: 'tourVisits', label: 'Tour & Visits', short: 'Tours', icon: 'map-pin' },
@@ -1718,6 +1727,7 @@
       ],
       service: [
         { id: 'serviceDesk', label: 'Service Help', short: 'Service OTP', icon: 'headphones' },
+        { id: 'planner', label: 'Planner', short: 'Planner', icon: 'calendar-days' },
         { id: 'publicVideos', label: 'Install Videos', short: 'Videos', icon: 'play-circle' }
       ],
       dealer: [
@@ -1746,6 +1756,7 @@
             if (!parsed.gmailSettings || typeof parsed.gmailSettings !== 'object') parsed.gmailSettings = { ownerEmail: '' };
             if (!Array.isArray(parsed.gmailContacts)) parsed.gmailContacts = [];
             if (!Array.isArray(parsed.electricians)) parsed.electricians = [];
+            if (!Array.isArray(parsed.plannerReminders)) parsed.plannerReminders = [];
             if (parsed.settings) {
               if (!parsed.settings.upiId || String(parsed.settings.upiId).toLowerCase().includes('nakshatra')) {
                 parsed.settings.upiId = 'Q265239027@ybl';
@@ -2418,6 +2429,7 @@
         main.innerHTML = viewOwnerIndustryNews();
         if (!industryNewsData && !industryNewsLoading && !industryNewsError) loadIndustryNews(false);
       }
+      else if (currentTab === 'planner' && ['owner', 'accounts', 'sales', 'service'].includes(session.role)) main.innerHTML = viewPlannerCalendar();
       else if (currentTab === 'greetings' && session.role === 'owner') main.innerHTML = viewOwnerGreetings();
       else if (currentTab === 'growth' && session.role === 'owner') main.innerHTML = viewOwnerGrowthAndService();
       else if (currentTab === 'tourVisits') main.innerHTML = viewTourVisitsPanel(session.role === 'owner');
@@ -4025,7 +4037,7 @@
       let changed = false;
       Object.keys(store).forEach(k => {
         const rec = store[k];
-        if (!rec || rec.dateKey !== dateKey || mins >= 1350) {
+        if (!rec || rec.dateKey !== dateKey || mins >= 1320) {
           delete store[k];
           changed = true;
         }
@@ -4135,8 +4147,65 @@
       return { remDays, sRem, cRem, dailyNeed, orderProspects, zeroDueDormant, overdueCollect };
     }
 
+    const DAILY_MOTIVATION_QUOTES = [
+      {
+        en: "Every single dealer call today is a seed for tomorrow's big order. Stay consistent, stay confident — champions win one visit at a time!",
+        kn: "ಇಂದಿನ ಪ್ರತಿಯೊಂದು ಡೀಲರ್ ಭೇಟಿಯೂ ನಾಳೆಯ ದೊಡ್ಡ ಆರ್ಡರ್‌ಗೆ ಬೀಜವಾಗಿದೆ. ಆತ್ಮವಿಶ್ವಾಸದಿಂದ ಮುಂದೆ ಸಾಗಿ — ನಿರಂತರ ಪ್ರಯತ್ನಕ್ಕೆ ಜಯ ಖಚಿತ!",
+        hi: "आज की हर डीलर कॉल कल के बड़े ऑर्डर का बीज है। लगातार मेहनत और पूरे विश्वास के साथ आगे बढ़ें — जीत आपकी पक्की है!"
+      },
+      {
+        en: "Success in sales isn't about luck; it's about showing up with energy when others hesitate. Make today count!",
+        kn: "ಸೇಲ್ಸ್‌ನಲ್ಲಿ ಯಶಸ್ಸು ಅದೃಷ್ಟದಿಂದಲ್ಲ, ಉತ್ಸಾಹ ಮತ್ತು ಶಿಸ್ತಿನಿಂದ ಬರುತ್ತದೆ. ಇಂದಿನ ದಿನವನ್ನು ನಿಮ್ಮ ಅತ್ಯುತ್ತಮ ದಿನವನ್ನಾಗಿ ಮಾಡಿ!",
+        hi: "सेल्स में सफलता किस्मत से नहीं, बल्कि हर दिन पूरे जोश और अनुशासन के साथ मैदान में उतरने से मिलती है। आज का दिन आपका है!"
+      },
+      {
+        en: "Great relationships build unstoppable business. Listen well, serve honestly, and your targets will chase you!",
+        kn: "ಒಳ್ಳೆಯ ಸಂಬಂಧವೇ ಬಲಿಷ್ಠ ವ್ಯಾಪಾರದ ಅಡಿಪಾಯ. ಡೀಲರ್‌ಗಳ ಮಾತು ಕೇಳಿ, ಪ್ರಾಮಾಣಿಕ ಸೇವೆ ನೀಡಿ — ಟಾರ್ಗೆಟ್ ತಾನಾಗಿಯೇ ನಿಮ್ಮನ್ನು ಹುಡುಕಿ ಬರುತ್ತದೆ!",
+        hi: "मजबूत रिश्ते ही बड़ा व्यापार बनाते हैं। डीलर की बात ध्यान से सुनें और ईमानदारी से सेवा दें — टारगेट खुद आपके पीछे आएगा!"
+      },
+      {
+        en: "One extra follow-up call can turn a quiet day into a record-breaking day. Push one step further today!",
+        kn: "ಒಂದು ಹೆಚ್ಚುವರಿ ಫಾಲೋ-ಅಪ್ ಕರೆ ಸಾಮಾನ್ಯ ದಿನವನ್ನೂ ದಾಖಲೆಯ ದಿನವನ್ನಾಗಿ ಬದಲಾಯಿಸಬಹುದು. ಇಂದು ಇನ್ನೊಂದು ಹೆಜ್ಜೆ ಮುಂದೆ ಇಡಿ!",
+        hi: "एक अतिरिक्त फॉलो-अप कॉल एक सामान्य दिन को रिकॉर्ड-तोड़ दिन में बदल सकती है। आज एक कदम और आगे बढ़ाएं!"
+      },
+      {
+        en: "Quality products like V-CONTROL ELECTRIC speak for themselves — your job is simply to put them in front of every dealer with pride!",
+        kn: "ವಿ-ಕಂಟ್ರೋಲ್ ಎಲೆಕ್ಟ್ರಿಕ್‌ನಂತಹ ಗುಣಮಟ್ಟದ ಉತ್ಪನ್ನಗಳು ತಾವಾಗಿಯೇ ಮಾತನಾಡುತ್ತವೆ — ಹೆಮ್ಮೆಯಿಂದ ಪ್ರತಿಯೊಬ್ಬ ಡೀಲರ್ ಮುಂದೆ ತಲುಪಿಸಿ, ಯಶಸ್ಸು ನಿಮ್ಮದೇ!",
+        hi: "वी-कंट्रोल इलेक्ट्रिक जैसे बेहतरीन प्रोडक्ट खुद बोलते हैं — बस गर्व के साथ हर डीलर तक पहुंचिए, सफलता आपके कदम चूमेगी!"
+      },
+      {
+        en: "Small disciplined actions repeated every morning create massive monthly bonuses. Own your morning, own your month!",
+        kn: "ಪ್ರತಿ ಬೆಳಿಗ್ಗೆ ಮಾಡುವ ಸಣ್ಣ ಶಿಸ್ತಿನ ಕೆಲಸಗಳೇ ತಿಂಗಳ ಕೊನೆಯಲ್ಲಿ ದೊಡ್ಡ ಬೋನಸ್ ತರುತ್ತವೆ. ಇಂದಿನ ಬೆಳಿಗ್ಗೆಯನ್ನು ಗೆಲ್ಲಿ, ಇಡೀ ತಿಂಗಳನ್ನು ಗೆಲ್ಲಿ!",
+        hi: "हर सुबह की छोटी और अनुशासित कोशिशें महीने के अंत में बड़ा बोनस दिलाती हैं। आज की सुबह जीतें, पूरा महीना जीतें!"
+      },
+      {
+        en: "Never underestimate the power of a polite follow-up. Every 'not today' brings you closer to a big 'yes'!",
+        kn: "ನಯವಾದ ಫಾಲೋ-ಅಪ್ ಶಕ್ತಿಯನ್ನು ಕಡಿಮೆ ಅಂದಾಜು ಮಾಡಬೇಡಿ. ಪ್ರತಿಯೊಂದು ಪ್ರಯತ್ನವೂ ನಿಮ್ಮನ್ನು ದೊಡ್ಡ ಯಶಸ್ಸಿನ ಹತ್ತಿರಕ್ಕೆ ಕೊಂಡೊಯ್ಯುತ್ತದೆ!",
+        hi: "विनम्र फॉलो-अप की ताकत कभी कम मत आंकिए। हर कोशिश आपको एक बड़े ऑर्डर के और करीब ले जाती है!"
+      }
+    ];
+
+    function getTodayMotivationQuote() {
+      const { dateKey } = getIstParts();
+      const dayNum = Number(dateKey.replace(/-/g, '')) || 1;
+      return DAILY_MOTIVATION_QUOTES[dayNum % DAILY_MOTIVATION_QUOTES.length];
+    }
+
+    function getEmployeePlannerDueToday(empName) {
+      const { dateKey } = getIstParts();
+      const nm = String(empName || '').toLowerCase();
+      return (state.plannerReminders || []).filter(r => {
+        if (r.status === 'done' || r.isPrivate) return false;
+        const assignedMatch = String(r.assignedTo || '').toLowerCase() === nm || String(r.createdBy || '').toLowerCase() === nm;
+        if (!assignedMatch) return false;
+        return String(r.date || '') <= dateKey;
+      }).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+    }
+
     function buildDailyCoachText(empName, lang) {
       const d = buildDailyCoachData(empName);
+      const dueTasks = getEmployeePlannerDueToday(empName).slice(0, 4);
+      const quote = getTodayMotivationQuote();
       if (lang === 'kn-IN') {
         const knProspects = d.orderProspects.length
           ? d.orderProspects.map(x => `${x.name} (${formatINR(x.freeCredit)} ಕ್ರೆಡಿಟ್ ಲಭ್ಯ)`).join(', ')
@@ -4147,7 +4216,10 @@
         const knCollect = d.overdueCollect.length
           ? d.overdueCollect.map(x => `${x.name} (${formatINR(x.due)}, ${x.aging} ದಿನ)`).join(' ಮತ್ತು ')
           : 'ಇಂದು ಯಾವುದೇ ಬಾಕಿ ಒತ್ತಡ ಇಲ್ಲ';
-        return `ನಮಸ್ಕಾರ ${empName} ಅವರೇ, ಶುಭೋದಯ! ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಪ್ಲಾನ್ ಕೇಳಿ. ಈ ತಿಂಗಳು ನಿಮ್ಮ ಬಾಕಿ ಸೇಲ್ಸ್ ಟಾರ್ಗೆಟ್ ${formatINR(d.sRem)} ಇದೆ, ಅಂದರೆ ದಿನಕ್ಕೆ ಸುಮಾರು ${formatINR(d.dailyNeed)} ಮಾಡಿದರೆ ${d.remDays} ದಿನಗಳಲ್ಲಿ ಟಾರ್ಗೆಟ್ ಆರಾಮಾಗಿ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ.${d.cRem > 0 ? ` ಕಲೆಕ್ಷನ್ ಗುರಿ ${formatINR(d.cRem)} ಬಾಕಿ ಇದೆ.` : ''} ಇಂದು ಹೊಸ ಆರ್ಡರ್ ಸಿಗುವ ಒಳ್ಳೆಯ ಚಾನ್ಸ್ ಇರುವ ಡೀಲರ್‌ಗಳು: ${knProspects}.${knDormant} ಪೇಮೆಂಟ್ ಫಾಲೋ-ಅಪ್‌ಗಾಗಿ ಗಮನಿಸಿ: ${knCollect}. ಒಳ್ಳೆಯ ಪ್ಲಾನ್‌ನಿಂದ ಇಂದಿನ ಕೆಲಸ ಶುರು ಮಾಡಿ, ನಿಮ್ಮ ಬೋನಸ್ ಗುರಿ ಖಂಡಿತ ಸಿಗುತ್ತದೆ. ಆಲ್ ದಿ ಬೆಸ್ಟ್!`;
+        const knTasks = dueTasks.length
+          ? ` ಇಂದಿನ ನಿಮ್ಮ ಪ್ಲಾನರ್ ಫಾಲೋ-ಅಪ್‌ಗಳು (${dueTasks.length}): ${dueTasks.map(t => `${t.title}${t.linkedName ? ' - ' + t.linkedName : ''}`).join(', ')}.`
+          : '';
+        return `ನಮಸ್ಕಾರ ${empName} ಅವರೇ, ಶುಭೋದಯ! ಇಂದಿನ ವಿ-ಕಂಟ್ರೋಲ್ ಟಾರ್ಗೆಟ್ ಪ್ಲಾನ್ ಕೇಳಿ. ಈ ತಿಂಗಳು ನಿಮ್ಮ ಬಾಕಿ ಸೇಲ್ಸ್ ಟಾರ್ಗೆಟ್ ${formatINR(d.sRem)} ಇದೆ, ಅಂದರೆ ದಿನಕ್ಕೆ ಸುಮಾರು ${formatINR(d.dailyNeed)} ಮಾಡಿದರೆ ${d.remDays} ದಿನಗಳಲ್ಲಿ ಟಾರ್ಗೆಟ್ ಆರಾಮಾಗಿ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ.${d.cRem > 0 ? ` ಕಲೆಕ್ಷನ್ ಗುರಿ ${formatINR(d.cRem)} ಬಾಕಿ ಇದೆ.` : ''}${knTasks} ಇಂದು ಹೊಸ ಆರ್ಡರ್ ಸಿಗುವ ಒಳ್ಳೆಯ ಚಾನ್ಸ್ ಇರುವ ಡೀಲರ್‌ಗಳು: ${knProspects}.${knDormant} ಪೇಮೆಂಟ್ ಫಾಲೋ-ಅಪ್‌ಗಾಗಿ ಗಮನಿಸಿ: ${knCollect}. ನೆನಪಿಡಿ: ${quote.kn} ಆಲ್ ದಿ ಬೆಸ್ಟ್!`;
       }
       if (lang === 'hi-IN') {
         const hiProspects = d.orderProspects.length
@@ -4159,7 +4231,10 @@
         const hiCollect = d.overdueCollect.length
           ? d.overdueCollect.map(x => `${x.name} (${formatRupeesSpoken(x.due)}, ${x.aging} दिन)`).join(' और ')
           : 'आज कोई ओवरड्यू पेमेंट नहीं है';
-        return `नमस्ते ${empName} जी, सुप्रभात! आज का वी-कंट्रोल टारगेट प्लान सुनिए। आपका बाकी सेल्स टारगेट ${formatRupeesSpoken(d.sRem)} है, यानी रोज़ लगभग ${formatRupeesSpoken(d.dailyNeed)} की बिक्री से ${d.remDays} दिनों में टारगेट आसानी से पूरा हो जाएगा।${d.cRem > 0 ? ` कलेक्शन टारगेट ${formatRupeesSpoken(d.cRem)} बाकी है।` : ''} आज नए ऑर्डर के लिए पहले इन डीलर्स से मिलें: ${hiProspects}.${hiDormant} पेमेंट फॉलो-अप के लिए ध्यान दें: ${hiCollect}। पूरे आत्मविश्वास से दिन की शुरुआत करें, आपका बोनस ज़रूर मिलेगा। ऑल द बेस्ट!`;
+        const hiTasks = dueTasks.length
+          ? ` आज के आपके प्लानर फॉलो-अप (${dueTasks.length}): ${dueTasks.map(t => `${t.title}${t.linkedName ? ' - ' + t.linkedName : ''}`).join(', ')}।`
+          : '';
+        return `नमस्ते ${empName} जी, सुप्रभात! आज का वी-कंट्रोल टारगेट प्लान सुनिए। आपका बाकी सेल्स टारगेट ${formatRupeesSpoken(d.sRem)} है, यानी रोज़ लगभग ${formatRupeesSpoken(d.dailyNeed)} की बिक्री से ${d.remDays} दिनों में टारगेट आसानी से पूरा हो जाएगा।${d.cRem > 0 ? ` कलेक्शन टारगेट ${formatRupeesSpoken(d.cRem)} बाकी है।` : ''}${hiTasks} आज नए ऑर्डर के लिए पहले इन डीलर्स से मिलें: ${hiProspects}.${hiDormant} पेमेंट फॉलो-अप के लिए ध्यान दें: ${hiCollect}। याद रखिए: ${quote.hi} ऑल द बेस्ट!`;
       }
       const enProspects = d.orderProspects.length
         ? d.orderProspects.map(x => `${x.name}${x.pumps ? ' dealing in ' + x.pumps : ''} with ${formatRupeesSpoken(x.freeCredit)} open credit`).join(', ')
@@ -4170,23 +4245,28 @@
       const enCollect = d.overdueCollect.length
         ? d.overdueCollect.map(x => `${x.name}, ${formatRupeesSpoken(x.due)}, ${x.aging} days overdue`).join(' and ')
         : 'no overdue accounts today';
-      return `Good morning ${empName}! Here is your V-CONTROL target plan for today. You have ${formatRupeesSpoken(d.sRem)} remaining in your monthly sales target, which means about ${formatRupeesSpoken(d.dailyNeed)} per day across ${d.remDays} working days left.${d.cRem > 0 ? ` Your remaining collection target is ${formatRupeesSpoken(d.cRem)}.` : ''} For new orders today, start with ${enProspects}.${enDormant} For payment follow-ups, prioritize ${enCollect}. Stay focused on these top calls and you will easily reach your bonus slab. Wishing you a great day ahead!`;
+      const enTasks = dueTasks.length
+        ? ` You also have ${dueTasks.length} planner follow-up${dueTasks.length > 1 ? 's' : ''} due today: ${dueTasks.map(t => `${t.title}${t.linkedName ? ' (' + t.linkedName + ')' : ''}`).join(', ')}.`
+        : '';
+      return `Good morning ${empName}! Here is your V-CONTROL target plan for today. You have ${formatRupeesSpoken(d.sRem)} remaining in your monthly sales target, which means about ${formatRupeesSpoken(d.dailyNeed)} per day across ${d.remDays} working days left.${d.cRem > 0 ? ` Your remaining collection target is ${formatRupeesSpoken(d.cRem)}.` : ''}${enTasks} For new orders today, start with ${enProspects}.${enDormant} For payment follow-ups, prioritize ${enCollect}. Remember: ${quote.en} Wishing you a great day ahead!`;
     }
 
     function renderDailyVoiceCoachCard(empName) {
       const { mins } = getIstParts();
       purgeExpiredCoachNotes();
-      if (mins < 630) {
+      if (mins < 480) {
         return `
           <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
-            <span>🎙️ Today's <strong>10:30 AM Daily Target Voice Coach</strong> unlocks at 10:30 AM IST.</span>
+            <span>🎙️ Today's <strong>8:00 AM Daily Target Voice Coach</strong> unlocks at 8:00 AM IST.</span>
           </div>
         `;
       }
-      if (mins >= 1350) {
+      if (mins >= 1320) {
         return '';
       }
       const d = buildDailyCoachData(empName);
+      const dueTasks = getEmployeePlannerDueToday(empName);
+      const quote = getTodayMotivationQuote();
 
       const oppItems = d.orderProspects.length
         ? d.orderProspects.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong>${x.pumps ? ` <span class="text-slate-400">(${esc(x.pumps)})</span>` : ''}</span><span class="font-semibold text-emerald-300">${formatINR(x.freeCredit)} open credit</span></li>`).join('')
@@ -4200,12 +4280,16 @@
         ? d.overdueCollect.map(x => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(x.name)}</strong></span><span class="font-semibold text-rose-300">${formatINR(x.due)} · ${x.aging} days</span></li>`).join('')
         : `<li class="text-xs text-slate-400">No overdue accounts today.</li>`;
 
+      const taskItems = dueTasks.length
+        ? dueTasks.slice(0, 5).map(t => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(t.title)}</strong>${t.linkedName ? ` <span class="text-slate-400">(${esc(t.linkedName)})</span>` : ''}</span><span class="text-[10px] font-bold text-sky-300">${esc(formatDateIN(t.date))}</span></li>`).join('')
+        : '';
+
       return `
         <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-slate-900 to-slate-950 border border-indigo-500/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">🎙️ 10:30 AM Daily Target Voice Coach</p>
-              <p class="text-[11px] text-slate-400">Available 10:30 AM – 10:30 PM IST · Replay anytime · Auto-deletes automatically at 10:30 PM IST</p>
+              <p class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">🎙️ 8:00 AM Daily Target Voice Coach</p>
+              <p class="text-[11px] text-slate-400">Available 8:00 AM – 10:00 PM IST · Replay anytime · Auto-clears at 10:00 PM IST</p>
             </div>
             <select id="coachLangSelect" aria-label="Voice Language" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-indigo-500/35 text-[11px] font-semibold text-indigo-200">
               <option value="kn-IN" ${coachLang === 'kn-IN' ? 'selected' : ''}>Voice: ಕನ್ನಡ (Kannada)</option>
@@ -4214,7 +4298,7 @@
             </select>
           </div>
 
-          <p class="text-xs text-slate-200 leading-relaxed">Good morning ${esc(empName)}! Here is your V-CONTROL target snapshot and priority dealer list for today:</p>
+          <p class="text-xs text-slate-200 leading-relaxed">Good morning ${esc(empName)}! Here is your V-CONTROL target snapshot and priority list for today:</p>
 
           <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/75">
             <table class="w-full text-left border-collapse text-xs">
@@ -4246,6 +4330,12 @@
           </div>
 
           <div class="grid grid-cols-1 gap-2.5">
+            ${dueTasks.length ? `
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-sky-500/30 space-y-1.5">
+                <p class="text-[11px] font-bold text-sky-300 uppercase tracking-wide">📅 Planner Follow-Ups Due Today (${dueTasks.length})</p>
+                <ul class="space-y-1 list-disc list-inside marker:text-sky-400">${taskItems}</ul>
+              </div>
+            ` : ''}
             <div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/25 space-y-1.5">
               <p class="text-[11px] font-bold text-emerald-300 uppercase tracking-wide">🟢 Order Opportunities (Open Credit)</p>
               <ul class="space-y-1 list-disc list-inside marker:text-emerald-400">${oppItems}</ul>
@@ -4260,7 +4350,9 @@
             </div>
           </div>
 
-          <p class="text-xs text-slate-300 leading-relaxed">Start your day with these high-probability calls and re-orders — staying consistent on this list will take you straight to your bonus slab. All the best!</p>
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 italic leading-relaxed">
+            ✨ "${esc(quote.en)}"
+          </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Generating Realistic Voice…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Realistic Voice Note')}</button>
@@ -4271,7 +4363,7 @@
 
     setInterval(() => {
       const { mins } = getIstParts();
-      if (mins >= 1350) purgeExpiredCoachNotes();
+      if (mins >= 1320) purgeExpiredCoachNotes();
     }, 60000);
 
     function renderTargetsScoreboard(isOwner) {
@@ -5415,6 +5507,386 @@
             <p class="text-xs text-slate-400">${isGlobal ? 'Redeploy the updated <code>industry-news</code> Edge Function in Supabase and tap <strong>Refresh Live</strong>.' : 'Tap <strong>Refresh Live</strong> or switch back to <strong>All 70/30 Mix</strong>.'}</p>
           </div>
         ` : ''))}
+      `;
+    }
+
+    // ==================== SMART BUSINESS PLANNER & CALENDAR (OWNER + ALL STAFF, v2.73) ====================
+    const PLANNER_CATS = {
+      order: { label: 'Order Follow-Up', dot: 'bg-sky-400', badge: 'bg-sky-500/20 text-sky-300 border-sky-500/35' },
+      new_dealer: { label: 'New Dealer / Onboarding', dot: 'bg-emerald-400', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35' },
+      payment: { label: 'Payment / Collection', dot: 'bg-amber-400', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/35' },
+      tour: { label: 'Tour / Field Visit', dot: 'bg-orange-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+      general: { label: 'General / Private', dot: 'bg-purple-400', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/35' }
+    };
+
+    function getNextRepeatDate(dateStr, repeat) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (repeat === 'weekly') dt.setDate(dt.getDate() + 7);
+      else if (repeat === 'monthly') dt.setMonth(dt.getMonth() + 1);
+      else return '';
+      const y = dt.getFullYear();
+      const mo = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${mo}-${d}`;
+    }
+
+    function buildGCalLink(item) {
+      const cleanDate = String(item.date || '').replace(/-/g, '');
+      if (cleanDate.length !== 8) return 'https://calendar.google.com';
+      const y = Number(cleanDate.slice(0, 4)), m = Number(cleanDate.slice(4, 6)) - 1, d = Number(cleanDate.slice(6, 8));
+      const nxt = new Date(y, m, d + 1);
+      const endDate = `${nxt.getFullYear()}${String(nxt.getMonth() + 1).padStart(2, '0')}${String(nxt.getDate()).padStart(2, '0')}`;
+      const catLabel = (PLANNER_CATS[item.category] && PLANNER_CATS[item.category].label) || 'Follow-Up';
+      const title = `V-CONTROL: ${item.title}`;
+      const details = [
+        `Category: ${catLabel}`,
+        item.assignedTo ? `Assigned To: ${item.assignedTo}` : '',
+        item.linkedName ? `Contact: ${item.linkedName}${item.linkedPhone ? ' (' + item.linkedPhone + ')' : ''}` : '',
+        item.notes ? `Notes: ${item.notes}` : ''
+      ].filter(Boolean).join('\n');
+      const p = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${cleanDate}/${endDate}`, details });
+      return `https://calendar.google.com/calendar/render?${p.toString()}`;
+    }
+
+    function getVisiblePlannerItems() {
+      const isOwner = session.role === 'owner';
+      const me = String(session.name || '').toLowerCase();
+      const manual = (state.plannerReminders || []).filter(r => {
+        if (isOwner) return true;
+        if (r.isPrivate) return false;
+        return String(r.assignedTo || '').toLowerCase() === me || String(r.createdBy || '').toLowerCase() === me;
+      }).map(r => ({ ...r, isAuto: false }));
+
+      const autoEvents = [];
+      // 1. Tour Follow-Ups
+      (state.tourReports || []).forEach(t => {
+        if (!t.followUp) return;
+        if (!isOwner && String(t.employee || '').toLowerCase() !== me) return;
+        autoEvents.push({
+          id: `auto_tour_${t.id}`,
+          date: t.followUp,
+          title: `Tour Follow-Up: ${t.dealerName || t.route || 'Dealer'}`,
+          category: 'tour',
+          assignedTo: t.employee || '',
+          linkedName: t.dealerName || '',
+          linkedPhone: (state.dealers || []).find(d => d.name === t.dealerName)?.phone || '',
+          notes: t.notes || `${t.purpose || 'Visit'} (${t.route || ''})`,
+          status: 'pending',
+          isAuto: true,
+          autoSource: 'Tour Report'
+        });
+      });
+      // 2. Approved Leaves
+      (state.leaveRequests || []).forEach(lv => {
+        if (lv.status !== 'Approved' || !lv.fromDate) return;
+        if (!isOwner && String(lv.employee || '').toLowerCase() !== me) return;
+        autoEvents.push({
+          id: `auto_lv_${lv.id}`,
+          date: lv.fromDate,
+          title: `Leave: ${lv.employee} (${lv.leaveType || 'Leave'}, ${lv.days}d)`,
+          category: 'general',
+          assignedTo: lv.employee || '',
+          notes: lv.reason || '',
+          status: 'done',
+          isAuto: true,
+          autoSource: 'Approved Leave'
+        });
+      });
+      // 3. Offer Expiries (Owner & Sales)
+      if (isOwner || session.role === 'sales') {
+        (state.offers || []).forEach(of => {
+          if (!of.active || !of.validUntil) return;
+          autoEvents.push({
+            id: `auto_of_${of.id}`,
+            date: of.validUntil,
+            title: `Offer Ends: ${of.title}`,
+            category: 'order',
+            assignedTo: 'All Team',
+            notes: of.desc || '',
+            status: 'pending',
+            isAuto: true,
+            autoSource: 'Offer Expiry'
+          });
+        });
+      }
+      // 4. 2027 Pump Expos (Owner)
+      if (isOwner) {
+        const expoDates = [
+          { date: '2027-01-29', name: 'EverythingAboutWater Expo — HITEX Hyderabad' },
+          { date: '2027-04-22', name: 'India Electric Motor Expo (IEME) — BIEC Bengaluru' },
+          { date: '2027-04-23', name: 'India Intl Pumps & Valves Expo — Navi Mumbai' },
+          { date: '2027-07-16', name: 'India Intl Pumps & Valves Expo — Bengaluru' }
+        ];
+        expoDates.forEach((ex, i) => {
+          autoEvents.push({
+            id: `auto_expo_${i}`,
+            date: ex.date,
+            title: `Expo: ${ex.name}`,
+            category: 'general',
+            assignedTo: 'Owner',
+            notes: 'Nearby Pump & Motor Exhibition',
+            status: 'pending',
+            isAuto: true,
+            autoSource: '2027 Expo'
+          });
+        });
+      }
+      return [...manual, ...autoEvents];
+    }
+
+    function viewPlannerCalendar() {
+      const isOwner = session.role === 'owner';
+      const todayKey = getIstParts().dateKey;
+      const allItems = getVisiblePlannerItems();
+
+      const filteredItems = allItems.filter(it => {
+        if (isOwner) {
+          if (plannerScopeFilter === 'private' && !it.isPrivate) return false;
+          if (plannerScopeFilter === 'mine' && String(it.assignedTo || '').toLowerCase() !== String(session.name || '').toLowerCase() && !it.isPrivate) return false;
+          if (plannerScopeFilter !== 'all' && plannerScopeFilter !== 'private' && plannerScopeFilter !== 'mine') {
+            if (String(it.assignedTo || '').toLowerCase() !== plannerScopeFilter.toLowerCase()) return false;
+          }
+        }
+        if (plannerCatFilter !== 'all' && it.category !== plannerCatFilter) return false;
+        return true;
+      });
+
+      // Group items by YYYY-MM-DD
+      const byDate = {};
+      filteredItems.forEach(it => {
+        if (!it.date) return;
+        if (!byDate[it.date]) byDate[it.date] = [];
+        byDate[it.date].push(it);
+      });
+
+      // Overdue & Due Today (pending manual items)
+      const dueUrgent = filteredItems
+        .filter(it => !it.isAuto && it.status !== 'done' && String(it.date || '') <= todayKey)
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+      const dayItems = (byDate[plannerSelectedDate] || []).sort((a, b) => (a.status === 'done' ? 1 : 0) - (b.status === 'done' ? 1 : 0));
+
+      // Build Month Grid
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const firstDay = new Date(plannerYear, plannerMonth, 1).getDay();
+      const daysInMonth = new Date(plannerYear, plannerMonth + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push('<div class="h-12 sm:h-14 rounded-xl bg-slate-950/30"></div>');
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${plannerYear}-${String(plannerMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const list = byDate[dStr] || [];
+        const isSel = dStr === plannerSelectedDate;
+        const isToday = dStr === todayKey;
+        const dots = [...new Set(list.map(x => (PLANNER_CATS[x.category] && PLANNER_CATS[x.category].dot) || 'bg-amber-400'))].slice(0, 4);
+        cells.push(`
+          <button type="button" data-plan-date="${dStr}" class="btn-plan-date h-12 sm:h-14 rounded-xl p-1.5 flex flex-col items-center justify-between border transition ${isSel ? 'bg-amber-500/20 border-amber-500 ring-1 ring-amber-500' : (isToday ? 'bg-slate-900 border-emerald-500/50' : 'bg-slate-900/70 border-slate-800 hover:border-slate-600')}">
+            <span class="text-xs font-bold ${isSel ? 'text-amber-300' : (isToday ? 'text-emerald-300' : 'text-slate-200')}">${day}</span>
+            <div class="flex items-center gap-0.5 flex-wrap justify-center">
+              ${dots.map(cls => `<span class="w-1.5 h-1.5 rounded-full ${cls}"></span>`).join('')}
+            </div>
+          </button>
+        `);
+      }
+
+      const staffList = (state.teamUsers || []).filter(u => u.active !== false);
+      const pillCls = (active) => active
+        ? 'bg-amber-500 text-slate-950 font-bold border-amber-500'
+        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border-slate-700 font-semibold';
+
+      const renderReminderCard = (it) => {
+        const cat = PLANNER_CATS[it.category] || PLANNER_CATS.general;
+        const isDone = it.status === 'done';
+        const isOverdue = !isDone && !it.isAuto && String(it.date || '') < todayKey;
+        const telHref = it.linkedPhone ? ('tel:' + String(it.linkedPhone).replace(/[^\d+]/g, '')) : '';
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-900/85 border ${isOverdue ? 'border-rose-500/45' : (isDone ? 'border-slate-800 opacity-70' : 'border-slate-700/80')} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${cat.badge}">${esc(cat.label)}</span>
+                  ${it.isPrivate ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35">🔒 Owner Private</span>' : ''}
+                  ${it.isAuto ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300">${esc(it.autoSource)}</span>` : ''}
+                  ${it.repeat && it.repeat !== 'none' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300">↻ ${esc(it.repeat)}</span>` : ''}
+                  ${isOverdue ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">Overdue</span>' : ''}
+                </div>
+                <p class="text-xs sm:text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${esc(it.title)}</p>
+                <p class="text-[11px] text-slate-400">
+                  Date: <strong class="text-slate-200">${esc(formatDateIN(it.date))}</strong>
+                  ${it.assignedTo ? ` · Assigned: <strong class="text-amber-300">${esc(it.assignedTo)}</strong>` : ''}
+                  ${it.linkedName ? ` · Contact: <strong class="text-sky-300">${esc(it.linkedName)}</strong>` : ''}
+                </p>
+                ${it.notes ? `<p class="text-[11px] text-slate-300">${esc(it.notes)}</p>` : ''}
+              </div>
+              ${!it.isAuto ? `
+                <button type="button" data-plan-toggle="${esc(it.id)}" class="btn-plan-toggle shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${isDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">
+                  ${isDone ? '✓ Done' : 'Mark Done'}
+                </button>
+              ` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80">
+              ${telHref ? `<a href="${telHref}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Call</a>` : ''}
+              ${it.linkedPhone ? `<button type="button" data-plan-wa-phone="${esc(it.linkedPhone)}" data-plan-wa-text="${esc(`Namaskara ${it.linkedName || ''}, following up from V-CONTROL ELECTRIC regarding: ${it.title}.`)}" class="btn-plan-wa px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp Contact</button>` : ''}
+              ${isOwner && !it.isAuto && !it.isPrivate && it.assignedTo && it.assignedTo.toLowerCase() !== String(session.name || '').toLowerCase() ? `<button type="button" data-plan-nudge="${esc(it.id)}" class="btn-plan-nudge px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">Nudge Staff on WA</button>` : ''}
+              <a href="${esc(buildGCalLink(it))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">+ GCal Alarm ↗</a>
+              ${!it.isAuto && (isOwner || String(it.createdBy || '').toLowerCase() === String(session.name || '').toLowerCase()) ? `<button type="button" data-plan-del="${esc(it.id)}" class="btn-plan-del ml-auto px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-400 hover:bg-rose-500/15">Delete</button>` : ''}
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="calendar-days" class="w-5 h-5 text-amber-400"></i> ${isOwner ? 'Master Business Planner &amp; Team Calendar' : `My Work Planner &amp; Follow-Ups (${esc(session.name)})`}
+            </h2>
+            <p class="text-xs text-slate-400">${isOwner ? 'Assign Order, New Dealer, Payment &amp; Tour follow-ups to staff, or keep Owner-Private reminders' : 'Your assigned follow-ups, personal reminders, tour dates &amp; leaves (Privacy Locked)'}</p>
+          </div>
+          <button type="button" id="btnTogglePlannerForm" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 self-start sm:self-auto">
+            ${showPlannerForm ? 'Close Form' : '+ Add / Assign Follow-Up'}
+          </button>
+        </div>
+
+        <!-- Add / Assign Reminder Form -->
+        <form id="plannerAddForm" class="${showPlannerForm ? '' : 'hidden'} glass-card rounded-2xl p-4 sm:p-5 border border-amber-500/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-300">${isOwner ? 'Add Reminder or Assign Follow-Up to Team' : 'Add Personal Follow-Up Reminder'}</h3>
+            <button type="button" id="btnCancelPlannerForm" class="text-xs text-slate-400 hover:text-white">Cancel</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] text-slate-400">Follow-Up / Reminder Title *</label>
+                <button type="button" data-voice-target="planTitleInput" class="btn-voice-type px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300 border border-sky-500/30">🎤 Speak</button>
+              </div>
+              <input id="planTitleInput" type="text" required placeholder="e.g. Call Shanti Electricals for 244 Controller re-order" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Category *</label>
+              <select id="planCatInput" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-semibold text-amber-300">
+                <option value="order">Order Follow-Up</option>
+                <option value="new_dealer">New Dealer / Onboarding</option>
+                <option value="payment">Payment / Collection</option>
+                <option value="tour">Tour / Field Visit</option>
+                <option value="general">General / Private</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Due Date *</label>
+              <input id="planDateInput" type="date" required value="${esc(plannerSelectedDate)}" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">${isOwner ? 'Assign To' : 'Assigned To'}</label>
+              ${isOwner ? `
+                <select id="planAssignInput" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  ${staffList.map(u => `<option value="${esc(u.name)}" ${u.role === 'owner' ? 'selected' : ''}>${esc(u.name)} (${esc(u.role)})</option>`).join('')}
+                </select>
+              ` : `<input id="planAssignInput" type="text" readonly value="${esc(session.name)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300" />`}
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Link Dealer / Electrician (Optional)</label>
+              <select id="planContactInput" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="">-- None --</option>
+                <optgroup label="Dealers &amp; Prospects">
+                  ${(state.dealers || []).map(d => `<option value="D|${esc(d.name)}|${esc(d.phone || '')}">${esc(d.name)} (${esc(d.city || '')})</option>`).join('')}
+                </optgroup>
+                ${(state.electricians || []).length ? `
+                  <optgroup label="Electricians">
+                    ${(state.electricians || []).map(el => `<option value="E|${esc(el.name)}|${esc(el.phone || '')}">${esc(el.name)} (${esc(el.taluk || el.district || '')})</option>`).join('')}
+                  </optgroup>
+                ` : ''}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Repeat</label>
+              <select id="planRepeatInput" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="none">One-Time</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              ${isOwner ? `
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-950 border border-rose-500/35 text-xs font-semibold text-rose-300 cursor-pointer w-full">
+                  <input id="planPrivateCb" type="checkbox" class="accent-rose-500" />
+                  <span>🔒 Owner Private Only</span>
+                </label>
+              ` : '<div class="text-[11px] text-slate-400 py-2">Synced live to Owner &amp; your Planner</div>'}
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Notes (Optional)</label>
+            <input id="planNotesInput" type="text" placeholder="e.g. Confirm GST copy &amp; pitch 10 units of V-CONTROL 244" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Save Follow-Up to Calendar</button>
+        </form>
+
+        <!-- Category & Owner Scope Filters -->
+        <div class="glass-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-plan-cat="all" class="btn-plan-cat px-3 py-1.5 rounded-full text-xs border ${pillCls(plannerCatFilter === 'all')}">All (${allItems.length})</button>
+            ${Object.entries(PLANNER_CATS).map(([k, v]) => `
+              <button type="button" data-plan-cat="${k}" class="btn-plan-cat px-3 py-1.5 rounded-full text-xs border ${pillCls(plannerCatFilter === k)}">${esc(v.label)}</button>
+            `).join('')}
+          </div>
+          ${isOwner ? `
+            <select id="plannerScopeSelect" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-semibold">
+              <option value="all" ${plannerScopeFilter === 'all' ? 'selected' : ''}>View: All Team + Private</option>
+              <option value="private" ${plannerScopeFilter === 'private' ? 'selected' : ''}>🔒 Owner Private Only</option>
+              <option value="mine" ${plannerScopeFilter === 'mine' ? 'selected' : ''}>My Reminders Only</option>
+              ${staffList.filter(u => u.role !== 'owner').map(u => `<option value="${esc(u.name)}" ${plannerScopeFilter === u.name ? 'selected' : ''}>Staff: ${esc(u.name)} (${esc(u.role)})</option>`).join('')}
+            </select>
+          ` : ''}
+        </div>
+
+        <!-- Due Today & Overdue Strip -->
+        ${dueUrgent.length ? `
+          <div class="glass-card rounded-2xl p-4 border border-rose-500/40 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                <i data-lucide="bell-ring" class="w-4 h-4"></i> Due Today &amp; Overdue Follow-Ups (${dueUrgent.length})
+              </h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${dueUrgent.map(renderReminderCard).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Calendar Grid + Selected Day Agenda -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="btnPlanPrevMonth" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">← Prev</button>
+              <div class="text-center">
+                <p class="text-sm font-extrabold text-white">${monthNames[plannerMonth]} ${plannerYear}</p>
+                <button type="button" id="btnPlanToday" class="text-[10px] font-semibold text-amber-400 hover:text-amber-300">Jump to Today (${esc(formatDateIN(todayKey))})</button>
+              </div>
+              <button type="button" id="btnPlanNextMonth" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Next →</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-slate-400">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">
+              ${cells.join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">Agenda · ${esc(formatDateIN(plannerSelectedDate))}</h3>
+                <p class="text-[11px] text-slate-400">${dayItems.length} item(s) scheduled</p>
+              </div>
+              <button type="button" id="btnPlanAddForDay" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35">+ Add on Day</button>
+            </div>
+            <div class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+              ${dayItems.length ? dayItems.map(renderReminderCard).join('') : '<p class="text-xs text-slate-400 text-center py-8">No follow-ups or events on this date. Tap <strong>+ Add on Day</strong> to schedule one.</p>'}
+            </div>
+          </div>
+        </div>
       `;
     }
 
@@ -6858,6 +7330,11 @@
         renderNavAndMain();
         return;
       }
+      if (e.target.id === 'plannerScopeSelect') {
+        plannerScopeFilter = e.target.value || 'all';
+        renderNavAndMain();
+        return;
+      }
       if (e.target.id === 'greetElecDistSelect') {
         greetElecDistFilter = e.target.value || 'all';
         greetElecTalukFilter = 'all';
@@ -7362,6 +7839,96 @@
       }
       if (e.target.closest('#btnToggleAddProspect')) { showAddProspectForm = !showAddProspectForm; renderNavAndMain(); return; }
       if (e.target.closest('#btnCancelAddProspect')) { showAddProspectForm = false; renderNavAndMain(); return; }
+      if (e.target.closest('#btnTogglePlannerForm')) { showPlannerForm = !showPlannerForm; renderNavAndMain(); return; }
+      if (e.target.closest('#btnCancelPlannerForm')) { showPlannerForm = false; renderNavAndMain(); return; }
+      if (e.target.closest('#btnPlanAddForDay')) { showPlannerForm = true; renderNavAndMain(); document.getElementById('plannerAddForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (e.target.closest('#btnPlanPrevMonth')) {
+        plannerMonth -= 1;
+        if (plannerMonth < 0) { plannerMonth = 11; plannerYear -= 1; }
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnPlanNextMonth')) {
+        plannerMonth += 1;
+        if (plannerMonth > 11) { plannerMonth = 0; plannerYear += 1; }
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnPlanToday')) {
+        const tk = getIstParts().dateKey;
+        plannerSelectedDate = tk;
+        plannerYear = Number(tk.slice(0, 4));
+        plannerMonth = Number(tk.slice(5, 7)) - 1;
+        renderNavAndMain();
+        return;
+      }
+      const planDateBtn = e.target.closest('.btn-plan-date');
+      if (planDateBtn) {
+        plannerSelectedDate = planDateBtn.dataset.planDate || plannerSelectedDate;
+        renderNavAndMain();
+        return;
+      }
+      const planCatBtn = e.target.closest('.btn-plan-cat');
+      if (planCatBtn) {
+        plannerCatFilter = planCatBtn.dataset.planCat || 'all';
+        renderNavAndMain();
+        return;
+      }
+      const planToggleBtn = e.target.closest('.btn-plan-toggle');
+      if (planToggleBtn) {
+        const rid = planToggleBtn.dataset.planToggle;
+        const rec = (state.plannerReminders || []).find(r => r.id === rid);
+        if (rec) {
+          const nowDone = rec.status !== 'done';
+          rec.status = nowDone ? 'done' : 'pending';
+          if (nowDone && rec.repeat && rec.repeat !== 'none' && !rec._repeatedSpawned) {
+            const nextDt = getNextRepeatDate(rec.date, rec.repeat);
+            if (nextDt) {
+              rec._repeatedSpawned = true;
+              state.plannerReminders.unshift({
+                ...rec,
+                id: 'pl_' + Date.now(),
+                date: nextDt,
+                status: 'pending',
+                _repeatedSpawned: false
+              });
+              showToast(`Marked Done! Next ${rec.repeat} follow-up scheduled for ${formatDateIN(nextDt)}.`);
+            }
+          } else {
+            showToast(nowDone ? 'Follow-up marked Done!' : 'Re-opened follow-up.');
+          }
+          saveState();
+          renderNavAndMain();
+        }
+        return;
+      }
+      const planDelBtn = e.target.closest('.btn-plan-del');
+      if (planDelBtn) {
+        state.plannerReminders = (state.plannerReminders || []).filter(r => r.id !== planDelBtn.dataset.planDel);
+        saveState();
+        renderNavAndMain();
+        showToast('Reminder deleted.');
+        return;
+      }
+      const planWaBtn = e.target.closest('.btn-plan-wa');
+      if (planWaBtn) {
+        openWhatsAppDirect(planWaBtn.dataset.planWaPhone || '', planWaBtn.dataset.planWaText || '');
+        return;
+      }
+      const planNudgeBtn = e.target.closest('.btn-plan-nudge');
+      if (planNudgeBtn) {
+        const rec = (state.plannerReminders || []).find(r => r.id === planNudgeBtn.dataset.planNudge);
+        if (rec) {
+          const emp = (state.teamUsers || []).find(u => String(u.name || '').toLowerCase() === String(rec.assignedTo || '').toLowerCase());
+          const msg = `V-CONTROL ELECTRIC Reminder (${formatDateIN(rec.date)}):
+${rec.title}${rec.linkedName ? '
+Contact: ' + rec.linkedName : ''}${rec.notes ? '
+Notes: ' + rec.notes : ''}
+Please update status in the Planner tab.`;
+          openWhatsAppDirect(emp?.phone || '', msg);
+        }
+        return;
+      }
       const elecStatBtn = e.target.closest('.btn-elec-status');
       if (elecStatBtn) {
         marketElecStatusFilter = elecStatBtn.dataset.elecStatus || 'all';
@@ -8272,6 +8839,46 @@ Info: ${ex.url}`);
         saveState();
         renderNavAndMain();
         showToast(`Saved "${firm}" as ${statusVal.toUpperCase()} dealer!`);
+        return;
+      }
+      if (e.target.id === 'plannerAddForm') {
+        e.preventDefault();
+        const title = (document.getElementById('planTitleInput')?.value || '').trim();
+        const category = (document.getElementById('planCatInput')?.value || 'order').trim();
+        const date = (document.getElementById('planDateInput')?.value || plannerSelectedDate).trim();
+        const assignedTo = (document.getElementById('planAssignInput')?.value || session.name).trim();
+        const contactRaw = (document.getElementById('planContactInput')?.value || '').trim();
+        const repeat = (document.getElementById('planRepeatInput')?.value || 'none').trim();
+        const isPrivate = session.role === 'owner' && !!document.getElementById('planPrivateCb')?.checked;
+        const notes = (document.getElementById('planNotesInput')?.value || '').trim();
+        if (!title || !date) return showToast('Enter a title and due date.', 'error');
+        let linkedName = '', linkedPhone = '';
+        if (contactRaw.includes('|')) {
+          const parts = contactRaw.split('|');
+          linkedName = parts[1] || '';
+          linkedPhone = parts[2] || '';
+        }
+        state.plannerReminders = state.plannerReminders || [];
+        state.plannerReminders.unshift({
+          id: 'pl_' + Date.now(),
+          title,
+          category,
+          date,
+          assignedTo: isPrivate ? session.name : assignedTo,
+          linkedName,
+          linkedPhone,
+          repeat,
+          isPrivate,
+          notes,
+          status: 'pending',
+          createdBy: session.name,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        plannerSelectedDate = date;
+        showPlannerForm = false;
+        saveState();
+        renderNavAndMain();
+        showToast(isPrivate ? 'Private Owner reminder saved.' : `Follow-up assigned to ${assignedTo} for ${formatDateIN(date)}.`);
         return;
       }
       if (e.target.id === 'addElectricianForm') {
