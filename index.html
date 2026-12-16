@@ -455,6 +455,119 @@
     html.theme-field-sunlight input:not([type="checkbox"]):not([type="radio"]) {
       min-height: 2.35rem;
     }
+
+    /* ==================== v2.78 LUXURY 3D DEPTH, BEVELS & MICRO-MOTION ==================== */
+    @keyframes vcFadeRise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes vcModalSpring {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes vcGoldSweep {
+      0% { transform: translateX(-160%) rotate(22deg); opacity: 0; }
+      35% { opacity: 0.45; }
+      70% { opacity: 0.15; }
+      100% { transform: translateX(260%) rotate(22deg); opacity: 0; }
+    }
+
+    /* Smooth tab & card entrance */
+    main#appMain > * {
+      animation: vcFadeRise 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #loginModal:not(.hidden) > div,
+    #ownerSecurityModal:not(.hidden) > div,
+    #dealerApplyModal:not(.hidden) > div,
+    #approveDealerModal:not(.hidden) > div,
+    #dealerModal:not(.hidden) > div,
+    #orderModal:not(.hidden) > div,
+    #dispatchModal:not(.hidden) > div,
+    #paymentModal:not(.hidden) > div,
+    #skuModal:not(.hidden) > div,
+    #targetModal:not(.hidden) > div,
+    #offerModal:not(.hidden) > div,
+    #videoModal:not(.hidden) > div,
+    #playerModal:not(.hidden) > div,
+    #settingsModal:not(.hidden) > div,
+    #discountModal:not(.hidden) > div,
+    #a5PrintModal:not(.hidden) > div,
+    #iosInstallModal:not(.hidden) > div,
+    #restockModal:not(.hidden) > div,
+    #waNewChatModal:not(.hidden) > div,
+    #receiptViewerModal:not(.hidden) > div,
+    #themePickerModal:not(.hidden) > div {
+      animation: vcModalSpring 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Option A: Layered 3D depth & 1px specular top-edge light-catch */
+    html:not(.vc-motion-off) .glass-card {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+    html:not(.theme-parchment):not(.vc-motion-off) .glass-card {
+      box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Luxury metallic gold shimmer on logo seal */
+    html:not(.vc-motion-off) .logo-seal::after {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.55), transparent);
+      animation: vcGoldSweep 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    html:not(.vc-motion-off) .logo-seal {
+      position: relative;
+    }
+
+    /* Tactile 3D button bevel & physical press physics */
+    html:not(.vc-motion-off) button.bg-amber-500,
+    html:not(.vc-motion-off) button.bg-emerald-500,
+    html:not(.vc-motion-off) button.bg-sky-500 {
+      box-shadow: 0 5px 14px -4px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+    }
+    html:not(.vc-motion-off) button.bg-amber-500:hover,
+    html:not(.vc-motion-off) button.bg-emerald-500:hover,
+    html:not(.vc-motion-off) button.bg-sky-500:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    }
+    html:not(.vc-motion-off) button.bg-amber-500:active,
+    html:not(.vc-motion-off) button.bg-emerald-500:active,
+    html:not(.vc-motion-off) button.bg-sky-500:active {
+      transform: translateY(1px) scale(0.985);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Option B: Interactive 3D Perspective Tilt & Light Sweep on KPI & Login cards */
+    html.vc-3d-tilt:not(.vc-motion-off) .vc-tilt-target {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
+    }
+    html.vc-3d-tilt:not(.vc-motion-off) .vc-tilt-target::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 20%), rgba(255, 255, 255, 0.34), transparent 58%);
+      opacity: var(--glare, 0.18);
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      main#appMain > *, #loginModal > div, .logo-seal::after { animation: none !important; }
+      .glass-card, button { transition: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -468,7 +581,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.77</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.78</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -530,10 +643,10 @@
 
   <!-- MODAL: PIN LOGIN & ROLE ACCESS -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.77</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.78</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1397,10 +1510,18 @@
     <div class="glass-card rounded-2xl max-w-2xl w-full p-5 border border-amber-500/40 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="text-base font-bold text-white flex items-center gap-2">🎨 Display &amp; Theme Studio</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Choose your colors, font pairing &amp; screen density (saved per device)</p>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">🎨 Display, 3D &amp; Motion Studio</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Switch color/font/scale packages + Option A Luxury Polish &amp; Option B 3D Card Tilt</p>
         </div>
         <button type="button" data-close-modal="themePickerModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-900/85 border border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-amber-300">3D &amp; Motion Style:</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-set-motion="luxury" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">Option A: Luxury Polish</button>
+          <button type="button" data-set-motion="tilt" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">Option B: 3D Card Tilt</button>
+          <button type="button" data-set-motion="off" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Lite (No Motion)</button>
+        </div>
       </div>
       <div id="themePickerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
@@ -2900,9 +3021,9 @@
         </div>
       `;
       if (jumpTab) {
-        return `<button type="button" data-jump-tab="${jumpTab}" class="jump-tab text-left w-full glass-card rounded-2xl p-4 flex items-start justify-between gap-3 hover:border-amber-500/50 transition cursor-pointer">${inner}</button>`;
+        return `<button type="button" data-jump-tab="${jumpTab}" class="jump-tab vc-tilt-target text-left w-full glass-card rounded-2xl p-4 flex items-start justify-between gap-3 hover:border-amber-500/50 transition cursor-pointer">${inner}</button>`;
       }
-      return `<div class="glass-card rounded-2xl p-4 flex items-start justify-between gap-3">${inner}</div>`;
+      return `<div class="vc-tilt-target glass-card rounded-2xl p-4 flex items-start justify-between gap-3">${inner}</div>`;
     }
 
     // ==================== DEALERS (SCOPED BY ROLE + PENDING APPROVALS) ====================
@@ -10579,6 +10700,7 @@ Info: ${ex.url}`);
     }
 
     function renderThemePickerModal() {
+      applyMotionMode(activeMotionMode);
       const grid = document.getElementById('themePickerGrid');
       if (!grid) return;
       grid.innerHTML = THEME_PACKAGES.map(pkg => {
@@ -10628,6 +10750,66 @@ Info: ${ex.url}`);
       const pkg = THEME_PACKAGES.find(t => t.id === chosen);
       showToast(`Switched to ${pkg ? pkg.name : chosen}!`);
     });
+
+    const MOTION_STORAGE_KEY = 'vcontrol_motion_v1';
+    let activeMotionMode = 'luxury'; // 'luxury' (Option A) | 'tilt' (Option B) | 'off'
+
+    function applyMotionMode(mode) {
+      const m = ['luxury', 'tilt', 'off'].includes(mode) ? mode : 'luxury';
+      activeMotionMode = m;
+      const root = document.documentElement;
+      root.classList.remove('vc-motion-off', 'vc-3d-tilt');
+      if (m === 'off') root.classList.add('vc-motion-off');
+      if (m === 'tilt') root.classList.add('vc-3d-tilt');
+      document.querySelectorAll('.btn-set-motion').forEach(btn => {
+        const isCur = btn.dataset.setMotion === m;
+        btn.className = 'btn-set-motion px-3 py-1.5 rounded-lg text-xs border transition ' + (isCur ? 'bg-emerald-500 text-slate-950 font-bold border-emerald-500' : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border-slate-700 font-semibold');
+      });
+    }
+
+    try {
+      applyMotionMode(localStorage.getItem(MOTION_STORAGE_KEY) || 'luxury');
+    } catch (e) { applyMotionMode('luxury'); }
+
+    document.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('.btn-set-motion');
+      if (!mBtn) return;
+      const chosenM = mBtn.dataset.setMotion || 'luxury';
+      try { localStorage.setItem(MOTION_STORAGE_KEY, chosenM); } catch (er) {}
+      applyMotionMode(chosenM);
+      showToast(chosenM === 'tilt' ? 'Option B: Interactive 3D Card Tilt active' : (chosenM === 'luxury' ? 'Option A: Executive Luxury Polish active' : 'Lite motion mode active'));
+    });
+
+    // Option B pointer tilt & specular glare on .vc-tilt-target cards
+    function handleCardTiltMove(e) {
+      if (activeMotionMode !== 'tilt') return;
+      const card = e.target.closest('.vc-tilt-target');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+      const nx = Math.max(-1, Math.min(1, ((pt.clientX - rect.left) / rect.width - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, ((pt.clientY - rect.top) / rect.height - 0.5) * 2));
+      card.style.setProperty('--rx', (-ny * 6).toFixed(2) + 'deg');
+      card.style.setProperty('--ry', (nx * 7).toFixed(2) + 'deg');
+      card.style.setProperty('--tz', '8px');
+      card.style.setProperty('--gx', (((nx + 1) / 2) * 100).toFixed(0) + '%');
+      card.style.setProperty('--gy', (((ny + 1) / 2) * 100).toFixed(0) + '%');
+      card.style.setProperty('--glare', '0.45');
+    }
+    function handleCardTiltReset(e) {
+      const card = e.target.closest('.vc-tilt-target');
+      if (!card) return;
+      card.style.removeProperty('--rx');
+      card.style.removeProperty('--ry');
+      card.style.removeProperty('--tz');
+      card.style.removeProperty('--gx');
+      card.style.removeProperty('--gy');
+      card.style.removeProperty('--glare');
+    }
+    document.addEventListener('pointermove', handleCardTiltMove, { passive: true });
+    document.addEventListener('pointerleave', handleCardTiltReset, true);
+    document.addEventListener('pointercancel', handleCardTiltReset, true);
 
     const confirmRestockBtn = document.getElementById('btnConfirmRestock');
     if (confirmRestockBtn) {
