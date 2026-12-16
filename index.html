@@ -97,19 +97,19 @@
     </div>
   </div>
 
-  <!-- Start New WhatsApp Chat Modal (v2.62) -->
+  <!-- Start New WhatsApp Chat Modal (v2.63) -->
   <div id="waNewChatModal" class="fixed inset-0 z-[77] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-emerald-500/40 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i> Start WhatsApp Chat</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Pick a V-CONTROL dealer or enter any 10-digit WhatsApp number</p>
+          <p class="text-xs text-slate-400 mt-0.5">Pick a V-CONTROL employee or dealer, or enter any 10-digit WhatsApp number</p>
         </div>
         <button type="button" data-close-modal="waNewChatModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
       </div>
       <div class="space-y-3">
         <div>
-          <label for="waNewChatDealerSelect" class="block text-xs font-semibold text-slate-300 mb-1">Select Existing Dealer</label>
+          <label for="waNewChatDealerSelect" class="block text-xs font-semibold text-slate-300 mb-1">Select Employee or Dealer</label>
           <select id="waNewChatDealerSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></select>
         </div>
         <div class="text-center text-[11px] text-slate-400">— or enter any 10-digit mobile number —</div>
@@ -120,7 +120,7 @@
           </div>
           <div>
             <label for="waNewChatName" class="block text-xs font-semibold text-slate-300 mb-1">Contact Name</label>
-            <input id="waNewChatName" type="text" placeholder="Dealer / Customer Name" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <input id="waNewChatName" type="text" placeholder="Employee / Dealer / Customer" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
           </div>
         </div>
       </div>
@@ -422,7 +422,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.62</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.63</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -482,7 +482,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.62</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.63</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -3650,7 +3650,10 @@
                     </div>
                   ` : ''}
 
-                  <div class="flex justify-end">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" data-emp-wa-uid="${esc(u.id)}" class="btn-emp-wa-chat inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35">
+                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA Chat
+                    </button>
                     <button type="button" data-emp-uid="${esc(u.id)}" class="btn-save-emp px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Employee Changes</button>
                   </div>
                 </div>
@@ -3672,6 +3675,12 @@
       return (state.dealers || []).find(d => normPhone10(d.phone) === target) || null;
     }
 
+    function findEmployeeByPhone10(p10) {
+      const target = normPhone10(p10);
+      if (!target) return null;
+      return (state.teamUsers || []).find(u => normPhone10(u.phone) === target) || null;
+    }
+
     function formatWaTime(iso) {
       if (!iso) return '';
       const dt = new Date(iso);
@@ -3688,11 +3697,13 @@
         const p10 = normPhone10(m.phone);
         if (!p10) return;
         const dealer = findDealerByPhone10(p10);
+        const employee = findEmployeeByPhone10(p10);
         if (!map.has(p10)) {
           map.set(p10, {
             phone: p10,
-            name: dealer ? dealer.name : (m.contact_name || waCustomContacts[p10] || `+91 ${p10}`),
+            name: dealer ? dealer.name : (employee ? employee.name : (m.contact_name || waCustomContacts[p10] || `+91 ${p10}`)),
             dealer,
+            employee,
             messages: [],
             unread: 0,
             lastAt: m.created_at || '',
@@ -3704,14 +3715,16 @@
         if (m.direction === 'in' && !m.is_read) th.unread += 1;
         if ((m.created_at || '') >= (th.lastAt || '')) th.lastAt = m.created_at || '';
         if (m.direction === 'in' && (m.created_at || '') >= (th.lastInAt || '')) th.lastInAt = m.created_at || '';
-        if (!dealer && m.contact_name && th.name.startsWith('+91')) th.name = m.contact_name;
+        if (!dealer && !employee && m.contact_name && th.name.startsWith('+91')) th.name = m.contact_name;
       });
       if (waActivePhone && !map.has(waActivePhone)) {
         const dealer = findDealerByPhone10(waActivePhone);
+        const employee = findEmployeeByPhone10(waActivePhone);
         map.set(waActivePhone, {
           phone: waActivePhone,
-          name: dealer ? dealer.name : (waCustomContacts[waActivePhone] || `+91 ${waActivePhone}`),
+          name: dealer ? dealer.name : (employee ? employee.name : (waCustomContacts[waActivePhone] || `+91 ${waActivePhone}`)),
           dealer,
+          employee,
           messages: [],
           unread: 0,
           lastAt: new Date().toISOString(),
@@ -3768,7 +3781,8 @@
                     markWaThreadRead(p10);
                   } else {
                     const d = findDealerByPhone10(p10);
-                    showToast(`New WhatsApp from ${d ? d.name : (payload.new.contact_name || p10)}`);
+                    const emp = !d ? findEmployeeByPhone10(p10) : null;
+                    showToast(`New WhatsApp from ${d ? d.name : (emp ? `${emp.name} (${emp.role})` : (payload.new.contact_name || p10))}`);
                   }
                 }
               }
@@ -3825,7 +3839,8 @@
         try { const saved = localStorage.getItem(SUPA_CFG_KEY); if (saved) cfg = JSON.parse(saved); } catch (er) {}
         const baseSupa = String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '');
         const dealer = findDealerByPhone10(phone10);
-        const contactName = dealer ? dealer.name : (waCustomContacts[phone10] || `+91 ${phone10}`);
+        const employee = !dealer ? findEmployeeByPhone10(phone10) : null;
+        const contactName = dealer ? dealer.name : (employee ? employee.name : (waCustomContacts[phone10] || `+91 ${phone10}`));
         const res = await fetch(`${baseSupa}/functions/v1/whatsapp-send`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3860,10 +3875,11 @@
       const filteredThreads = threads.filter(th => {
         if (waInboxFilter === 'unread' && th.unread <= 0) return false;
         if (waInboxFilter === 'dealers' && !th.dealer) return false;
+        if (waInboxFilter === 'employees' && !th.employee) return false;
         if (waInboxFilter === 'overdue' && !(th.dealer && Number(th.dealer.aging) > 30 && Number(th.dealer.due) > 0)) return false;
         if (q) {
           const lastBody = th.messages.length ? (th.messages[th.messages.length - 1].body || '') : '';
-          const hay = `${th.name} ${th.phone} ${th.dealer?.city || ''} ${lastBody}`.toLowerCase();
+          const hay = `${th.name} ${th.phone} ${th.dealer?.city || ''} ${th.employee?.role || ''} ${lastBody}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -3877,6 +3893,16 @@
         : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border-slate-700 font-semibold';
 
       const quickReplies = activeThread ? (() => {
+        if (!activeThread.dealer && activeThread.employee) {
+          const nm = activeThread.employee.name || activeThread.name;
+          return [
+            { label: "Today's Plan", text: `Namaskara ${nm}, please share today's dealer visit plan and route update.` },
+            { label: 'Dealer Follow-up', text: `Namaskara ${nm}, please follow up on pending dealer collections and share status by evening.` },
+            { label: 'Stock / Dispatch Check', text: `Namaskara ${nm}, please confirm godown stock and dispatch LR status for today's pending orders.` },
+            { label: 'Share Location / Update', text: `Namaskara ${nm}, kindly log your tour check-in and visit summary in the V-CONTROL ELECTRIC app.` },
+            { label: 'Call Me', text: `Namaskara ${nm}, please give me a quick call when you are free.` }
+          ];
+        }
         const nm = activeThread.dealer ? activeThread.dealer.name : activeThread.name;
         const dueTxt = activeThread.dealer && Number(activeThread.dealer.due) > 0 ? formatINR(activeThread.dealer.due) : 'your pending balance';
         const upi = state.settings?.upiId || 'vcontrol.nakshatra@sbi';
@@ -3896,7 +3922,7 @@
               <i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i> WhatsApp Business Inbox
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${waInboxTableReady ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : 'bg-amber-500/20 text-amber-300 border border-amber-500/35'}">${waInboxTableReady ? '2-Way Cloud API' : 'Supabase Setup Pending'}</span>
             </h2>
-            <p class="text-xs text-slate-400">Owner &amp; Accounts live 2-way WhatsApp inbox with auto-matched V-CONTROL dealer ledgers</p>
+            <p class="text-xs text-slate-400">Owner &amp; Accounts live 2-way WhatsApp inbox with auto-matched V-CONTROL dealers &amp; employees</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btnRefreshWaInbox" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">${waInboxLoading ? 'Syncing...' : 'Refresh Inbox'}</button>
@@ -3915,11 +3941,12 @@
           <!-- Left Pane: Conversations List -->
           <div class="${activeThread ? 'hidden lg:flex' : 'flex'} lg:col-span-4 flex-col border-b lg:border-b-0 lg:border-r border-slate-800">
             <div class="p-3 space-y-2.5 border-b border-slate-800">
-              <input id="waInboxSearchInput" type="text" value="${esc(waInboxSearchQ)}" placeholder="Search dealer, phone, message..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <input id="waInboxSearchInput" type="text" value="${esc(waInboxSearchQ)}" placeholder="Search dealer, employee, phone, message..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-wa-filter="all" class="btn-wa-filter px-2.5 py-1 rounded-full text-[11px] border ${pillCls(waInboxFilter === 'all')}">All (${threads.length})</button>
                 <button type="button" data-wa-filter="unread" class="btn-wa-filter px-2.5 py-1 rounded-full text-[11px] border ${pillCls(waInboxFilter === 'unread')}">Unread (${threads.filter(t => t.unread > 0).length})</button>
                 <button type="button" data-wa-filter="dealers" class="btn-wa-filter px-2.5 py-1 rounded-full text-[11px] border ${pillCls(waInboxFilter === 'dealers')}">Dealers</button>
+                <button type="button" data-wa-filter="employees" class="btn-wa-filter px-2.5 py-1 rounded-full text-[11px] border ${pillCls(waInboxFilter === 'employees')}">Employees (${threads.filter(t => t.employee).length})</button>
                 <button type="button" data-wa-filter="overdue" class="btn-wa-filter px-2.5 py-1 rounded-full text-[11px] border ${pillCls(waInboxFilter === 'overdue')}">Overdue</button>
               </div>
             </div>
@@ -3937,7 +3964,7 @@
                       </div>
                       <p class="text-[11px] text-slate-400 truncate">${lastMsg ? (lastMsg.direction === 'out' ? 'You: ' : '') + esc(lastMsg.body) : 'Tap to start messaging...'}</p>
                       <div class="flex flex-wrap items-center gap-1.5">
-                        ${th.dealer ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isOver ? 'bg-rose-500/20 text-rose-300' : (Number(th.dealer.due) > 0 ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300')}">${Number(th.dealer.due) > 0 ? formatINR(th.dealer.due) + (isOver ? ' · ' + th.dealer.aging + 'd' : '') : 'Zero Due'}</span>` : `<span class="text-[10px] text-slate-500 font-mono">+91 ${esc(th.phone)}</span>`}
+                        ${th.dealer ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isOver ? 'bg-rose-500/20 text-rose-300' : (Number(th.dealer.due) > 0 ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300')}">${Number(th.dealer.due) > 0 ? formatINR(th.dealer.due) + (isOver ? ' · ' + th.dealer.aging + 'd' : '') : 'Zero Due'}</span>` : (th.employee ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-sky-500/20 text-sky-300 border border-sky-500/30">Staff · ${esc(th.employee.role)}</span>` : `<span class="text-[10px] text-slate-500 font-mono">+91 ${esc(th.phone)}</span>`)}
                         ${th.unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-slate-950">${th.unread} new</span>` : ''}
                       </div>
                     </div>
@@ -3945,7 +3972,7 @@
                 `;
               }).join('') : `
                 <div class="p-6 text-center space-y-3">
-                  <p class="text-xs text-slate-400">No conversations yet. Tap <strong>+ New Chat</strong> to message any dealer, or wait for incoming dealer WhatsApp messages.</p>
+                  <p class="text-xs text-slate-400">No conversations match. Tap <strong>+ New Chat</strong> to message any employee or dealer, or wait for incoming WhatsApp messages.</p>
                 </div>
               `}
             </div>
@@ -3958,13 +3985,14 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                   <button type="button" id="btnWaBackThreads" class="lg:hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">← Chats</button>
                   <div class="min-w-0">
-                    <p class="text-sm font-bold text-white truncate">${esc(activeThread.name)}</p>
-                    <p class="text-[11px] text-slate-400 truncate">+91 ${esc(activeThread.phone)}${activeThread.dealer ? ` · ${esc(activeThread.dealer.city)} · Due: <strong class="${activeThread.dealer.aging > 30 ? 'text-rose-400' : 'text-amber-400'}">${formatINR(activeThread.dealer.due)}</strong>` : ''}</p>
+                    <p class="text-sm font-bold text-white truncate flex items-center gap-2">${esc(activeThread.name)}${!activeThread.dealer && activeThread.employee ? ` <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-sky-500/20 text-sky-300 border border-sky-500/30">${esc(activeThread.employee.role)}</span>` : ''}</p>
+                    <p class="text-[11px] text-slate-400 truncate">+91 ${esc(activeThread.phone)}${activeThread.dealer ? ` · ${esc(activeThread.dealer.city)} · Due: <strong class="${activeThread.dealer.aging > 30 ? 'text-rose-400' : 'text-amber-400'}">${formatINR(activeThread.dealer.due)}</strong>` : (activeThread.employee ? ` · Team Staff (${activeThread.employee.active === false ? 'Disabled' : 'Active'})` : '')}</p>
                   </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-1 rounded-lg text-[10px] font-bold ${windowOpen ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">${windowOpen ? '24h Free Window Open' : '24h Window Closed'}</span>
                   ${activeThread.dealer ? `<button type="button" data-jump-tab="dealers" class="jump-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">Ledger →</button>` : ''}
+                  ${!activeThread.dealer && activeThread.employee && session.role === 'owner' ? `<button type="button" data-jump-tab="targets" class="jump-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Employees →</button>` : ''}
                 </div>
               </div>
 
@@ -4006,8 +4034,8 @@
                 <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
                   <i data-lucide="message-circle" class="w-6 h-6 text-emerald-400"></i>
                 </div>
-                <p class="text-sm font-bold text-white">Select a Dealer Conversation</p>
-                <p class="text-xs text-slate-400 max-w-xs">Incoming WhatsApp messages from dealers appear here in real time, automatically matched with their V-CONTROL ledger &amp; dues.</p>
+                <p class="text-sm font-bold text-white">Select a Dealer or Employee Conversation</p>
+                <p class="text-xs text-slate-400 max-w-xs">Incoming WhatsApp messages from dealers and employees appear here in real time, automatically matched with their V-CONTROL ledger or staff profile.</p>
                 <button type="button" id="btnOpenWaNewChatEmpty" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">+ Start New Chat</button>
               </div>
             `}
@@ -5755,10 +5783,39 @@
       }
       if (e.target.closest('#btnWaBackThreads')) { waActivePhone = ''; renderNavAndMain(); return; }
       if (e.target.closest('#btnRefreshWaInbox')) { loadWaMessages(false); return; }
+      const empWaBtn = e.target.closest('.btn-emp-wa-chat');
+      if (empWaBtn) {
+        const emp = (state.teamUsers || []).find(u => u.id === empWaBtn.dataset.empWaUid);
+        const card = empWaBtn.closest('.emp-edit-card');
+        const livePhoneVal = card ? card.querySelector('.emp-fld-phone')?.value : '';
+        const p10 = normPhone10(livePhoneVal || (emp && emp.phone) || '');
+        if (p10.length !== 10) {
+          showToast('Enter and save a valid 10-digit Mobile / WhatsApp number for this employee first.', 'error');
+          return;
+        }
+        const empName = (card && card.querySelector('.emp-fld-name')?.value?.trim()) || (emp && emp.name) || `+91 ${p10}`;
+        waCustomContacts[p10] = empName;
+        waActivePhone = p10;
+        currentTab = 'waInbox';
+        markWaThreadRead(p10);
+        renderNavAndMain();
+        scrollWaChatBottom();
+        return;
+      }
       if (e.target.closest('#btnOpenWaNewChat') || e.target.closest('#btnOpenWaNewChatEmpty')) {
         const sel = document.getElementById('waNewChatDealerSelect');
         if (sel) {
-          sel.innerHTML = '<option value="">-- Pick a dealer --</option>' + (state.dealers || []).map(d => `<option value="${esc(normPhone10(d.phone))}" data-dname="${esc(d.name)}">${esc(d.name)} (${esc(d.city)} · ${esc(d.phone)})</option>`).join('');
+          const empOpts = (state.teamUsers || [])
+            .filter(u => normPhone10(u.phone).length === 10)
+            .map(u => `<option value="${esc(normPhone10(u.phone))}" data-dname="${esc(u.name)}">${esc(u.name)} [${esc(String(u.role || 'staff').toUpperCase())}] · ${esc(normPhone10(u.phone))}</option>`)
+            .join('');
+          const dealerOpts = (state.dealers || [])
+            .filter(d => normPhone10(d.phone).length === 10)
+            .map(d => `<option value="${esc(normPhone10(d.phone))}" data-dname="${esc(d.name)}">${esc(d.name)} (${esc(d.city)} · ${esc(d.phone)})</option>`)
+            .join('');
+          sel.innerHTML = '<option value="">-- Pick an employee or dealer --</option>'
+            + (empOpts ? `<optgroup label="V-CONTROL Employees / Staff">${empOpts}</optgroup>` : '')
+            + (dealerOpts ? `<optgroup label="V-CONTROL Dealers">${dealerOpts}</optgroup>` : '');
         }
         const ph = document.getElementById('waNewChatPhone');
         const nm = document.getElementById('waNewChatName');
