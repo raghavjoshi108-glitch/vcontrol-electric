@@ -422,7 +422,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.66</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.68</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -486,7 +486,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.66</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.68</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / 6-Digit PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -680,33 +680,56 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Dealer Relationship Status *</label>
+            <select id="dealerStatusSelect" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-sm font-semibold text-amber-300">
+              <option value="active">Active Dealer (Buying / Taking Orders)</option>
+              <option value="passive">Passive Dealer (Registered / Dormant)</option>
+              <option value="prospect">Prospect Dealer (Met on Tour · Not Ordered Yet)</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">WhatsApp / Mobile *</label>
             <input id="dealerPhone" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Town / Region *</label>
-            <input id="dealerCity" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <label class="block text-xs font-medium text-slate-300 mb-1">District</label>
+            <select id="dealerDistrictSelect" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Taluk / Mandal</label>
+            <select id="dealerTalukSelect" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Town / Nearby Village *</label>
+            <input id="dealerCity" list="dealerVillageList" type="text" required placeholder="Pick or type town/village" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <datalist id="dealerVillageList"></datalist>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
           <div>
             <div class="flex items-center justify-between gap-1 mb-1">
               <label class="block text-xs font-medium text-slate-300">GSTIN</label>
-              <div class="flex items-center gap-2">
-                <button type="button" id="btnVerifyGstinPortal" class="text-[10px] font-semibold text-sky-300 hover:text-sky-200">Verify GSTIN ↗</button>
-                <button type="button" id="btnPasteGstinDetails" class="text-[10px] font-semibold text-emerald-300 hover:text-emerald-200">Paste Details</button>
-              </div>
+              <button type="button" id="btnVerifyGstinPortal" class="text-[10px] font-bold text-sky-300 hover:text-sky-200">Open Tally GST Search ↗</button>
             </div>
             <input id="dealerGstin" type="text" maxlength="15" placeholder="29XXXXX..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white uppercase font-mono" />
             <p id="dealerGstinStatus" class="text-[10px] text-slate-400 mt-1 hidden"></p>
-            <div id="gstPasteFallbackWrap" class="hidden mt-2 p-2 rounded-lg bg-slate-950 border border-emerald-500/35 space-y-1.5">
-              <textarea id="gstPasteFallbackInput" rows="2" placeholder="Long-press & paste copied GST details here..." class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white"></textarea>
-              <button type="button" id="btnApplyGstPaste" class="px-2.5 py-1 rounded text-[11px] font-bold bg-emerald-500 text-slate-950">Auto-Fill Dealer Fields</button>
+            <div class="mt-2.5">
+              <label class="block text-xs font-medium text-slate-300 mb-1">Preferred Transporter</label>
+              <input id="dealerTransport" type="text" placeholder="VRL / SRS / Local" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Preferred Transporter</label>
-            <input id="dealerTransport" type="text" placeholder="VRL / SRS / Local" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+          <div class="p-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/40 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <label for="gstSmartPasteInput" class="block text-[11px] font-bold text-emerald-300">Smart Tally GST Paste Box</label>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnPasteGstinDetails" class="text-[10px] font-bold text-amber-300 hover:text-amber-200">1-Tap Paste</button>
+                <button type="button" id="btnClearGstPaste" class="text-[10px] font-semibold text-slate-400 hover:text-white">Clear</button>
+              </div>
+            </div>
+            <textarea id="gstSmartPasteInput" rows="3" placeholder="Copy dealer details from Tally GST page &amp; paste here — Firm, Proprietor, GSTIN, District, Taluk &amp; Town auto-fill instantly!" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white focus:outline-none focus:border-emerald-400 leading-snug"></textarea>
+            <p id="gstSmartPasteFeedback" class="text-[10px] text-slate-400 leading-snug">Tip: Paste once → all top boxes fill automatically.</p>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1318,6 +1341,281 @@
     let industryNewsSearchQ = '';
     let industryNewsLoading = false;
     let industryNewsError = '';
+    let marketSubTab = 'prospects'; // 'prospects' | 'electricians'
+    let marketDistrictFilter = 'all';
+    let marketTalukFilter = 'all';
+    let marketStatusFilter = 'all'; // 'all' | 'prospect' | 'passive' | 'zeroOrders'
+    let marketElecSpecFilter = 'all';
+    let marketSearchQ = '';
+    let showAddProspectForm = false;
+    let showAddElecForm = false;
+
+    const REGION_TALUKS = {
+      // Kalyana & North-East Karnataka
+      'Kalaburagi (KA)': ['Kalaburagi', 'Aland', 'Afzalpur', 'Chincholi', 'Chittapur', 'Jewargi', 'Kalagi', 'Kamalapur', 'Sedam', 'Shahabad', 'Yadrami'],
+      'Yadgir (KA)': ['Yadgir', 'Gurmitkal', 'Hunasagi', 'Shahapur', 'Shorapur (Surpur)', 'Wadgera'],
+      'Bidar (KA)': ['Bidar', 'Aurad', 'Basavakalyan', 'Bhalki', 'Chitaguppa', 'Hulsur', 'Humnabad', 'Kamalnagar'],
+      'Raichur (KA)': ['Raichur', 'Devadurga', 'Lingasugur', 'Manvi', 'Maski', 'Sindhanur', 'Sirwar'],
+      'Vijayapura (KA)': ['Vijayapura', 'Almel', 'Babaleshwar', 'Basavan Bagewadi', 'Chadachan', 'Devar Hipparagi', 'Indi', 'Kolhar', 'Muddebihal', 'Nidagundi', 'Sindagi', 'Talikoti', 'Tikota'],
+      'Ballari (KA)': ['Ballari', 'Kampli', 'Kurugodu', 'Sanduru', 'Siraguppa'],
+      'Koppal (KA)': ['Koppal', 'Gangavathi', 'Kanakagiri', 'Karatagi', 'Kukanoor', 'Kushtagi', 'Yelburga'],
+      // North, Central, Malnad & Full Coastal Karnataka (Option B)
+      'Dharwad / Hubballi (KA)': ['Hubballi Urban', 'Hubballi Rural', 'Dharwad', 'Alnavar', 'Annigeri', 'Kalghatgi', 'Kundgol', 'Navalgund'],
+      'Belagavi / Belgaum (KA)': ['Belagavi', 'Athani', 'Bailhongal', 'Chikkodi', 'Gokak', 'Hukkeri', 'Kagwad', 'Khanapur', 'Kittur', 'Mudalagi', 'Nippani', 'Raibag', 'Ramdurg', 'Savadatti', 'Yargatti'],
+      'Davanagere (KA)': ['Davanagere', 'Channagiri', 'Harihar', 'Honnali', 'Jagalur', 'Nyamati'],
+      'Shivamogga / Shimoga (KA)': ['Shivamogga', 'Bhadravati', 'Hosanagara', 'Sagar', 'Shikaripura', 'Soraba', 'Thirthahalli'],
+      'Uttara Kannada / Sirsi (KA)': ['Sirsi', 'Karwar', 'Ankola', 'Bhatkal', 'Dandeli', 'Haliyal', 'Honnavar', 'Joida', 'Kumta', 'Mundgod', 'Siddapur', 'Yellapur'],
+      'Udupi (KA)': ['Udupi', 'Brahmavar', 'Byndoor', 'Hebri', 'Karkala', 'Kaup', 'Kundapura'],
+      'Dakshina Kannada / Mangaluru (KA)': ['Mangaluru', 'Bantwal', 'Belthangady', 'Kadaba', 'Moodabidri', 'Mulki', 'Puttur', 'Sullia', 'Ullal'],
+      'Haveri (KA)': ['Haveri', 'Byadgi', 'Hangal', 'Hirekerur', 'Ranebennur', 'Rattihalli', 'Savanur', 'Shiggaon'],
+      'Gadag (KA)': ['Gadag', 'Gajendragad', 'Lakshmeshwar', 'Mundargi', 'Nargund', 'Ron', 'Shirahatti'],
+      'Bagalkote (KA)': ['Bagalkote', 'Badami', 'Bilagi', 'Guledgudda', 'Hungund', 'Ilkal', 'Jamkhandi', 'Mudhol', 'Rabkavi Banhatti', 'Terdal'],
+      'Chikkamagaluru (KA)': ['Chikkamagaluru', 'Ajjampura', 'Kadur', 'Kalasa', 'Koppa', 'Mudigere', 'Narasimharajapura', 'Sringeri', 'Tarikere'],
+      // Andhra Pradesh — Undivided Anantapur Belt (AP-2)
+      'Ananthapuramu / Anantapur (AP)': ['Anantapur Urban', 'Anantapur Rural', 'Atmakur', 'Beluguppa', 'BK Samudram', 'Bommanahal', 'Brahmasamudram', 'D. Hirehal', 'Garladinne', 'Gooty', 'Gummagatta', 'Guntakal', 'Kalyandurg', 'Kambadur', 'Kanekal', 'Kudair', 'Kundurpi', 'Narpala', 'Pamidi', 'Peddapappur', 'Peddavadugur', 'Putluru', 'Raptadu', 'Rayadurg', 'Settur', 'Singanamala', 'Tadpatri', 'Uravakonda', 'Vajrakarur', 'Vidapanakal', 'Yadiki', 'Yellanur'],
+      'Sri Sathya Sai (AP)': ['Puttaparthi', 'Hindupur', 'Dharmavaram', 'Kadiri', 'Penukonda', 'Madakasira', 'Agali', 'Amadagur', 'Amarapuram', 'Bathalapalle', 'Bukkapatnam', 'Chennekothapalle', 'Chilamathur', 'Gandlapenta', 'Gorantla', 'Gudibanda', 'Kanaganapalle', 'Kothacheruvu', 'Lepakshi', 'Mudigubba', 'Nallacheruvu', 'Nallamada', 'Nambulapulakunta', 'Obuladevaracheruvu', 'Parigi', 'Ramagiri', 'Roddam', 'Rolla', 'Somandepalle', 'Tadimarri', 'Talupula', 'Tanakal'],
+      // Maharashtra Border Districts
+      'Solapur (MH)': ['North Solapur', 'South Solapur', 'Akkalkot', 'Barshi', 'Karmala', 'Madha', 'Malshiras', 'Mangalwedha', 'Mohol', 'Pandharpur', 'Sangola'],
+      'Latur (MH)': ['Latur', 'Ahmadpur', 'Ausa', 'Chakur', 'Deoni', 'Jalkot', 'Nilanga', 'Renapur', 'Shirur Anantpal', 'Udgir'],
+      'Dharashiv / Osmanabad (MH)': ['Dharashiv (Osmanabad)', 'Bhum', 'Kallamb', 'Lohara', 'Omerga', 'Paranda', 'Tuljapur', 'Washi'],
+      'Other / Custom': ['Other / Custom']
+    };
+
+    const TALUK_VILLAGES = {
+      // Kalaburagi & Kalyana Karnataka
+      'Kalaburagi': ['Farhatabad', 'Mahagaon', 'Pattan', 'Kamlapur Cross', 'Nandur', 'Srinivas Saradgi', 'Aurad (B)'],
+      'Jewargi': ['Nelogi', 'Andola', 'Yadrami Cross', 'Ijeri', 'Kolkur', 'Malli', 'Jevargi Town'],
+      'Sedam': ['Malkhed', 'Kurkunta', 'Mudhol (Sedam)', 'Kodla', 'Adki', 'Handarki'],
+      'Chittapur': ['Wadi', 'Nalwar', 'Gundgurti', 'Kollur', 'Dandoti', 'Bhankur'],
+      'Aland': ['Nimberga', 'Narona', 'Madana Hipparga', 'Khajuri', 'Tadkal', 'Hiroli'],
+      'Afzalpur': ['Deval Ganagapur', 'Karajgi', 'Revoor', 'Mashal', 'Ghattarga'],
+      'Chincholi': ['Sulepeth', 'Miriyan', 'Kunchavaram', 'Ainapur', 'Kodli'],
+      'Shahapur': ['Bheemarayanagudi', 'Gogi', 'Dornahalli', 'Sagar (Yadgir)', 'Wadgera Cross'],
+      'Shorapur (Surpur)': ['Kembhavi', 'Kakkera', 'Kodekal', 'Narayanpur', 'Hunasagi Cross'],
+      'Bidar': ['Janwada', 'Kamthana', 'Bagdal', 'Mannaekhelli'],
+      'Basavakalyan': ['Mudbi', 'Rajeshwar', 'Kohinoor', 'Mantala', 'Hulsur Cross'],
+      'Raichur': ['Yergera', 'Gillesugur', 'Devasugur', 'Kalmal', 'Chandrabanda'],
+      'Sindhanur': ['Jawalgera', 'Turvihal', 'Balaganur', 'Gorebal', 'Roudkunda'],
+      'Vijayapura': ['Honnutagi', 'Nagathan', 'Tikota Cross', 'Bableshwar Cross', 'Toravi'],
+      'Ballari': ['Kudithini', 'Moka', 'Kolagal', 'Rupanagudi', 'Bellary Rural'],
+      'Gangavathi': ['Karatagi Cross', 'Siddapur (Koppal)', 'Marali', 'Sriramnagar', 'Anegundi'],
+      // Dharwad / Hubballi
+      'Hubballi Urban': ['Gokul Road', 'Unkal', 'Vidyanagar', 'Keshwapur', 'Old Hubballi', 'Navanagar', 'Tarihal'],
+      'Hubballi Rural': ['Kusugal', 'Byahatti', 'Hebsur', 'Sherewad', 'Nulvi', 'Chabbi', 'Belligatti'],
+      'Dharwad': ['Garag', 'Uppin Betageri', 'Amminbhavi', 'Hebballi', 'Mugad', 'Narendra', 'Tadakod'],
+      'Kalghatgi': ['Tadas', 'Mishrikoti', 'Dummavad', 'Tabakadhonnihalli', 'Devikoppa'],
+      'Kundgol': ['Saunshi', 'Gudgeri', 'Yerguppi', 'Kamadolli', 'Shirur (Kundgol)'],
+      'Navalgund': ['Morab', 'Shelavadi', 'Yamanur', 'Alagawadi', 'Tuppada Kurahatti'],
+      'Annigeri': ['Bhadrapur', 'Hallikeri', 'Navalli', 'Siswinahalli'],
+      'Alnavar': ['Kambarganvi', 'Huliker', 'Benachi', 'Kadabagatti'],
+      // Belagavi / Belgaum
+      'Belagavi': ['Kakati', 'Sambra', 'Marihal', 'Hire Bagewadi', 'Uchagaon', 'Peeranwadi', 'Yellur', 'Sulga'],
+      'Gokak': ['Gokak Falls', 'Konnur', 'Arabhavi', 'Kalloli', 'Mudalagi Cross', 'Ankalgi', 'Koujalgi'],
+      'Chikkodi': ['Sadalga', 'Examba', 'Ankali', 'Kerur', 'Bhoj', 'Kothali', 'Yadur'],
+      'Athani': ['Ainapur', 'Ugar Khurd', 'Kagwad Cross', 'Telsang', 'Satti', 'Anantpur (Athani)'],
+      'Bailhongal': ['Nesargi', 'Neginhal', 'Doddawad', 'Sampgaon', 'Deshnur', 'Muragod'],
+      'Hukkeri': ['Sankeshwar', 'Yamakanmardi', 'Pachhapur', 'Hattargi', 'Bellad Bagewadi'],
+      'Nippani': ['Kognoli', 'Borgaon', 'Khadaklat', 'Soundalga', 'Benadi'],
+      'Raibag': ['Kudachi', 'Harugeri', 'Mugalkhod', 'Chinchali', 'Bhendwad'],
+      'Savadatti': ['Munavalli', 'Yellamma Gudda', 'Ugaragol', 'Hooli', 'Manoli'],
+      'Khanapur': ['Londa', 'Nandgad', 'Bidi', 'Jamboti', 'Gunji'],
+      'Ramdurg': ['Katkol', 'Sureban', 'Hulkund', 'Salahalli', 'Torgal'],
+      'Mudalagi': ['Naganur', 'Gurlapur', 'Tukkanatti', 'Kalloli Cross'],
+      'Kittur': ['M.K. Hubli', 'Tigadi', 'Devarshigihalli', 'Bidi Cross'],
+      'Yargatti': ['Sattigeri', 'Soppadla', 'Tavalageri', 'Kallapur'],
+      // Davanagere
+      'Davanagere': ['Mayakonda', 'Anagodu', 'Hadadi', 'Tolahunase', 'Avaragere', 'Lokikere', 'Alur'],
+      'Harihar': ['Malebennur', 'Kondajji', 'Bhanuvalli', 'Belludi', 'Rajnahalli', 'Nanditavare'],
+      'Channagiri': ['Santhebennur', 'Basavapatna', 'Ubrani', 'Tyavanige', 'Nallur', 'Devarahalli'],
+      'Honnali': ['Sasvehalli', 'Kundur', 'Belagutti', 'Sunkadakatte', 'Ganganakote'],
+      'Jagalur': ['Bilichodu', 'Sokke', 'Bistuvalli', 'Donnehalli', 'Pallagatte'],
+      'Nyamati': ['Surahonne', 'Sowlanga', 'Kunkova', 'Chinnikatte'],
+      // Shivamogga / Shimoga
+      'Shivamogga': ['Gajanur', 'Kumsi', 'Ayanur', 'Holehonnur Cross', 'Nidige', 'Haramghatta', 'Holalur'],
+      'Bhadravati': ['Holehonnur', 'Paper Town', 'Kudligere', 'Arabilachi', 'Mydolalu', 'Jannapura'],
+      'Sagar': ['Anandapuram', 'Talaguppa', 'Jog Falls', 'Avinahalli', 'Keladi', 'Kargal'],
+      'Shikaripura': ['Shiralakoppa', 'Anjanapura', 'Issur', 'Udugani', 'Hosur (Shikaripura)'],
+      'Soraba': ['Anavatti', 'Jade', 'Ulavi', 'Chandragutti', 'Kuppagadde'],
+      'Thirthahalli': ['Agumbe', 'Konandur', 'Mandagadde', 'Megaravalli', 'Malur (Thirthahalli)', 'Guddekoppa'],
+      'Hosanagara': ['Ripponpet', 'Nagara', 'Humcha', 'Kerehalli', 'Yadur'],
+      // Uttara Kannada / Sirsi & Coastal
+      'Sirsi': ['Banavasi', 'Yellapur Cross', 'Hulekal', 'Isloor', 'Sonda', 'Janmane', 'Kageri', 'Bakkal'],
+      'Karwar': ['Sadashivgad', 'Majali', 'Kinnar', 'Baad', 'Kadwad', 'Chendia', 'Ankola Cross'],
+      'Kumta': ['Gokarna', 'Mirjan', 'Hegde', 'Kagal', 'Hiregutti', 'Vannalli'],
+      'Honnavar': ['Manki', 'Haladipur', 'Karki', 'Gerusoppa', 'Mavinakurve', 'Kasarkod'],
+      'Bhatkal': ['Murudeshwar', 'Shirali', 'Mavalli', 'Susagadi', 'Heble', 'Jali'],
+      'Ankola': ['Hattikeri', 'Avarsa', 'Belekeri', 'Balale', 'Sunksal'],
+      'Siddapur': ['Bilagi (Siddapur)', 'Kansur', 'Herur', 'Kyadagi', 'Haldota'],
+      'Yellapur': ['Kirwatti', 'Manchikeri', 'Idagundi', 'Kalache', 'Vajralli'],
+      'Mundgod': ['Pala', 'Malagi', 'Tibetan Camp', 'Chigalli', 'Indoor'],
+      'Haliyal': ['Murkwad', 'Sambrani', 'Tergaon', 'Bhagwati'],
+      'Dandeli': ['Ambewadi', 'Kogilban', 'Haliyal Cross', 'Kulgi'],
+      'Joida': ['Ramnagar (UK)', 'Ganeshgudi', 'Castle Rock', 'Anshi'],
+      // Udupi (Full Coastal)
+      'Udupi': ['Manipal', 'Malpe', 'Katapady', 'Parkala', 'Santhekatte', 'Kalyanpur', 'Hiriadka', 'Ambalpady'],
+      'Kundapura': ['Koteshwara', 'Gangolli', 'Tekkatte', 'Basrur', 'Siddapura (Kundapura)', 'Vandse', 'Trasi', 'Tallur'],
+      'Karkala': ['Nitte', 'Bailoor', 'Ajekar', 'Belman', 'Miyyar', 'Nallur', 'Bajagoli', 'Sanoor'],
+      'Brahmavar': ['Kota', 'Saligrama', 'Barkur', 'Kokkarne', 'Sasthan', 'Mabukala', 'Cherkady'],
+      'Byndoor': ['Shiroor', 'Kollur', 'Uppunda', 'Kambadakone', 'Maravanthe', 'Kirimaneshwara'],
+      'Hebri': ['Muniyal', 'Perdoor', 'Chara', 'Kuchoor', 'Someshwara'],
+      'Kaup': ['Padubidri', 'Shirva', 'Uchila', 'Yermal', 'Belle', 'Katapady South'],
+      // Dakshina Kannada / Mangaluru (Full Coastal)
+      'Mangaluru': ['Surathkal', 'Kankanady', 'Baikampady', 'Kavoor', 'Bajpe', 'Ganjimutt', 'Gurupura', 'Adyar', 'Kinnigoli'],
+      'Bantwal': ['BC Road', 'Vittal', 'Farangipete', 'Melkar', 'Kalladka', 'Panemangalore', 'Vamadapadav', 'Mani'],
+      'Puttur': ['Uppinangady', 'Kabaka', 'Darbe', 'Nellyadi', 'Savanoor (Puttur)', 'Bettampady', 'Narimogru'],
+      'Belthangady': ['Ujire', 'Dharmasthala', 'Guruvayanakere', 'Venoor', 'Madanthyar', 'Kokkad', 'Gundya'],
+      'Sullia': ['Bellare', 'Subrahmanya', 'Jalsur', 'Panja', 'Guthigar', 'Aranthodu', 'Sampaje'],
+      'Moodabidri': ['Alangar', 'Mijar', 'Belvai', 'Kallamundkur', 'Shirthady', 'Hosmar'],
+      'Kadaba': ['Subrahmanya Cross', 'Kaniyoor', 'Mardhala', 'Koila', 'Alankar', 'Nettana'],
+      'Mulki': ['Haleyangadi', 'Kinnigoli', 'Karnad', 'Kolnad', 'Pakshikere'],
+      'Ullal': ['Thokkottu', 'Deralakatte', 'Konaje', 'Kotekar', 'Someshwar', 'Mudipu'],
+      // Haveri, Gadag, Bagalkote, Chikkamagaluru
+      'Haveri': ['Devagiri', 'Guttal', 'Hosaritti', 'Neglur', 'Agadi', 'Karjagi'],
+      'Ranebennur': ['Halageri', 'Medleri', 'Kuppelur', 'Tumminakatti', 'Chaudayyadanapura'],
+      'Byadgi': ['Moti Talab', 'Kaginele', 'Chikkerur Cross', 'Tadas (Byadgi)'],
+      'Hangal': ['Akki Alur', 'Adur', 'Bammanahalli', 'Tilavalli', 'Naregal'],
+      'Shiggaon': ['Bankapura', 'Tadas Cross', 'Hulgur', 'Dundsi'],
+      'Savanur': ['Hattimattur', 'Yalavigi', 'Karadgi'],
+      'Hirekerur': ['Chikkerur', 'Hamsabhavi', 'Masur', 'Kod'],
+      'Gadag': ['Betageri', 'Mulgund', 'Hulkoti', 'Lakkundi', 'Dambal'],
+      'Mundargi': ['Dambal', 'Korlahalli', 'Hammigi', 'Doni'],
+      'Nargund': ['Konanur', 'Konnur (Nargund)', 'Shirol', 'Chikkanargund'],
+      'Ron': ['Gajendragad Cross', 'Hole Alur', 'Naregal', 'Sudi'],
+      'Lakshmeshwar': ['Shigli', 'Balehosur', 'Suranagi'],
+      'Bagalkote': ['Navanagar', 'Vidyagiri', 'Kaladgi', 'Gaddanakeri', 'Shirur'],
+      'Jamkhandi': ['Terdal Cross', 'Savalagi', 'Hunnur', 'Kavatagi'],
+      'Mudhol': ['Lokapur', 'Mahalingpur', 'Shirol', 'Yadahalli'],
+      'Badami': ['Kerur', 'Kulageri Cross', 'Pattadakal', 'Kamatagi'],
+      'Ilkal': ['Kandagal', 'Karadi', 'Balkundi'],
+      'Chikkamagaluru': ['Aldur', 'Balehonnur', 'Vastare', 'Avathi', 'Mallandur', 'Sakharayapatna'],
+      'Kadur': ['Birur', 'Yagati', 'Panchannahalli', 'Singatagere'],
+      'Tarikere': ['Lakkavalli', 'Lingadahalli', 'Ajjampura Cross', 'Shivani'],
+      'Mudigere': ['Kottigehara', 'Gonibeedu', 'Banakal', 'Handi'],
+      'Koppa': ['Jayapura', 'Hariharapura', 'Balehonnur Cross', 'Kammaradi'],
+      // Andhra Pradesh — Ananthapuramu & Sri Sathya Sai (AP-2)
+      'Anantapur Urban': ['Saptagiri Circle', 'Subhash Road', 'Kamalanagar', 'Tapovanam', 'Rudrampeta', 'Auto Nagar'],
+      'Anantapur Rural': ['Kakkulapalle', 'Alamuru', 'Kandukuru', 'Papampeta', 'Somuladoddi', 'Upparapalle'],
+      'Guntakal': ['Timmancherla', 'Kasapuram', 'Guntakal Rural', 'Nakkanadoddi', 'Dancherla'],
+      'Tadpatri': ['Yellanur Cross', 'Chukkalur', 'Komali', 'Vanganur', 'Sajjaladinne', 'Puttur (Tadpatri)'],
+      'Gooty': ['Pathakothacheruvu', 'Kojjepalle', 'Karidikonda', 'Lakshmi Nagar'],
+      'Rayadurg': ['Kanekal Cross', 'Mallepalle', 'Veparalla', 'Chadam', '74-Udegolam'],
+      'Kalyandurg': ['Kambadur Cross', 'Mudigal', 'Palarla', 'Golla', 'Bhattuvanipalle'],
+      'Uravakonda': ['Lathavaram', 'Mopidi', 'Budagavi', 'Indravathi', 'Nimbakallu'],
+      'Pamidi': ['Edukondalapalle', 'Gajarampalle', 'Sorakayalapeta', 'Vankaraju Kalva'],
+      'Yadiki': ['Rayalacheruvu', 'Konauppulapadu', 'Nittoor', 'Vemulapadu'],
+      'Raptadu': ['Bandameedapalle', 'Maruru', 'Prasannayapalle', 'Gondireddipalle'],
+      'Singanamala': ['Tarimela', 'Sodhanapalle', 'Nidanwada', 'Julakalva'],
+      'Hindupur': ['Kirikera', 'Kotipi', 'Santhebidanur', 'Moda', 'Chowluru', 'Industrial Estate'],
+      'Dharmavaram': ['Gotluru', 'Regatipalle', 'Chigicherla', 'Kunuthuru', 'Malkapuram'],
+      'Kadiri': ['Kalluru', 'Kutagulla', 'Patnam', 'Alampur', 'Mutssukota'],
+      'Penukonda': ['KIA Motors / Erramanchi', 'Guttur', 'Konapuram', 'Munimadugu', 'Settipalle'],
+      'Puttaparthi': ['Prasanthi Nilayam', 'Enumulapalle', 'Beedupalle', 'Vengalammacheruvu'],
+      'Madakasira': ['Rolla Cross', 'Melavoi', 'Kallumarri', 'Gowdanahalli', 'R. Ananthapuram'],
+      'Gorantla': ['Palasamudram', 'Mandalapalle', 'Gummaiahgaripalle', 'Vanavolu'],
+      'Mudigubba': ['Patnam Cross', 'Dorigallu', 'Mallepalle', 'Jonnalakothapalle'],
+      'Bathalapalle': ['Dampetla', 'Sangarala', 'Musturu', 'Raghavampalle'],
+      'Lepakshi': ['Cholasamudram', 'Kalluru (Lepakshi)', 'Sirivaram', 'Manepalle'],
+      'Somandepalle': ['Chalakuru', 'Brahmansamudram', 'Tungerla', 'Pandalapalle'],
+      // Maharashtra Border
+      'North Solapur': ['Bale', 'Kegaon', 'Degaon', 'Shelgi', 'Mardi'],
+      'South Solapur': ['Mandrup', 'Valsang', 'Kumbhari', 'Boramani', 'Hotgi'],
+      'Akkalkot': ['Dudhani', 'Maindargi', 'Waghdari', 'Chapalgaon', 'Nagansur'],
+      'Pandharpur': ['Karkamb', 'Bhalwani', 'Kasegaon', 'Tungat'],
+      'Latur': ['Murud', 'Babhulgaon', 'Gategaon', 'Harangul', 'Chincholi Ballalnath'],
+      'Udgir': ['Devarjan', 'Wadhona', 'Nalgir', 'Her'],
+      'Nilanga': ['Aurad Shahajani', 'Kasar Shirsi', 'Ambulga', 'Madansuri'],
+      'Omerga': ['Murum', 'Dalimb', 'Yenegur', 'Mulaj']
+    };
+
+    function getStateCodeFromDist(dist) {
+      const s = String(dist || '');
+      if (s.includes('(AP)')) return 'AP';
+      if (s.includes('(MH)')) return 'MH';
+      return 'KA';
+    }
+
+    function getVillageOptionsHtml(taluk) {
+      const list = TALUK_VILLAGES[taluk] || [];
+      return list.map(v => `<option value="${esc(v)}"></option>`).join('');
+    }
+
+    function getDistrictOptionsHtml(selectedDist, includeAll = false) {
+      const dists = Object.keys(REGION_TALUKS);
+      return (includeAll ? `<option value="all" ${selectedDist === 'all' ? 'selected' : ''}>All Districts</option>` : '<option value="">-- Select District --</option>')
+        + dists.map(d => `<option value="${esc(d)}" ${selectedDist === d ? 'selected' : ''}>${esc(d)}</option>`).join('');
+    }
+
+    function getTalukOptionsHtml(dist, selectedTaluk, includeAll = false) {
+      const taluks = (dist && dist !== 'all' && REGION_TALUKS[dist])
+        ? REGION_TALUKS[dist]
+        : (includeAll ? [...new Set(Object.values(REGION_TALUKS).flat())] : []);
+      return (includeAll ? `<option value="all" ${selectedTaluk === 'all' ? 'selected' : ''}>All Taluks / Mandals</option>` : '<option value="">-- Select Taluk / Mandal --</option>')
+        + taluks.map(t => `<option value="${esc(t)}" ${selectedTaluk === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    }
+
+    function getDealerStatus(d) {
+      const s = String((d && d.dealerStatus) || 'active').toLowerCase();
+      if (s === 'prospect' || s === 'passive' || s === 'active') return s;
+      return 'active';
+    }
+
+    function inferDistrictAndTalukFromText(rawStr) {
+      const c = String(rawStr || '').toLowerCase();
+      if (!c) return { district: '', taluk: '' };
+      for (const [dist, taluks] of Object.entries(REGION_TALUKS)) {
+        if (dist === 'Other / Custom') continue;
+        for (const t of taluks) {
+          const alts = t.toLowerCase().replace(/[()]/g, '/').split('/').map(s => s.trim()).filter(s => s.length >= 4);
+          if (alts.some(a => c.includes(a))) return { district: dist, taluk: t };
+        }
+      }
+      for (const [tal, vills] of Object.entries(TALUK_VILLAGES)) {
+        if (vills.some(v => v.length >= 4 && c.includes(v.toLowerCase()))) {
+          for (const [dist, taluks] of Object.entries(REGION_TALUKS)) {
+            if (taluks.includes(tal)) return { district: dist, taluk: tal };
+          }
+        }
+      }
+      const aliases = {
+        'hubli': 'Dharwad / Hubballi (KA)',
+        'hubballi': 'Dharwad / Hubballi (KA)',
+        'dharwad': 'Dharwad / Hubballi (KA)',
+        'belgaum': 'Belagavi / Belgaum (KA)',
+        'belagavi': 'Belagavi / Belgaum (KA)',
+        'shimoga': 'Shivamogga / Shimoga (KA)',
+        'shivamogga': 'Shivamogga / Shimoga (KA)',
+        'mangalore': 'Dakshina Kannada / Mangaluru (KA)',
+        'mangaluru': 'Dakshina Kannada / Mangaluru (KA)',
+        'dakshina kannada': 'Dakshina Kannada / Mangaluru (KA)',
+        'south canara': 'Dakshina Kannada / Mangaluru (KA)',
+        'uttara kannada': 'Uttara Kannada / Sirsi (KA)',
+        'north canara': 'Uttara Kannada / Sirsi (KA)',
+        'sirsi': 'Uttara Kannada / Sirsi (KA)',
+        'udupi': 'Udupi (KA)',
+        'davanagere': 'Davanagere (KA)',
+        'davangere': 'Davanagere (KA)',
+        'anantapur': 'Ananthapuramu / Anantapur (AP)',
+        'ananthapuramu': 'Ananthapuramu / Anantapur (AP)',
+        'sri sathya sai': 'Sri Sathya Sai (AP)',
+        'gulbarga': 'Kalaburagi (KA)',
+        'bijapur': 'Vijayapura (KA)',
+        'bellary': 'Ballari (KA)',
+        'osmanabad': 'Dharashiv / Osmanabad (MH)'
+      };
+      for (const [k, dist] of Object.entries(aliases)) {
+        if (c.includes(k)) return { district: dist, taluk: '' };
+      }
+      for (const dist of Object.keys(REGION_TALUKS)) {
+        if (dist === 'Other / Custom') continue;
+        const dBase = dist.split('(')[0].trim().toLowerCase();
+        if (c.includes(dBase)) return { district: dist, taluk: '' };
+      }
+      return { district: '', taluk: '' };
+    }
+
+    function inferDistrictFromCity(cityStr) {
+      return inferDistrictAndTalukFromText(cityStr).district;
+    }
     const GREET_TEMPLATES = {
       'Sankranti': 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC (Nakshatra Marketing), {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.',
       'Ugadi': 'Happy Ugadi & Gudi Padwa, {name}! Wishing you and your family health, growth, and success from V-CONTROL ELECTRIC.',
@@ -1359,6 +1657,7 @@
         { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'layout-dashboard' },
         { id: 'orders', label: 'Orders', short: 'Orders', icon: 'truck' },
         { id: 'dealers', label: 'Dealers', short: 'Dealers', icon: 'users' },
+        { id: 'marketHub', label: 'Prospects & Electricians', short: 'Market', icon: 'compass' },
         { id: 'inventory', label: 'Godown Stock', short: 'Stock', icon: 'package' },
         { id: 'targets', label: 'Employees', short: 'Employees', icon: 'user-cog' },
         { id: 'waInbox', label: 'WA Inbox', short: 'WA Inbox', icon: 'message-circle' },
@@ -1375,6 +1674,7 @@
       ],
       sales: [
         { id: 'dealers', label: 'My Dealers & Dues', short: 'My Dealers', icon: 'users' },
+        { id: 'marketHub', label: 'Prospects & Electricians', short: 'Market', icon: 'compass' },
         { id: 'tourVisits', label: 'Tour & Visits', short: 'Tours', icon: 'map-pin' },
         { id: 'targets', label: 'My Target', short: 'Target', icon: 'target' },
         { id: 'leaves', label: 'Leave & Attendance', short: 'Leave', icon: 'calendar-check' },
@@ -1409,6 +1709,7 @@
             if (!Array.isArray(parsed.broadcastTemplates)) parsed.broadcastTemplates = JSON.parse(JSON.stringify(DEFAULT_STATE.broadcastTemplates));
             if (!parsed.gmailSettings || typeof parsed.gmailSettings !== 'object') parsed.gmailSettings = { ownerEmail: '' };
             if (!Array.isArray(parsed.gmailContacts)) parsed.gmailContacts = [];
+            if (!Array.isArray(parsed.electricians)) parsed.electricians = [];
             return parsed;
           }
         }
@@ -1461,68 +1762,120 @@
 
     function parseAndFillGstText(rawText) {
       const txt = String(rawText || '').trim();
-      if (!txt) return false;
-      let filled = 0;
+      if (!txt) return { ok: false, fields: [] };
+      const filledFields = [];
 
       const gstMatch = txt.toUpperCase().match(/[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]/);
-      if (gstMatch) {
+      const gstinFound = gstMatch ? gstMatch[0] : '';
+      if (gstinFound) {
         const gEl = document.getElementById('dealerGstin');
         if (gEl) {
-          gEl.value = gstMatch[0];
+          gEl.value = gstinFound;
           gEl.dispatchEvent(new Event('input', { bubbles: true }));
-          filled++;
+          filledFields.push('GSTIN');
         }
       }
 
-      const pickLine = (patterns) => {
+      const pickVal = (patterns) => {
         for (const re of patterns) {
           const m = txt.match(re);
-          if (m && m[1] && m[1].trim()) return m[1].trim();
+          if (m && m[1]) {
+            const val = m[1].replace(/^[\s:\-–—\t]+/, '').trim();
+            if (val && !/^(legal name|trade name|gstin|status|address|principal place|state|date|constitution|taxpayer)/i.test(val)) {
+              return val;
+            }
+          }
         }
         return '';
       };
 
-      const tradeName = pickLine([
-        /Trade\s*Name\s*[:\-\t\r\n]+\s*([^\n\r]+)/i,
-        /Trade\s*\/\s*Legal\s*Name\s*[:\-\t\r\n]+\s*([^\n\r]+)/i,
-        /Business\s*Name\s*[:\-\t\r\n]+\s*([^\n\r]+)/i
+      const tradeName = pickVal([
+        /Trade\s*Name(?:\s*of\s*Business)?\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i,
+        /Trade\s*\/\s*Legal\s*Name\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i,
+        /Business\s*Name\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i
       ]);
-      const legalName = pickLine([
-        /Legal\s*Name(?:\s*of\s*Business)?\s*[:\-\t\r\n]+\s*([^\n\r]+)/i,
-        /Taxpayer\s*Name\s*[:\-\t\r\n]+\s*([^\n\r]+)/i
+      const legalName = pickVal([
+        /Legal\s*Name(?:\s*of\s*Business)?\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i,
+        /Taxpayer\s*Name\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i
       ]);
-      const addrLine = pickLine([
-        /(?:Principal\s*Place\s*of\s*Business|Address|Location)\s*[:\-\t\r\n]+\s*([^\n\r]+)/i,
-        /City\s*\/\s*District\s*[:\-\t\r\n]+\s*([^\n\r]+)/i
+      const addrLine = pickVal([
+        /Principal\s*Place\s*of\s*Business\s*(?:Address)?\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i,
+        /(?:Registered\s*)?Address\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i,
+        /City\s*\/\s*District\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i
       ]);
-      const stateLine = pickLine([
-        /State\s*(?:Jurisdiction|Name)?\s*[:\-\t\r\n]+\s*([^\n\r]+)/i
+      const stateLine = pickVal([
+        /State\s*(?:Jurisdiction|Name)?\s*[:\-\t]*\s*(?:\r?\n\s*)?([^\n\r]+)/i
       ]);
+
+      const txtNoGstin = gstinFound ? txt.replace(new RegExp(gstinFound, 'gi'), ' ') : txt;
+      const phoneMatch = txtNoGstin.match(/(?:\+?91[\s\-]*)?([6-9]\d{9})\b/);
+      const phoneEl = document.getElementById('dealerPhone');
+      if (phoneMatch && phoneEl && !phoneEl.value.trim()) {
+        phoneEl.value = phoneMatch[1];
+        filledFields.push('Mobile');
+      }
 
       const nameEl = document.getElementById('dealerName');
       const propEl = document.getElementById('dealerProp');
-      const cityEl = document.getElementById('dealerCity');
-
       if (nameEl && (tradeName || legalName)) {
         nameEl.value = tradeName || legalName;
-        filled++;
+        filledFields.push('Firm Name');
       }
       if (propEl && legalName && tradeName && legalName.toLowerCase() !== tradeName.toLowerCase()) {
         propEl.value = legalName;
-        filled++;
+        filledFields.push('Proprietor');
       }
+
+      const locMatch = inferDistrictAndTalukFromText(`${addrLine} ${stateLine} ${txt}`);
+      const dDistSel = document.getElementById('dealerDistrictSelect');
+      const dTalSel = document.getElementById('dealerTalukSelect');
+      const dVillList = document.getElementById('dealerVillageList');
+      if (locMatch.district && dDistSel) {
+        dDistSel.innerHTML = getDistrictOptionsHtml(locMatch.district, false);
+        dDistSel.value = locMatch.district;
+        if (dTalSel) {
+          dTalSel.innerHTML = getTalukOptionsHtml(locMatch.district, locMatch.taluk || '', false);
+          if (locMatch.taluk) dTalSel.value = locMatch.taluk;
+        }
+        if (dVillList && locMatch.taluk) {
+          dVillList.innerHTML = getVillageOptionsHtml(locMatch.taluk);
+        }
+        filledFields.push(locMatch.taluk ? 'District & Taluk' : 'District');
+      }
+
+      const cityEl = document.getElementById('dealerCity');
       if (cityEl) {
+        const stCode = locMatch.district
+          ? getStateCodeFromDist(locMatch.district)
+          : (gstinFound.startsWith('37') ? 'AP' : (gstinFound.startsWith('27') ? 'MH' : 'KA'));
         if (addrLine) {
-          const parts = addrLine.split(',').map(s => s.trim()).filter(Boolean);
-          const cleanCity = parts.slice(-3, -1).join(', ') || parts[0] || addrLine;
-          cityEl.value = cleanCity;
-          filled++;
+          const parts = addrLine.split(',').map(s => s.trim()).filter(s => s && !/^\d{6}$/.test(s) && !/^(india|karnataka|maharashtra|andhra pradesh)$/i.test(s));
+          const cleanTown = parts.slice(-2).join(', ') || parts[0] || addrLine;
+          cityEl.value = locMatch.taluk && !cleanTown.toLowerCase().includes(locMatch.taluk.toLowerCase())
+            ? `${cleanTown} (${locMatch.taluk}), ${stCode}`
+            : `${cleanTown}, ${stCode}`;
+          filledFields.push('Town/Place');
+        } else if (locMatch.taluk) {
+          cityEl.value = `${locMatch.taluk}, ${stCode}`;
+          filledFields.push('Town/Place');
         } else if (stateLine && !cityEl.value.trim()) {
           cityEl.value = stateLine;
-          filled++;
+          filledFields.push('State');
         }
       }
-      return filled > 0;
+
+      const fb = document.getElementById('gstSmartPasteFeedback');
+      if (fb) {
+        if (filledFields.length) {
+          const missingMob = phoneEl && !phoneEl.value.trim() ? ' · Now enter Mobile No.' : '';
+          fb.className = 'text-[10px] text-emerald-300 font-semibold leading-snug';
+          fb.textContent = `✓ Auto-filled: ${filledFields.join(', ')}${missingMob}`;
+        } else {
+          fb.className = 'text-[10px] text-rose-300 leading-snug';
+          fb.textContent = 'Could not detect GSTIN or Firm Name — copy the full result block from Tally GST page.';
+        }
+      }
+      return { ok: filledFields.length > 0, fields: filledFields };
     }
 
     function formatDateIN(val) {
@@ -1963,6 +2316,7 @@
       if (currentTab === 'dashboard' && session.role === 'owner') main.innerHTML = viewOwnerDashboard();
       else if (currentTab === 'orders') main.innerHTML = viewOrders();
       else if (currentTab === 'dealers') main.innerHTML = viewDealers();
+      else if (currentTab === 'marketHub' && (session.role === 'owner' || session.role === 'sales')) main.innerHTML = viewMarketExpansionHub();
       else if (currentTab === 'inventory') main.innerHTML = viewInventory();
       else if (currentTab === 'targets') main.innerHTML = renderTargetsScoreboard(session.role === 'owner');
       else if (currentTab === 'leaves' && (session.role === 'sales' || session.role === 'owner')) main.innerHTML = viewLeavesPanel(session.role === 'owner');
@@ -2284,12 +2638,14 @@
       const overdueCount = baseDealers.filter(d => Number(d.aging) > 30 && Number(d.due) > 0).length;
       const highCreditCount = baseDealers.filter(d => Number(d.limit) > 0 && (Number(d.due) / Number(d.limit)) >= 0.8).length;
       const zeroDueCount = baseDealers.filter(d => Number(d.due || 0) <= 0).length;
+      const nonActiveCount = baseDealers.filter(d => getDealerStatus(d) !== 'active').length;
 
       const dq = dealerSearchQ.trim().toLowerCase();
       const visibleDealers = baseDealers.filter(d => {
         if (dealerFilterMode === 'overdue' && !(Number(d.aging) > 30 && Number(d.due) > 0)) return false;
         if (dealerFilterMode === 'highCredit' && !(Number(d.limit) > 0 && (Number(d.due) / Number(d.limit)) >= 0.8)) return false;
         if (dealerFilterMode === 'zeroDue' && Number(d.due || 0) > 0) return false;
+        if (dealerFilterMode === 'prospects' && getDealerStatus(d) === 'active') return false;
         if (dq) {
           const hay = `${d.name || ''} ${d.city || ''} ${d.phone || ''} ${d.assignedTo || ''} ${d.gstin || ''}`.toLowerCase();
           if (!hay.includes(dq)) return false;
@@ -2328,6 +2684,7 @@
             <button type="button" data-dealer-filter="overdue" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'overdue')}">Overdue &gt;30d (${overdueCount})</button>
             <button type="button" data-dealer-filter="highCredit" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'highCredit')}">High Credit ≥80% (${highCreditCount})</button>
             <button type="button" data-dealer-filter="zeroDue" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'zeroDue')}">Zero Due (${zeroDueCount})</button>
+            <button type="button" data-dealer-filter="prospects" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'prospects')}">Prospect / Passive (${nonActiveCount})</button>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <span class="text-xs text-slate-400">Filtered Due: <strong class="text-amber-400">${formatINR(filteredDue)}</strong></span>
@@ -2372,7 +2729,10 @@
               <div class="glass-card rounded-2xl p-4 space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <p class="font-bold text-white text-sm leading-snug">${esc(d.name)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <p class="font-bold text-white text-sm leading-snug">${esc(d.name)}</p>
+                      ${getDealerStatus(d) !== 'active' ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${getDealerStatus(d) === 'prospect' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35' : 'bg-slate-700 text-slate-300 border border-slate-600'}">${esc(getDealerStatus(d))}</span>` : ''}
+                    </div>
                     <p class="text-xs text-slate-400 mt-0.5">${esc(d.city)} · ${esc(d.phone)}${d.gstin ? ' · ' + esc(d.gstin) : ''}</p>
                   </div>
                   <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${over ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300'}">${d.aging}d</span>
@@ -2424,7 +2784,10 @@
                   return `
                     <tr class="hover:bg-slate-800/40">
                       <td class="py-3.5 px-4">
-                        <p class="font-semibold text-white">${esc(d.name)}</p>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <p class="font-semibold text-white">${esc(d.name)}</p>
+                          ${getDealerStatus(d) !== 'active' ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${getDealerStatus(d) === 'prospect' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35' : 'bg-slate-700 text-slate-300 border border-slate-600'}">${esc(getDealerStatus(d))}</span>` : ''}
+                        </div>
                         <p class="text-xs text-slate-400">${esc(d.city)} · ${esc(d.phone)} ${d.gstin ? '· ' + esc(d.gstin) : ''}</p>
                         <p class="text-[11px] text-sky-300 mt-0.5">Exec: <strong>${esc(d.assignedTo || 'Unassigned')}</strong> · Transport: ${esc(d.transporter || '-')}${Number(d.discountPct) > 0 ? ' · <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">' + d.discountPct + '% OFF</span>' : ''}${isOwner ? ' · PIN: <span class="font-mono text-amber-300">' + esc(d.pin) + '</span>' : ''}</p>
                         ${renderPumpBadges(d)}
@@ -2451,6 +2814,343 @@
             </table>
           </div>
         </div>
+      `;
+    }
+
+    // ==================== MARKET EXPANSION HUB: PROSPECT/PASSIVE DEALERS + ELECTRICIANS DIRECTORY (v2.67) ====================
+    function isSalesRegionMatch(itemDistrict, itemTaluk, itemCity, itemExec) {
+      if (session.role === 'owner') return true;
+      if (String(itemExec || '').toLowerCase() === String(session.name || '').toLowerCase()) return true;
+      const empTgt = (state.employeeTargets || []).find(t => t.name.toLowerCase() === String(session.name || '').toLowerCase());
+      const regionStr = String(empTgt?.region || '').toLowerCase();
+      if (!regionStr) return true;
+      const tokens = regionStr.split(/[·,\/\-]+/).map(s => s.trim()).filter(s => s.length >= 3);
+      if (!tokens.length) return true;
+      const hay = `${itemDistrict || ''} ${itemTaluk || ''} ${itemCity || ''}`.toLowerCase();
+      return tokens.some(tok => hay.includes(tok));
+    }
+
+    function viewMarketExpansionHub() {
+      const isOwner = session.role === 'owner';
+      const pillCls = (active) => active
+        ? 'bg-amber-500 text-slate-950 font-bold border-amber-500'
+        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border-slate-700 font-semibold';
+
+      // Build set of dealer IDs/names that have at least 1 order
+      const orderedDealerIds = new Set();
+      const orderedDealerNames = new Set();
+      (state.orders || []).forEach(o => {
+        if (o.status === 'Rejected') return;
+        if (o.dealerId) orderedDealerIds.add(o.dealerId);
+        if (o.dealerName) orderedDealerNames.add(String(o.dealerName).toLowerCase());
+      });
+
+      const allDealers = (state.dealers || []).map(d => ({
+        ...d,
+        _status: getDealerStatus(d),
+        _district: d.district || inferDistrictFromCity(d.city) || 'Other / Custom',
+        _taluk: d.taluk || '',
+        _hasOrder: orderedDealerIds.has(d.id) || orderedDealerNames.has(String(d.name || '').toLowerCase())
+      }));
+
+      // Unconverted / Not-Yet-Started pool: Prospects + Passive + Registered Active with 0 Orders
+      const rawPipeline = allDealers.filter(d => {
+        const isNotStarted = d._status === 'prospect' || d._status === 'passive' || !d._hasOrder;
+        if (!isNotStarted) return false;
+        return isSalesRegionMatch(d._district, d._taluk, d.city, d.assignedTo);
+      });
+
+      const prospectsCount = rawPipeline.filter(d => d._status === 'prospect').length;
+      const passiveCount = rawPipeline.filter(d => d._status === 'passive').length;
+      const zeroOrderActiveCount = rawPipeline.filter(d => d._status === 'active' && !d._hasOrder).length;
+
+      const q = marketSearchQ.trim().toLowerCase();
+
+      const filteredPipeline = rawPipeline.filter(d => {
+        if (marketStatusFilter === 'prospect' && d._status !== 'prospect') return false;
+        if (marketStatusFilter === 'passive' && d._status !== 'passive') return false;
+        if (marketStatusFilter === 'zeroOrders' && !(d._status === 'active' && !d._hasOrder)) return false;
+        if (marketDistrictFilter !== 'all' && d._district !== marketDistrictFilter) return false;
+        if (marketTalukFilter !== 'all' && d._taluk !== marketTalukFilter) return false;
+        if (q) {
+          const hay = `${d.name || ''} ${d.proprietor || ''} ${d.phone || ''} ${d.city || ''} ${d._district} ${d._taluk} ${d.assignedTo || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const allElecs = (state.electricians || []).filter(el => isSalesRegionMatch(el.district, el.taluk, el.town, el.addedBy));
+      const filteredElecs = allElecs.filter(el => {
+        if (marketDistrictFilter !== 'all' && (el.district || '') !== marketDistrictFilter) return false;
+        if (marketTalukFilter !== 'all' && (el.taluk || '') !== marketTalukFilter) return false;
+        if (marketElecSpecFilter !== 'all' && (el.specialty || '') !== marketElecSpecFilter) return false;
+        if (q) {
+          const hay = `${el.name || ''} ${el.phone || ''} ${el.district || ''} ${el.taluk || ''} ${el.town || ''} ${el.specialty || ''} ${el.nearestDealer || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const defaultDist = marketDistrictFilter !== 'all' ? marketDistrictFilter : 'Kalaburagi (KA)';
+      const salesUsers = (state.teamUsers || []).filter(u => u.role === 'sales');
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="compass" class="w-5 h-5 text-amber-400"></i> Market Expansion &amp; Electricians Hub
+            </h2>
+            <p class="text-xs text-slate-400">${isOwner ? 'Track unregistered/prospect/passive dealers forever, convert to Active in 1 tap, and manage District &amp; Taluk electricians' : `Region View (${esc(session.name)}): Log prospects &amp; electricians met on tour`}</p>
+          </div>
+          <div class="inline-flex rounded-xl p-1 bg-slate-900 border border-slate-700 self-start sm:self-auto">
+            <button type="button" data-market-sub="prospects" class="btn-market-sub px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${marketSubTab === 'prospects' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}">
+              Prospect &amp; Passive Dealers (${rawPipeline.length})
+            </button>
+            <button type="button" data-market-sub="electricians" class="btn-market-sub px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${marketSubTab === 'electricians' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}">
+              Electricians (${allElecs.length})
+            </button>
+          </div>
+        </div>
+
+        <!-- Shared District / Taluk / Search Filter Bar -->
+        <div class="glass-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="marketDistrictFilterSelect" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-semibold">
+              ${getDistrictOptionsHtml(marketDistrictFilter, true)}
+            </select>
+            <select id="marketTalukFilterSelect" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
+              ${getTalukOptionsHtml(marketDistrictFilter, marketTalukFilter, true)}
+            </select>
+            ${marketSubTab === 'prospects' ? `
+              <button type="button" id="btnToggleAddProspect" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Add Prospect / Passive Dealer</button>
+            ` : `
+              <button type="button" id="btnToggleAddElec" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">+ Add Electrician</button>
+            `}
+          </div>
+          <input id="marketSearchInput" type="text" value="${esc(marketSearchQ)}" placeholder="${marketSubTab === 'prospects' ? 'Search shop, proprietor, phone, taluk...' : 'Search electrician, phone, town, taluk...'}" class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+        </div>
+
+        ${marketSubTab === 'prospects' ? `
+          <!-- Quick Status Pills -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-mkt-status="all" class="btn-mkt-status px-3 py-1.5 rounded-full text-xs border ${pillCls(marketStatusFilter === 'all')}">All Not-Started / Pipeline (${rawPipeline.length})</button>
+            <button type="button" data-mkt-status="prospect" class="btn-mkt-status px-3 py-1.5 rounded-full text-xs border ${pillCls(marketStatusFilter === 'prospect')}">Prospect Dealers (${prospectsCount})</button>
+            <button type="button" data-mkt-status="passive" class="btn-mkt-status px-3 py-1.5 rounded-full text-xs border ${pillCls(marketStatusFilter === 'passive')}">Passive / Dormant (${passiveCount})</button>
+            <button type="button" data-mkt-status="zeroOrders" class="btn-mkt-status px-3 py-1.5 rounded-full text-xs border ${pillCls(marketStatusFilter === 'zeroOrders')}">Registered · Zero Orders Yet (${zeroOrderActiveCount})</button>
+          </div>
+
+          <!-- Add Prospect / Passive Dealer Inline Form -->
+          <form id="addProspectDealerForm" class="${showAddProspectForm ? '' : 'hidden'} glass-card rounded-2xl p-4 sm:p-5 border border-amber-500/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-amber-300">Save Prospect or Passive Dealer (Permanent Portal Record)</h3>
+              <button type="button" id="btnCancelAddProspect" class="text-xs text-slate-400 hover:text-white">Cancel</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Dealer Status *</label>
+                <select id="prosStatus" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-xs font-bold text-amber-300">
+                  <option value="prospect">Prospect (Met on Tour · No Order Yet)</option>
+                  <option value="passive">Passive (Registered / Dormant)</option>
+                  ${isOwner ? '<option value="active">Active (Started Business)</option>' : ''}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Shop / Firm Name *</label>
+                <input id="prosFirm" type="text" required placeholder="e.g. Siddeshwar Electricals" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Proprietor / Contact Name</label>
+                <input id="prosProp" type="text" placeholder="e.g. Sharanabasappa" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">WhatsApp / Mobile *</label>
+                <input id="prosPhone" type="tel" required maxlength="13" placeholder="10-digit mobile" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">District *</label>
+                <select id="prosDistrict" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  ${getDistrictOptionsHtml(defaultDist, false)}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Taluk / Mandal *</label>
+                <select id="prosTaluk" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  ${getTalukOptionsHtml(defaultDist, '', false)}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Town / Nearby Village</label>
+                <input id="prosTown" list="prosVillageList" type="text" placeholder="Pick or type village/town" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <datalist id="prosVillageList"></datalist>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Assigned Executive</label>
+                ${isOwner ? `
+                  <select id="prosExec" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                    ${salesUsers.map(u => `<option value="${esc(u.name)}">${esc(u.name)}</option>`).join('')}
+                  </select>
+                ` : `<input id="prosExec" type="text" readonly value="${esc(session.name)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300" />`}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Pump Brands Sold (Optional)</label>
+                <input id="prosPumps" type="text" placeholder="e.g. Texmo, CRI, Kirloskar" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-slate-400 mb-1">Meeting Note (Date auto-stamped today)</label>
+                <input id="prosNote" type="text" placeholder="e.g. Met owner, showed 244 controller & rates; asked to follow up next week" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Save to Permanent Portal Directory</button>
+          </form>
+
+          <!-- Prospect & Passive Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${filteredPipeline.length ? filteredPipeline.map(d => {
+              const st = d._status;
+              const vHist = Array.isArray(d.visitHistory) ? d.visitHistory : [];
+              const lastV = vHist.length ? vHist[0] : null;
+              const badgeCls = st === 'prospect'
+                ? 'bg-sky-500/20 text-sky-300 border-sky-500/35'
+                : (st === 'passive' ? 'bg-slate-700 text-slate-200 border-slate-600' : 'bg-amber-500/20 text-amber-300 border-amber-500/35');
+              const badgeTxt = st === 'prospect' ? 'PROSPECT' : (st === 'passive' ? 'PASSIVE' : 'REGISTERED · 0 ORDERS');
+              const telHref = 'tel:' + String(d.phone || '').replace(/[^\d+]/g, '');
+              return `
+                <div class="glass-card rounded-2xl p-4 space-y-3 border ${st === 'prospect' ? 'border-sky-500/30' : 'border-slate-800'}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${badgeCls}">${badgeTxt}</span>
+                        <span class="text-[10px] text-amber-300 font-semibold">${esc(d._district)}${d._taluk ? ' · ' + esc(d._taluk) : ''}</span>
+                      </div>
+                      <h4 class="text-sm font-bold text-white mt-1 truncate">${esc(d.name)}</h4>
+                      <p class="text-xs text-slate-400">${d.proprietor ? esc(d.proprietor) + ' · ' : ''}${esc(d.phone || 'No Phone')} · ${esc(d.city || '')}</p>
+                    </div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-slate-300">
+                      <span>Exec: <strong class="text-white">${esc(d.assignedTo || 'Unassigned')}</strong></span>
+                      <span>First Met: <strong class="text-sky-300">${esc(formatDateIN(d.firstMetDate || lastV?.date || 'Recorded'))}</strong></span>
+                      <span>Visits: <strong class="text-amber-300">${vHist.length || (d.lastVisitedDate ? 1 : 0)}</strong></span>
+                    </div>
+                    ${lastV ? `<p class="text-slate-400">Last (${esc(formatDateIN(lastV.date))} by ${esc(lastV.by)}): ${esc(lastV.notes || lastV.purpose || 'Visited')}</p>` : ''}
+                  </div>
+                  ${renderPumpBadges(d)}
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    ${d.phone ? `<a href="${telHref}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Call</a>` : ''}
+                    ${d.phone ? `<button type="button" data-pros-wa-id="${esc(d.id)}" class="btn-pros-wa px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</button>` : ''}
+                    <button type="button" data-log-visit-id="${esc(d.id)}" class="btn-log-pros-visit px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+ Met Today</button>
+                    ${st !== 'active' && isOwner ? `<button type="button" data-convert-active="${esc(d.id)}" class="btn-convert-active flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Convert to Active →</button>` : ''}
+                    ${st === 'active' && isOwner ? `<button type="button" data-mark-passive="${esc(d.id)}" class="btn-mark-passive px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Mark Passive</button>` : ''}
+                    ${isOwner ? `<button type="button" data-edit-dealer="${esc(d.id)}" class="btn-edit-dealer px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30">Edit</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('') : `
+              <div class="glass-card rounded-2xl p-8 text-center md:col-span-2 space-y-2">
+                <p class="text-sm font-bold text-white">No prospect or passive dealers in this filter yet.</p>
+                <p class="text-xs text-slate-400">Tap <strong>+ Add Prospect / Passive Dealer</strong> or log a field tour visit to build your permanent taluk-wise pipeline.</p>
+              </div>
+            `}
+          </div>
+        ` : `
+          <!-- ELECTRICIANS DIRECTORY SUB-VIEW -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${['all', 'Submersible / Borewell', '3-Phase / Agri Motor', 'Control Panels', 'Domestic / General'].map(sp => `
+              <button type="button" data-elec-spec="${esc(sp)}" class="btn-elec-spec px-3 py-1.5 rounded-full text-xs border ${pillCls(marketElecSpecFilter === sp)}">${sp === 'all' ? `All Specialties (${allElecs.length})` : esc(sp)}</button>
+            `).join('')}
+          </div>
+
+          <!-- Add Electrician Inline Form -->
+          <form id="addElectricianForm" class="${showAddElecForm ? '' : 'hidden'} glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-emerald-300">Add Local Electrician (District &amp; Taluk Directory)</h3>
+              <button type="button" id="btnCancelAddElec" class="text-xs text-slate-400 hover:text-white">Cancel</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Electrician Name *</label>
+                <input id="elecName" type="text" required placeholder="e.g. Basavaraj Electrician" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">10-Digit Mobile / WhatsApp *</label>
+                <input id="elecPhone" type="tel" required maxlength="13" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">District *</label>
+                <select id="elecDistrict" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  ${getDistrictOptionsHtml(defaultDist, false)}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Taluk / Mandal *</label>
+                <select id="elecTaluk" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  ${getTalukOptionsHtml(defaultDist, '', false)}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Town / Nearby Village</label>
+                <input id="elecTown" list="elecVillageList" type="text" placeholder="Pick or type village/town" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <datalist id="elecVillageList"></datalist>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Specialty</label>
+                <select id="elecSpecialty" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  <option value="Submersible / Borewell">Submersible / Borewell</option>
+                  <option value="3-Phase / Agri Motor">3-Phase / Agri Motor</option>
+                  <option value="Control Panels">Control Panels</option>
+                  <option value="Domestic / General">Domestic / General</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Nearest Dealer (Optional)</label>
+                <input id="elecDealer" list="elecDealerList" placeholder="Select or type shop" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <datalist id="elecDealerList">${(state.dealers || []).map(d => `<option value="${esc(d.name)}"></option>`).join('')}</datalist>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Notes (Optional)</label>
+                <input id="elecNotes" type="text" placeholder="e.g. Installs 15+ borewell panels/mo" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Save Electrician to Directory</button>
+          </form>
+
+          <!-- Electricians Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${filteredElecs.length ? filteredElecs.map(el => {
+              const telHref = 'tel:' + String(el.phone || '').replace(/[^\d+]/g, '');
+              return `
+                <div class="glass-card rounded-2xl p-4 space-y-2.5 border border-slate-800 hover:border-emerald-500/35 transition">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${esc(el.specialty || 'Submersible / Borewell')}</span>
+                      <h4 class="text-sm font-bold text-white mt-1 truncate">${esc(el.name)}</h4>
+                      <p class="text-xs font-mono text-amber-300">+91 ${esc(normPhone10(el.phone) || el.phone)}</p>
+                    </div>
+                    ${isOwner ? `<button type="button" data-del-elec="${esc(el.id)}" class="btn-del-elec px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300">✕</button>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-300 space-y-0.5">
+                    <p><strong class="text-sky-300">${esc(el.district || '')}</strong>${el.taluk ? ' → ' + esc(el.taluk) : ''}${el.town ? ' · ' + esc(el.town) : ''}</p>
+                    ${el.nearestDealer ? `<p class="text-slate-400">Nearest Shop: <strong class="text-slate-200">${esc(el.nearestDealer)}</strong></p>` : ''}
+                    ${el.notes ? `<p class="text-slate-400">${esc(el.notes)}</p>` : ''}
+                    <p class="text-[10px] text-slate-500">Added ${esc(formatDateIN(el.addedOn || ''))}${el.addedBy ? ' by ' + esc(el.addedBy) : ''}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80">
+                    <a href="${telHref}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Call</a>
+                    <button type="button" data-elec-wa-id="${esc(el.id)}" class="btn-elec-wa px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">WhatsApp</button>
+                    <button type="button" data-elec-vid-id="${esc(el.id)}" class="btn-elec-vid flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">Send Wiring Video</button>
+                  </div>
+                </div>
+              `;
+            }).join('') : `
+              <div class="glass-card rounded-2xl p-8 text-center md:col-span-2 lg:col-span-3 space-y-2">
+                <p class="text-sm font-bold text-white">No electricians listed in this District / Taluk yet.</p>
+                <p class="text-xs text-slate-400">Tap <strong>+ Add Electrician</strong> to save local borewell &amp; motor electricians by District and Taluk.</p>
+              </div>
+            `}
+          </div>
+        `}
       `;
     }
 
@@ -4771,11 +5471,15 @@
       const tours = isOwner ? allTours : allTours.filter(t => t.employee.toLowerCase() === session.name.toLowerCase());
       const totalExp = tours.reduce((s, t) => s + (Number(t.expense) || 0), 0);
       const totalBiz = tours.reduce((s, t) => s + (Number(t.businessAmt) || 0), 0);
+      const preloadedTourPlaces = Object.entries(REGION_TALUKS)
+        .filter(([dist]) => dist !== 'Other / Custom')
+        .flatMap(([dist, tals]) => {
+          const stFull = dist.includes('(AP)') ? 'Andhra Pradesh' : (dist.includes('(MH)') ? 'Maharashtra' : 'Karnataka');
+          return tals.map(t => `${t}, ${stFull}`);
+        });
       const placeSuggestions = Array.from(new Set([
-        'Kalaburagi, Karnataka', 'Surpur, Karnataka', 'Yadgir, Karnataka', 'Bidar, Karnataka',
-        'Raichur, Karnataka', 'Shahapur, Karnataka', 'Sedam, Karnataka', 'Jewargi, Karnataka',
-        'Vijayapura, Karnataka', 'Ballari, Karnataka',
-        ...(state.dealers || []).map(d => d.city ? `${d.city}, Karnataka` : '').filter(Boolean)
+        ...preloadedTourPlaces,
+        ...(state.dealers || []).map(d => d.city || '').filter(Boolean)
       ]));
       const defaultFrom = 'Kalaburagi, Karnataka';
       const defaultTo = 'Surpur, Karnataka';
@@ -5887,6 +6591,59 @@
     document.getElementById('orderGstPct')?.addEventListener('input', updateOrderPreview);
 
     document.body.addEventListener('change', e => {
+      if (e.target.id === 'dealerDistrictSelect') {
+        const dVal = e.target.value;
+        const talSel = document.getElementById('dealerTalukSelect');
+        if (talSel) talSel.innerHTML = getTalukOptionsHtml(dVal, '', false);
+        return;
+      }
+      if (e.target.id === 'dealerTalukSelect') {
+        const tVal = e.target.value;
+        const dVal = document.getElementById('dealerDistrictSelect')?.value || '';
+        const cityInp = document.getElementById('dealerCity');
+        const villList = document.getElementById('dealerVillageList');
+        if (villList) villList.innerHTML = getVillageOptionsHtml(tVal);
+        if (cityInp && tVal && tVal !== 'Other / Custom') {
+          const stCode = getStateCodeFromDist(dVal);
+          cityInp.value = `${tVal}, ${stCode}`;
+        }
+        return;
+      }
+      if (e.target.id === 'prosDistrict') {
+        const tSel = document.getElementById('prosTaluk');
+        if (tSel) tSel.innerHTML = getTalukOptionsHtml(e.target.value, '', false);
+        const vList = document.getElementById('prosVillageList');
+        if (vList) vList.innerHTML = '';
+        return;
+      }
+      if (e.target.id === 'prosTaluk') {
+        const vList = document.getElementById('prosVillageList');
+        if (vList) vList.innerHTML = getVillageOptionsHtml(e.target.value);
+        return;
+      }
+      if (e.target.id === 'elecDistrict') {
+        const tSel = document.getElementById('elecTaluk');
+        if (tSel) tSel.innerHTML = getTalukOptionsHtml(e.target.value, '', false);
+        const vList = document.getElementById('elecVillageList');
+        if (vList) vList.innerHTML = '';
+        return;
+      }
+      if (e.target.id === 'elecTaluk') {
+        const vList = document.getElementById('elecVillageList');
+        if (vList) vList.innerHTML = getVillageOptionsHtml(e.target.value);
+        return;
+      }
+      if (e.target.id === 'marketDistrictFilterSelect') {
+        marketDistrictFilter = e.target.value || 'all';
+        marketTalukFilter = 'all';
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.id === 'marketTalukFilterSelect') {
+        marketTalukFilter = e.target.value || 'all';
+        renderNavAndMain();
+        return;
+      }
       if (e.target.id === 'waVoiceLangSelect') {
         waVoiceLang = e.target.value || 'en-IN';
         const micBtn = document.getElementById('btnWaVoiceType');
@@ -6006,6 +6763,20 @@
       if (e.target.id === 'waComposerInput') {
         waDraftText = e.target.value;
       }
+      if (e.target.id === 'gstSmartPasteInput') {
+        const raw = e.target.value || '';
+        if (raw.trim().length >= 15) {
+          const res = parseAndFillGstText(raw);
+          if (res.ok) showToast(`Auto-filled: ${res.fields.join(', ')}`);
+        }
+        return;
+      }
+      if (e.target.id === 'marketSearchInput') {
+        marketSearchQ = e.target.value;
+        renderNavAndMain();
+        const inp = document.getElementById('marketSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
       if (e.target.id === 'industryNewsSearchInput') {
         industryNewsSearchQ = e.target.value;
         renderNavAndMain();
@@ -6109,7 +6880,19 @@
       if (e.target.closest('.btn-open-dealer')) {
         document.getElementById('dealerForm')?.reset();
         document.getElementById('dealerEditId').value = '';
-        document.getElementById('dealerModalTitle').textContent = 'Add V-CONTROL Dealer';
+        document.getElementById('dealerModalTitle').textContent = 'Add V-CONTROL ELECTRIC Dealer';
+        const stSel = document.getElementById('dealerStatusSelect');
+        if (stSel) stSel.value = 'active';
+        const dDistSel = document.getElementById('dealerDistrictSelect');
+        const dTalSel = document.getElementById('dealerTalukSelect');
+        const dVillList = document.getElementById('dealerVillageList');
+        if (dDistSel) dDistSel.innerHTML = getDistrictOptionsHtml('Kalaburagi (KA)', false);
+        if (dTalSel) dTalSel.innerHTML = getTalukOptionsHtml('Kalaburagi (KA)', '', false);
+        if (dVillList) dVillList.innerHTML = '';
+        const spInp = document.getElementById('gstSmartPasteInput');
+        if (spInp) spInp.value = '';
+        const spFb = document.getElementById('gstSmartPasteFeedback');
+        if (spFb) { spFb.className = 'text-[10px] text-slate-400 leading-snug'; spFb.textContent = 'Tip: Paste once → all top boxes fill automatically.'; }
         populateExecDropdown('dealerAssignedTo', 'Suresh');
         document.getElementById('dealerPin').value = generateStrong6Pin();
         document.querySelectorAll('.dealer-pump-cb').forEach(cb => { cb.checked = false; });
@@ -6129,6 +6912,19 @@
         document.getElementById('dealerModalTitle').textContent = `Edit Dealer — ${d.name}`;
         document.getElementById('dealerName').value = d.name || '';
         document.getElementById('dealerProp').value = d.proprietor || '';
+        const stSel = document.getElementById('dealerStatusSelect');
+        if (stSel) stSel.value = getDealerStatus(d);
+        const dDist = d.district || inferDistrictFromCity(d.city) || '';
+        const dDistSel = document.getElementById('dealerDistrictSelect');
+        const dTalSel = document.getElementById('dealerTalukSelect');
+        const dVillList = document.getElementById('dealerVillageList');
+        if (dDistSel) dDistSel.innerHTML = getDistrictOptionsHtml(dDist, false);
+        if (dTalSel) dTalSel.innerHTML = getTalukOptionsHtml(dDist, d.taluk || '', false);
+        if (dVillList) dVillList.innerHTML = getVillageOptionsHtml(d.taluk || '');
+        const spInp = document.getElementById('gstSmartPasteInput');
+        if (spInp) spInp.value = '';
+        const spFb = document.getElementById('gstSmartPasteFeedback');
+        if (spFb) { spFb.className = 'text-[10px] text-slate-400 leading-snug'; spFb.textContent = 'Tip: Paste once → all top boxes fill automatically.'; }
         document.getElementById('dealerPhone').value = d.phone || '';
         document.getElementById('dealerCity').value = d.city || '';
         document.getElementById('dealerGstin').value = d.gstin || '';
@@ -6307,6 +7103,103 @@
         return;
       }
       if (e.target.closest('#btnWaBackThreads')) { waActivePhone = ''; renderNavAndMain(); return; }
+      const mktSubBtn = e.target.closest('.btn-market-sub');
+      if (mktSubBtn) {
+        marketSubTab = mktSubBtn.dataset.marketSub || 'prospects';
+        renderNavAndMain();
+        return;
+      }
+      const mktStatBtn = e.target.closest('.btn-mkt-status');
+      if (mktStatBtn) {
+        marketStatusFilter = mktStatBtn.dataset.mktStatus || 'all';
+        renderNavAndMain();
+        return;
+      }
+      const elecSpecBtn = e.target.closest('.btn-elec-spec');
+      if (elecSpecBtn) {
+        marketElecSpecFilter = elecSpecBtn.dataset.elecSpec || 'all';
+        renderNavAndMain();
+        return;
+      }
+      if (e.target.closest('#btnToggleAddProspect')) { showAddProspectForm = !showAddProspectForm; renderNavAndMain(); return; }
+      if (e.target.closest('#btnCancelAddProspect')) { showAddProspectForm = false; renderNavAndMain(); return; }
+      if (e.target.closest('#btnToggleAddElec')) { showAddElecForm = !showAddElecForm; renderNavAndMain(); return; }
+      if (e.target.closest('#btnCancelAddElec')) { showAddElecForm = false; renderNavAndMain(); return; }
+
+      const convBtn = e.target.closest('.btn-convert-active');
+      if (convBtn && session.role === 'owner') {
+        const d = (state.dealers || []).find(x => x.id === convBtn.dataset.convertActive);
+        if (d) {
+          d.dealerStatus = 'active';
+          d.convertedOn = new Date().toISOString().slice(0, 10);
+          if (!d.pin) d.pin = generateStrong6Pin();
+          saveState();
+          renderNavAndMain();
+          showToast(`"${d.name}" converted to Active Dealer! PIN: ${d.pin}`);
+        }
+        return;
+      }
+      const passBtn = e.target.closest('.btn-mark-passive');
+      if (passBtn && session.role === 'owner') {
+        const d = (state.dealers || []).find(x => x.id === passBtn.dataset.markPassive);
+        if (d) {
+          d.dealerStatus = 'passive';
+          saveState();
+          renderNavAndMain();
+          showToast(`"${d.name}" moved to Passive Dealers.`);
+        }
+        return;
+      }
+      const logVisBtn = e.target.closest('.btn-log-pros-visit');
+      if (logVisBtn) {
+        const d = (state.dealers || []).find(x => x.id === logVisBtn.dataset.logVisitId);
+        if (d) {
+          const todayIso = new Date().toISOString().slice(0, 10);
+          d.visitHistory = Array.isArray(d.visitHistory) ? d.visitHistory : [];
+          d.visitHistory.unshift({ date: todayIso, by: session.name, purpose: 'Follow-Up Visit', notes: `Met ${d.name} on ${formatDateIN(todayIso)}` });
+          d.lastVisitedDate = todayIso;
+          d.lastVisitedBy = session.name;
+          if (!d.firstMetDate) d.firstMetDate = todayIso;
+          saveState();
+          renderNavAndMain();
+          showToast(`Logged today's visit to "${d.name}".`);
+        }
+        return;
+      }
+      const prosWaBtn = e.target.closest('.btn-pros-wa');
+      if (prosWaBtn) {
+        const d = (state.dealers || []).find(x => x.id === prosWaBtn.dataset.prosWaId);
+        if (d && d.phone) {
+          openWhatsAppDirect(d.phone, `Namaskara ${d.name}, thank you for meeting our V-CONTROL ELECTRIC team! Please let us know whenever you would like to start with our pump controllers, motor starters, or control panels. Helpline: ${state.settings?.helpline || '+91 9886015571'}`);
+        }
+        return;
+      }
+      const elecWaBtn = e.target.closest('.btn-elec-wa');
+      if (elecWaBtn) {
+        const el = (state.electricians || []).find(x => x.id === elecWaBtn.dataset.elecWaId);
+        if (el && el.phone) {
+          openWhatsAppDirect(el.phone, `Namaskara ${el.name}, greetings from V-CONTROL ELECTRIC! For any submersible pump controller, dry-run protection, or motor starter technical help, reach us anytime at ${state.settings?.helpline || '+91 9886015571'}.`);
+        }
+        return;
+      }
+      const elecVidBtn = e.target.closest('.btn-elec-vid');
+      if (elecVidBtn) {
+        const el = (state.electricians || []).find(x => x.id === elecVidBtn.dataset.elecVidId);
+        if (el && el.phone) {
+          openWhatsAppDirect(el.phone, `Namaskara ${el.name}, watch free V-CONTROL ELECTRIC Kannada/Hindi/Marathi electrician wiring & dry-run setup videos here: https://app.vcontrol.in
+
+For technical help call: ${state.settings?.helpline || '+91 9886015571'}`);
+        }
+        return;
+      }
+      const delElecBtn = e.target.closest('.btn-del-elec');
+      if (delElecBtn && session.role === 'owner') {
+        state.electricians = (state.electricians || []).filter(x => x.id !== delElecBtn.dataset.delElec);
+        saveState();
+        renderNavAndMain();
+        showToast('Electrician removed from directory.');
+        return;
+      }
       if (e.target.closest('#btnRefreshIndustryNews')) {
         if (session.role === 'owner') loadIndustryNews(true);
         return;
@@ -6955,31 +7848,28 @@ Info: ${ex.url}`);
       }
 
       if (e.target.closest('#btnPasteGstinDetails')) {
+        const box = document.getElementById('gstSmartPasteInput');
         if (navigator.clipboard && navigator.clipboard.readText) {
           navigator.clipboard.readText().then(txt => {
-            if (parseAndFillGstText(txt)) {
-              document.getElementById('gstPasteFallbackWrap')?.classList.add('hidden');
-              showToast('Dealer fields auto-filled from clipboard!');
-            } else {
-              document.getElementById('gstPasteFallbackWrap')?.classList.remove('hidden');
-              showToast('Paste the copied GST text in the box below.', 'error');
-            }
+            if (box) box.value = txt || '';
+            const res = parseAndFillGstText(txt);
+            if (res.ok) showToast(`Auto-filled ${res.fields.length} field(s) from Tally GST!`);
+            else showToast('Long-press inside the Smart Paste Box and tap Paste.', 'error');
           }).catch(() => {
-            document.getElementById('gstPasteFallbackWrap')?.classList.remove('hidden');
+            if (box) box.focus();
+            showToast('Long-press inside the Smart Paste Box and tap Paste.');
           });
         } else {
-          document.getElementById('gstPasteFallbackWrap')?.classList.remove('hidden');
+          if (box) box.focus();
+          showToast('Long-press inside the Smart Paste Box and tap Paste.');
         }
         return;
       }
-      if (e.target.closest('#btnApplyGstPaste')) {
-        const txt = document.getElementById('gstPasteFallbackInput')?.value || '';
-        if (parseAndFillGstText(txt)) {
-          document.getElementById('gstPasteFallbackWrap')?.classList.add('hidden');
-          showToast('Dealer fields auto-filled!');
-        } else {
-          showToast('Could not detect GSTIN or Firm Name in pasted text.', 'error');
-        }
+      if (e.target.closest('#btnClearGstPaste')) {
+        const box = document.getElementById('gstSmartPasteInput');
+        if (box) { box.value = ''; box.focus(); }
+        const fb = document.getElementById('gstSmartPasteFeedback');
+        if (fb) { fb.className = 'text-[10px] text-slate-400 leading-snug'; fb.textContent = 'Tip: Paste once → all top boxes fill automatically.'; }
         return;
       }
       if (e.target.closest('#btnVerifyGstinPortal')) {
@@ -7047,6 +7937,83 @@ Info: ${ex.url}`);
         });
         dealerCart = {}; dealerCheckoutMode = false; saveState(); setTab('dealerTrack');
         showToast(`Payment (${payRef}) recorded & Order placed!`);
+        return;
+      }
+      if (e.target.id === 'addProspectDealerForm') {
+        e.preventDefault();
+        const firm = (document.getElementById('prosFirm')?.value || '').trim();
+        const phone = (document.getElementById('prosPhone')?.value || '').trim();
+        const dist = (document.getElementById('prosDistrict')?.value || '').trim();
+        const taluk = (document.getElementById('prosTaluk')?.value || '').trim();
+        const town = (document.getElementById('prosTown')?.value || '').trim();
+        const statusVal = (document.getElementById('prosStatus')?.value || 'prospect').trim();
+        const prop = (document.getElementById('prosProp')?.value || '').trim();
+        const execName = (document.getElementById('prosExec')?.value || session.name).trim();
+        const pumps = (document.getElementById('prosPumps')?.value || '').trim();
+        const note = (document.getElementById('prosNote')?.value || '').trim();
+        if (!firm || !phone) return showToast('Enter shop name and mobile number.', 'error');
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const stCode = getStateCodeFromDist(dist);
+        const cityLabel = town ? `${town}, ${taluk || dist.split('(')[0].trim()}` : `${taluk || dist.split('(')[0].trim()}, ${stCode}`;
+        state.dealers = state.dealers || [];
+        state.dealers.unshift({
+          id: 'd' + Date.now(),
+          name: firm,
+          proprietor: prop,
+          dealerStatus: session.role === 'owner' ? statusVal : (statusVal === 'active' ? 'prospect' : statusVal),
+          district: dist,
+          taluk,
+          city: cityLabel,
+          phone,
+          gstin: '',
+          transporter: '',
+          assignedTo: execName,
+          limit: 50000,
+          due: 0,
+          aging: 0,
+          pin: generateStrong6Pin(),
+          discountPct: 0,
+          otherPumps: pumps,
+          firstMetDate: todayIso,
+          lastVisitedDate: todayIso,
+          lastVisitedBy: session.name,
+          visitHistory: [{ date: todayIso, by: session.name, purpose: 'Initial Market Visit', notes: note || 'Met on tour' }]
+        });
+        showAddProspectForm = false;
+        saveState();
+        renderNavAndMain();
+        showToast(`Saved "${firm}" as ${statusVal.toUpperCase()} dealer!`);
+        return;
+      }
+      if (e.target.id === 'addElectricianForm') {
+        e.preventDefault();
+        const name = (document.getElementById('elecName')?.value || '').trim();
+        const phone = normPhone10(document.getElementById('elecPhone')?.value || '');
+        const district = (document.getElementById('elecDistrict')?.value || '').trim();
+        const taluk = (document.getElementById('elecTaluk')?.value || '').trim();
+        const town = (document.getElementById('elecTown')?.value || '').trim();
+        const specialty = (document.getElementById('elecSpecialty')?.value || 'Submersible / Borewell').trim();
+        const nearestDealer = (document.getElementById('elecDealer')?.value || '').trim();
+        const notes = (document.getElementById('elecNotes')?.value || '').trim();
+        if (!name || phone.length !== 10) return showToast('Enter electrician name and a valid 10-digit mobile number.', 'error');
+        state.electricians = state.electricians || [];
+        state.electricians.unshift({
+          id: 'el_' + Date.now(),
+          name,
+          phone,
+          district,
+          taluk,
+          town,
+          specialty,
+          nearestDealer,
+          notes,
+          addedOn: new Date().toISOString().slice(0, 10),
+          addedBy: session.name
+        });
+        showAddElecForm = false;
+        saveState();
+        renderNavAndMain();
+        showToast(`Electrician "${name}" added to ${taluk || district}!`);
         return;
       }
       if (e.target.id === 'addGmailContactForm') {
@@ -7163,6 +8130,47 @@ Info: ${ex.url}`);
           status: 'Pending Approval'
         };
         state.tourReports.unshift(rec);
+        // Permanent Visit Memory: link visit to existing dealer or auto-save new shop as a permanent Prospect Dealer
+        const rawVisitedShop = (document.getElementById('tourDealer')?.value || '').trim();
+        if (rawVisitedShop && !/^none/i.test(rawVisitedShop) && rec.purpose !== 'Break Journey / Transit') {
+          const matchedD = (state.dealers || []).find(x => String(x.name || '').toLowerCase() === rawVisitedShop.toLowerCase());
+          const vEntry = { date: rec.date, by: rec.employee, purpose: rec.purpose, notes: rec.notes || '' };
+          if (matchedD) {
+            matchedD.visitHistory = Array.isArray(matchedD.visitHistory) ? matchedD.visitHistory : [];
+            matchedD.visitHistory.unshift(vEntry);
+            matchedD.lastVisitedDate = rec.date;
+            matchedD.lastVisitedBy = rec.employee;
+            if (!matchedD.firstMetDate) matchedD.firstMetDate = rec.date;
+            if (rec.purpose === 'Order Taken' && getDealerStatus(matchedD) !== 'active') {
+              matchedD.dealerStatus = 'active';
+              matchedD.convertedOn = rec.date;
+            }
+          } else {
+            const infDist = inferDistrictFromCity(toPlace) || 'Kalaburagi (KA)';
+            state.dealers.unshift({
+              id: 'd' + Date.now(),
+              name: rawVisitedShop,
+              proprietor: '',
+              dealerStatus: rec.purpose === 'Order Taken' ? 'active' : 'prospect',
+              district: infDist,
+              taluk: '',
+              city: toPlace || 'Field Visit',
+              phone: '',
+              gstin: '',
+              transporter: '',
+              assignedTo: rec.employee,
+              limit: 50000,
+              due: 0,
+              aging: 0,
+              pin: generateStrong6Pin(),
+              discountPct: 0,
+              firstMetDate: rec.date,
+              lastVisitedDate: rec.date,
+              lastVisitedBy: rec.employee,
+              visitHistory: [vEntry]
+            });
+          }
+        }
         const emp = (state.employeeTargets || []).find(x => x.name.toLowerCase() === rec.employee.toLowerCase());
         if (emp) {
           if (rec.purpose !== 'Break Journey / Transit') emp.visitsAchieved = (Number(emp.visitsAchieved) || 0) + 1;
@@ -7291,9 +8299,16 @@ Info: ${ex.url}`);
         const dPinErr = validateRoleCredential('dealer', dPin);
         if (dPinErr) return showToast(dPinErr, 'error');
       }
+      const dDistVal = (document.getElementById('dealerDistrictSelect')?.value || '').trim();
+      const dTalVal = (document.getElementById('dealerTalukSelect')?.value || '').trim();
+      const dStatusVal = (document.getElementById('dealerStatusSelect')?.value || 'active').trim();
+      const todayIso = new Date().toISOString().slice(0, 10);
       const payload = {
         name: document.getElementById('dealerName').value.trim(),
         proprietor: document.getElementById('dealerProp').value.trim(),
+        dealerStatus: dStatusVal,
+        district: dDistVal || inferDistrictFromCity(document.getElementById('dealerCity').value),
+        taluk: dTalVal,
         phone: document.getElementById('dealerPhone').value.trim(),
         city: document.getElementById('dealerCity').value.trim(),
         gstin: document.getElementById('dealerGstin').value.trim().toUpperCase(),
@@ -7309,7 +8324,15 @@ Info: ${ex.url}`);
       if (existing) {
         Object.assign(existing, payload);
       } else {
-        state.dealers.unshift({ id: 'd' + Date.now(), discountPct: 0, ...payload });
+        state.dealers.unshift({
+          id: 'd' + Date.now(),
+          discountPct: 0,
+          firstMetDate: todayIso,
+          lastVisitedDate: todayIso,
+          lastVisitedBy: session.name,
+          visitHistory: [{ date: todayIso, by: session.name, purpose: dStatusVal === 'active' ? 'Dealer Onboarded' : 'Prospect / Passive Added', notes: '' }],
+          ...payload
+        });
       }
       document.getElementById('dealerEditId').value = '';
       saveState(); closeModal('dealerModal'); e.target.reset(); renderNavAndMain();
@@ -7332,6 +8355,10 @@ Info: ${ex.url}`);
       }
       const d = state.dealers.find(x => x.id === document.getElementById('orderDealerId').value);
       if (!d) return;
+      if (getDealerStatus(d) !== 'active') {
+        d.dealerStatus = 'active';
+        d.convertedOn = new Date().toISOString().slice(0, 10);
+      }
       const itemsToProcess = orderCart.length ? orderCart : [{
         skuId: document.getElementById('orderSkuId').value,
         qty: Math.max(1, Number(document.getElementById('orderQty').value) || 1),
