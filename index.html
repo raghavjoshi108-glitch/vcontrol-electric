@@ -581,7 +581,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.78</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.79</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -646,7 +646,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.78</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.79</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -10559,58 +10559,138 @@ Info: ${ex.url}`);
       return !!openModal;
     }
 
+    let lastSyncErrorMsg = '';
+    let pendingOfflinePush = false;
+
+    function formatSyncErrDetail(err) {
+      if (!err) return 'Unknown Supabase sync error';
+      const msg = String(err.message || err.details || err || '').trim();
+      const code = String(err.code || '').trim();
+      if (/permission denied|row-level security|42501/i.test(msg) || code === '42501') {
+        return 'Supabase RLS/GRANT blocked access to vcontrol_state — run SQL GRANT/policy setup.';
+      }
+      if (/does not exist|42P01|PGRST205/i.test(msg) || code === '42P01') {
+        return 'Table public.vcontrol_state not found — run schema setup & reload PostgREST.';
+      }
+      if (/fetch|network|failed to load|timeout|offline/i.test(msg) || navigator.onLine === false) {
+        return 'No internet connection — saved offline; will auto-sync when online.';
+      }
+      return msg || 'Supabase sync request failed';
+    }
+
+    function setSyncLabel(text, isErr = false) {
+      const lbl = document.getElementById('syncStatusLabel');
+      if (!lbl) return;
+      lbl.textContent = text;
+      lbl.className = isErr ? 'text-rose-400 font-semibold' : '';
+    }
+
     async function pullCloudState(opts = {}) {
-      if (!supaClient || cloudSyncInFlight) return false;
+      if (!supaClient) {
+        lastSyncErrorMsg = 'Supabase client is not initialized.';
+        if (!opts.auto) showToast(lastSyncErrorMsg, 'error');
+        return { ok: false, updated: false, error: lastSyncErrorMsg };
+      }
+      if (cloudSyncInFlight) return { ok: false, updated: false, error: 'Sync already in progress' };
       const isAuto = !!opts.auto;
       if (isAuto && (document.hidden || (Date.now() - lastLocalPushMs) < 3500 || isUserEditingOrModalOpen())) {
-        return false;
+        return { ok: true, updated: false, skipped: true };
+      }
+      if (navigator.onLine === false) {
+        lastSyncErrorMsg = 'Device is offline — showing saved local data.';
+        setSyncLabel('Offline Mode · Local Data', true);
+        if (!isAuto) showToast(lastSyncErrorMsg, 'error');
+        return { ok: false, updated: false, error: lastSyncErrorMsg };
       }
       cloudSyncInFlight = true;
       try {
-        // Lightweight timestamp check (~120 bytes) before downloading full payload blob
+        if (opts.force) lastCloudUpdatedAt = null;
         if (!opts.force && lastCloudUpdatedAt) {
           const { data: meta, error: metaErr } = await supaClient.from('vcontrol_state').select('updated_at').eq('id', 1).single();
-          if (!metaErr && meta && meta.updated_at && meta.updated_at === lastCloudUpdatedAt) {
-            const lbl = document.getElementById('syncStatusLabel');
-            if (lbl) lbl.textContent = 'Live Sync · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-            return false;
+          if (metaErr) {
+            const friendly = formatSyncErrDetail(metaErr);
+            lastSyncErrorMsg = friendly;
+            setSyncLabel('Sync Error · Check Cloud', true);
+            if (!isAuto) showToast(friendly, 'error');
+            return { ok: false, updated: false, error: friendly };
+          }
+          if (meta && meta.updated_at && meta.updated_at === lastCloudUpdatedAt) {
+            lastSyncErrorMsg = '';
+            setSyncLabel('Live Sync · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }), false);
+            return { ok: true, updated: false };
           }
         }
         const { data, error } = await supaClient.from('vcontrol_state').select('payload, updated_at').eq('id', 1).single();
-        if (error || !data || !data.payload || !Array.isArray(data.payload.dealers)) return false;
+        if (error) {
+          const friendly = formatSyncErrDetail(error);
+          lastSyncErrorMsg = friendly;
+          setSyncLabel('Sync Error · Check Cloud', true);
+          if (!isAuto) showToast(friendly, 'error');
+          return { ok: false, updated: false, error: friendly };
+        }
+        if (!data || !data.payload || !Array.isArray(data.payload.dealers)) {
+          const missingMsg = 'Cloud row id=1 is empty or missing dealers array — tap Sync Now or push from Director device.';
+          lastSyncErrorMsg = missingMsg;
+          setSyncLabel('Cloud Row Empty · Push Needed', true);
+          if (!isAuto) showToast(missingMsg, 'error');
+          return { ok: false, updated: false, error: missingMsg };
+        }
         const incomingTs = data.updated_at || '';
         const incomingStr = JSON.stringify(data.payload);
         const currentStr = JSON.stringify(state);
         const changed = (incomingTs && incomingTs !== lastCloudUpdatedAt && incomingStr !== currentStr) || (!lastCloudUpdatedAt && incomingStr !== currentStr);
         lastCloudUpdatedAt = incomingTs || lastCloudUpdatedAt;
+        lastSyncErrorMsg = '';
         if (changed || opts.force) {
           state = data.payload;
           try { localStorage.setItem(STORAGE_KEY, incomingStr); } catch (e) {}
           renderNavAndMain();
-          const lbl = document.getElementById('syncStatusLabel');
-          if (lbl) lbl.textContent = 'Synced · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-          return true;
+          setSyncLabel('Synced · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }), false);
+          return { ok: true, updated: true };
         }
-        const lbl = document.getElementById('syncStatusLabel');
-        if (lbl) lbl.textContent = 'Live Sync · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-        return false;
+        setSyncLabel('Live Sync · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }), false);
+        return { ok: true, updated: false };
       } catch (e) {
-        return false;
+        const friendly = formatSyncErrDetail(e);
+        lastSyncErrorMsg = friendly;
+        setSyncLabel('Sync Error · Retry', true);
+        if (!isAuto) showToast(friendly, 'error');
+        return { ok: false, updated: false, error: friendly };
       } finally {
         cloudSyncInFlight = false;
       }
     }
 
-    async function pushCloudState() {
-      if (!supaClient) return;
+    async function pushCloudState(opts = {}) {
+      if (!supaClient) return { ok: false, error: 'Supabase not connected' };
       lastLocalPushMs = Date.now();
+      if (navigator.onLine === false) {
+        pendingOfflinePush = true;
+        setSyncLabel('Queued Offline · Will Sync Online', true);
+        return { ok: false, queued: true, error: 'Offline — queued for auto-sync' };
+      }
       try {
         const nowIso = new Date().toISOString();
-        await supaClient.from('vcontrol_state').upsert({ id: 1, payload: state, updated_at: nowIso });
+        const { error } = await supaClient.from('vcontrol_state').upsert({ id: 1, payload: state, updated_at: nowIso });
+        if (error) {
+          const friendly = formatSyncErrDetail(error);
+          lastSyncErrorMsg = friendly;
+          setSyncLabel('Cloud Save Failed', true);
+          if (!opts.silent) showToast(friendly, 'error');
+          return { ok: false, error: friendly };
+        }
         lastCloudUpdatedAt = nowIso;
-        const lbl = document.getElementById('syncStatusLabel');
-        if (lbl) lbl.textContent = 'Saved to Cloud · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-      } catch (e) {}
+        lastSyncErrorMsg = '';
+        pendingOfflinePush = false;
+        setSyncLabel('Saved to Cloud · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }), false);
+        return { ok: true };
+      } catch (e) {
+        const friendly = formatSyncErrDetail(e);
+        lastSyncErrorMsg = friendly;
+        setSyncLabel('Cloud Save Failed', true);
+        if (!opts.silent) showToast(friendly, 'error');
+        return { ok: false, error: friendly };
+      }
     }
 
     const THEME_STORAGE_KEY = 'vcontrol_theme_v2';
@@ -10894,13 +10974,21 @@ Info: ${ex.url}`);
     const syncNowBtn = document.getElementById('btnSyncNow');
     if (syncNowBtn) {
       syncNowBtn.addEventListener('click', async () => {
-        if (!supaClient) { showToast('Cloud sync not connected yet.', 'error'); return; }
+        if (!supaClient) { showToast('Cloud sync not connected yet — check Cloud & Backup.', 'error'); return; }
         syncNowBtn.disabled = true;
         const icon = syncNowBtn.querySelector('svg, i');
         if (icon) icon.classList.add('animate-spin');
         try {
-          const updated = await pullCloudState({ force: true });
-          showToast(updated ? 'Synced latest cloud updates!' : 'Already up to date with Supabase Cloud!');
+          if (pendingOfflinePush) {
+            const pushed = await pushCloudState({ silent: false });
+            if (pushed && pushed.ok) {
+              showToast('Uploaded offline changes to Supabase Cloud!');
+              return;
+            }
+          }
+          const res = await pullCloudState({ force: true });
+          if (!res || !res.ok) return;
+          showToast(res.updated ? 'Synced latest cloud updates!' : 'Already up to date with Supabase Cloud!');
         } finally {
           syncNowBtn.disabled = false;
           const ic2 = syncNowBtn.querySelector('svg, i');
@@ -10908,6 +10996,20 @@ Info: ${ex.url}`);
         }
       });
     }
+
+    window.addEventListener('online', async () => {
+      setSyncLabel('Back Online · Syncing...', false);
+      if (!supaClient) initSupabaseFromStorage();
+      if (pendingOfflinePush) {
+        await pushCloudState({ silent: true });
+      }
+      const res = await pullCloudState({ force: true, auto: true });
+      if (res && res.updated) {
+        showToast('Back online — synced latest cloud updates!');
+      } else if (res && res.ok) {
+        showToast('Back online — Supabase Cloud synced.');
+      }
+    });
 
     setInterval(() => {
       pullCloudState({ auto: true });
