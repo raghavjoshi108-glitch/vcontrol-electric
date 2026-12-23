@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.80" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.80" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.81" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.81" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -32,6 +32,21 @@
         }
       }
     };
+  </script>
+  <script>
+    (function () {
+      try {
+        var isMob = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+        var valid = ['pearl-glass','obsidian-glass','field-sunlight','exec-compact','agri-mint','solar-apricot','ivory-porcelain','dark-obsidian'];
+        var darks = ['obsidian-glass','dark-obsidian'];
+        var m = localStorage.getItem('vcontrol_theme_mobile_v3') || localStorage.getItem('vcontrol_theme_v2') || 'pearl-glass';
+        var d = localStorage.getItem('vcontrol_theme_desktop_v3') || 'obsidian-glass';
+        var t = isMob ? m : d;
+        if (valid.indexOf(t) === -1) t = isMob ? 'pearl-glass' : 'obsidian-glass';
+        var r = document.documentElement;
+        r.className = darks.indexOf(t) !== -1 ? ('theme-' + t) : ('theme-parchment theme-' + t);
+      } catch (e) {}
+    })();
   </script>
   <style>
     html, body { overflow-x: hidden; max-width: 100vw; }
@@ -564,9 +579,249 @@
       z-index: 1;
     }
 
+    /* ==================== v2.81 PRO GLASS LUXURIOUS UX (MOBILE + DESKTOP THEMES) ==================== */
+    html:not(.vc-motion-off) body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(60rem 40rem at 8% -10%, rgba(245, 158, 11, 0.14), transparent 62%),
+        radial-gradient(48rem 36rem at 94% 6%, rgba(16, 185, 129, 0.10), transparent 60%),
+        radial-gradient(52rem 40rem at 52% 108%, rgba(56, 189, 248, 0.08), transparent 62%);
+    }
+    html.theme-parchment:not(.vc-motion-off) body::before {
+      background:
+        radial-gradient(56rem 38rem at 6% -12%, rgba(217, 119, 6, 0.13), transparent 60%),
+        radial-gradient(46rem 34rem at 96% 4%, rgba(14, 107, 77, 0.10), transparent 58%),
+        radial-gradient(48rem 34rem at 50% 108%, rgba(180, 130, 70, 0.10), transparent 60%);
+    }
+    html.theme-agri-mint:not(.vc-motion-off) body::before {
+      background:
+        radial-gradient(54rem 36rem at 8% -10%, rgba(21, 128, 61, 0.14), transparent 60%),
+        radial-gradient(48rem 36rem at 92% 8%, rgba(217, 119, 6, 0.08), transparent 58%);
+    }
+    html.theme-solar-apricot:not(.vc-motion-off) body::before {
+      background:
+        radial-gradient(54rem 36rem at 8% -10%, rgba(234, 88, 12, 0.14), transparent 60%),
+        radial-gradient(48rem 36rem at 92% 8%, rgba(15, 118, 110, 0.09), transparent 58%);
+    }
+    html.theme-exec-compact:not(.vc-motion-off) body::before {
+      background:
+        radial-gradient(58rem 38rem at 10% -10%, rgba(29, 78, 216, 0.10), transparent 62%),
+        radial-gradient(46rem 32rem at 95% 4%, rgba(4, 120, 87, 0.08), transparent 58%);
+    }
+
+    /* Frosted Glass Chrome: Header, Sub-Nav, Bottom Nav, Modals */
+    html:not(.vc-motion-off) header {
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+    }
+    html:not(.vc-motion-off) #desktopSubNavWrap {
+      backdrop-filter: blur(16px) saturate(145%);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+    }
+    html:not(.vc-motion-off) #mobileBottomNav {
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      box-shadow: 0 -8px 28px -8px rgba(15, 23, 42, 0.18);
+    }
+    html:not(.vc-motion-off) .glass-card {
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+    }
+    @media (max-width: 767px) {
+      html:not(.vc-motion-off) .glass-card {
+        backdrop-filter: blur(12px) saturate(135%);
+        -webkit-backdrop-filter: blur(12px) saturate(135%);
+      }
+    }
+
+    /* Upgraded Translucent Glass Surfaces on Existing Light Themes */
+    html.theme-parchment:not(.vc-motion-off) header,
+    html.theme-parchment:not(.vc-motion-off) .bg-obsidian-950\/95 {
+      background-color: rgba(252, 249, 243, 0.78) !important;
+      box-shadow: 0 4px 20px -12px rgba(45, 31, 20, 0.22);
+    }
+    html.theme-parchment:not(.vc-motion-off) #desktopSubNavWrap {
+      background-color: rgba(242, 235, 223, 0.68) !important;
+    }
+    html.theme-parchment:not(.vc-motion-off) #mobileBottomNav {
+      background-color: rgba(252, 249, 243, 0.84) !important;
+    }
+    html.theme-parchment:not(.vc-motion-off) .glass-card {
+      background: linear-gradient(155deg, rgba(255, 254, 250, 0.82) 0%, rgba(250, 245, 236, 0.68) 100%) !important;
+      border-color: rgba(206, 189, 163, 0.62) !important;
+      box-shadow: 0 12px 32px -12px rgba(45, 31, 20, 0.14), 0 2px 6px rgba(45, 31, 20, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(180, 150, 110, 0.08) !important;
+    }
+    html.theme-parchment:not(.vc-motion-off) .fixed > .glass-card {
+      background: linear-gradient(160deg, rgba(255, 254, 251, 0.94) 0%, rgba(250, 246, 238, 0.90) 100%) !important;
+    }
+    html.theme-agri-mint:not(.vc-motion-off) header { background-color: rgba(244, 251, 246, 0.78) !important; }
+    html.theme-agri-mint:not(.vc-motion-off) #desktopSubNavWrap { background-color: rgba(225, 239, 231, 0.70) !important; }
+    html.theme-agri-mint:not(.vc-motion-off) .glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 248, 242, 0.70) 100%) !important;
+      border-color: rgba(167, 211, 185, 0.70) !important;
+    }
+    html.theme-solar-apricot:not(.vc-motion-off) header { background-color: rgba(255, 248, 241, 0.80) !important; }
+    html.theme-solar-apricot:not(.vc-motion-off) #desktopSubNavWrap { background-color: rgba(251, 233, 215, 0.70) !important; }
+    html.theme-solar-apricot:not(.vc-motion-off) .glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 243, 230, 0.70) 100%) !important;
+      border-color: rgba(234, 196, 162, 0.72) !important;
+    }
+    html.theme-ivory-porcelain:not(.vc-motion-off) header { background-color: rgba(255, 255, 255, 0.80) !important; }
+    html.theme-ivory-porcelain:not(.vc-motion-off) #desktopSubNavWrap { background-color: rgba(239, 237, 232, 0.72) !important; }
+    html.theme-ivory-porcelain:not(.vc-motion-off) .glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 247, 244, 0.72) 100%) !important;
+      border-color: rgba(214, 210, 200, 0.72) !important;
+    }
+    html.theme-exec-compact:not(.vc-motion-off) header { background-color: rgba(255, 255, 255, 0.80) !important; }
+    html.theme-exec-compact:not(.vc-motion-off) #desktopSubNavWrap { background-color: rgba(226, 232, 240, 0.72) !important; }
+    html.theme-exec-compact:not(.vc-motion-off) .glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 245, 249, 0.74) 100%) !important;
+      border-color: rgba(185, 199, 218, 0.78) !important;
+    }
+
+    /* SIGNATURE THEME: PEARL GLASS PRO (Luxury Crystal Light Glass) */
+    html.theme-pearl-glass { font-size: 16px; }
+    html.theme-pearl-glass body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+      background-color: #F4F1EA !important;
+      color: #1A1614 !important;
+    }
+    html.theme-pearl-glass h1,
+    html.theme-pearl-glass h2,
+    html.theme-pearl-glass h3,
+    html.theme-pearl-glass h4 {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    html.theme-pearl-glass:not(.vc-motion-off) body::before {
+      background:
+        radial-gradient(56rem 38rem at 6% -8%, rgba(217, 155, 56, 0.22), transparent 58%),
+        radial-gradient(50rem 36rem at 94% 6%, rgba(16, 155, 118, 0.16), transparent 58%),
+        radial-gradient(48rem 34rem at 48% 106%, rgba(99, 132, 214, 0.12), transparent 60%);
+    }
+    html.theme-pearl-glass header,
+    html.theme-pearl-glass .bg-obsidian-950\/95,
+    html.theme-pearl-glass .bg-obsidian-950 {
+      background-color: rgba(255, 253, 249, 0.74) !important;
+      border-color: rgba(196, 174, 140, 0.42) !important;
+    }
+    html.theme-pearl-glass #desktopSubNavWrap {
+      background-color: rgba(247, 242, 232, 0.62) !important;
+      border-color: rgba(196, 174, 140, 0.36) !important;
+    }
+    html.theme-pearl-glass .glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(251, 247, 239, 0.62) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.78) !important;
+      outline: 1px solid rgba(188, 165, 128, 0.26);
+      border-radius: 1.15rem !important;
+      box-shadow: 0 18px 40px -16px rgba(45, 31, 20, 0.18), 0 4px 10px -2px rgba(45, 31, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    }
+    html.theme-pearl-glass .fixed > .glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 246, 238, 0.88) 100%) !important;
+    }
+    html.theme-pearl-glass .bg-amber-500 {
+      background: linear-gradient(135deg, #C7721E 0%, #A9530E 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-pearl-glass .bg-emerald-500 {
+      background: linear-gradient(135deg, #107C5A 0%, #0A5E43 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-pearl-glass .tab-active {
+      background: linear-gradient(135deg, rgba(199, 114, 30, 0.18), rgba(16, 124, 90, 0.10)) !important;
+      color: #8E3F08 !important;
+      border-color: rgba(199, 114, 30, 0.48) !important;
+      box-shadow: 0 4px 12px -4px rgba(180, 83, 9, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    /* SIGNATURE THEME: OBSIDIAN GLASS PRO (Luxury Smoked Midnight Glass) */
+    html.theme-obsidian-glass { font-size: 15px; }
+    html.theme-obsidian-glass body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+      background-color: #060911 !important;
+      color: #F4F6FB !important;
+    }
+    html.theme-obsidian-glass h1,
+    html.theme-obsidian-glass h2,
+    html.theme-obsidian-glass h3,
+    html.theme-obsidian-glass h4 {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    html.theme-obsidian-glass:not(.vc-motion-off) body::before {
+      background:
+        radial-gradient(62rem 40rem at 12% -10%, rgba(245, 158, 11, 0.20), transparent 58%),
+        radial-gradient(50rem 36rem at 92% 4%, rgba(16, 185, 129, 0.14), transparent 58%),
+        radial-gradient(56rem 42rem at 50% 110%, rgba(56, 189, 248, 0.12), transparent 62%);
+    }
+    html.theme-obsidian-glass header,
+    html.theme-obsidian-glass .bg-obsidian-950\/95 {
+      background-color: rgba(8, 13, 24, 0.70) !important;
+      border-color: rgba(251, 191, 36, 0.14) !important;
+      box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.75);
+    }
+    html.theme-obsidian-glass #desktopSubNavWrap {
+      background-color: rgba(12, 19, 34, 0.56) !important;
+      border-color: rgba(148, 163, 184, 0.12) !important;
+    }
+    html.theme-obsidian-glass #mobileBottomNav {
+      background-color: rgba(8, 13, 24, 0.80) !important;
+      border-color: rgba(251, 191, 36, 0.14) !important;
+    }
+    html.theme-obsidian-glass .glass-card {
+      background: linear-gradient(155deg, rgba(22, 32, 54, 0.68) 0%, rgba(10, 16, 30, 0.56) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      border-radius: 1.1rem !important;
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.78), 0 2px 10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(251, 191, 36, 0.05) !important;
+    }
+    html.theme-obsidian-glass .fixed > .glass-card {
+      background: linear-gradient(160deg, rgba(18, 27, 46, 0.90) 0%, rgba(9, 14, 26, 0.88) 100%) !important;
+      border-color: rgba(251, 191, 36, 0.24) !important;
+    }
+    html.theme-obsidian-glass .tab-active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.12)) !important;
+      color: #FCD34D !important;
+      border-color: rgba(251, 191, 36, 0.48) !important;
+      box-shadow: 0 4px 16px -4px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    html.theme-obsidian-glass .bg-amber-500 {
+      background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%) !important;
+      color: #0B1120 !important;
+    }
+    html.theme-obsidian-glass .bg-emerald-500 {
+      background: linear-gradient(135deg, #34D399 0%, #059669 100%) !important;
+      color: #052E16 !important;
+    }
+    html.theme-dark-obsidian:not(.vc-motion-off) header { background-color: rgba(7, 11, 20, 0.78) !important; }
+    html.theme-dark-obsidian:not(.vc-motion-off) .glass-card {
+      background: linear-gradient(160deg, rgba(19, 28, 49, 0.82) 0%, rgba(11, 17, 32, 0.74) 100%) !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+    }
+
+    /* Smooth Premium Focus Rings & Disabled Effects in Lite Mode */
+    html:not(.vc-motion-off) input:focus,
+    html:not(.vc-motion-off) select:focus,
+    html:not(.vc-motion-off) textarea:focus {
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+    html.vc-motion-off .glass-card,
+    html.vc-motion-off header,
+    html.vc-motion-off #desktopSubNavWrap,
+    html.vc-motion-off #mobileBottomNav {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       main#appMain > *, #loginModal > div, .logo-seal::after { animation: none !important; }
       .glass-card, button { transition: none !important; }
+    }
+    @media print {
+      body::before { display: none !important; }
     }
   </style>
 </head>
@@ -581,7 +836,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">v2.79</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.81</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -592,8 +847,8 @@
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Install App</span>
         </button>
-        <button id="btnToggleTheme" type="button" title="Display & Theme Studio (6 Packages)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/35 transition">
-          <span id="themeToggleIcon">☀️</span>
+        <button id="btnToggleTheme" type="button" title="Display, Glass & Motion Studio (Mobile & Desktop Themes)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/35 transition">
+          <span id="themeToggleIcon">💎</span>
           <span class="hidden md:inline">Theme</span>
         </button>
         <button id="btnShareAppWa" type="button" title="Share V-CONTROL ELECTRIC app link on WhatsApp" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
@@ -656,7 +911,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.80</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.81</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1095,25 +1350,29 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD SKU (Director Only) -->
+  <!-- MODAL: ADD / EDIT SKU (Director Only) -->
   <div id="skuModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl w-full max-w-lg p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-white">Add V-CONTROL Product SKU</h3>
+    <div class="glass-card rounded-2xl w-full max-w-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="skuModalTitle" class="text-lg font-bold text-white">Add V-CONTROL Product SKU</h3>
+          <p class="text-[11px] text-slate-400">Manage product code, name, category, pricing, GST%, HSN &amp; stock thresholds</p>
+        </div>
         <button data-close-modal="skuModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="skuForm" class="space-y-3">
+        <input id="skuEditId" type="hidden" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">SKU Code</label>
-            <input id="skuCode" type="text" required placeholder="VC-250" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <input id="skuCode" type="text" required placeholder="VC-250" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white uppercase font-mono" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-medium text-slate-300 mb-1">Product Name</label>
-            <input id="skuName" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <input id="skuName" type="text" required placeholder="e.g. V-CONTROL 244 Digital Controller" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Category</label>
             <select id="skuCategory" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
@@ -1121,28 +1380,38 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Opening Stock</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1">HSN Code <span class="text-slate-500">(optional)</span></label>
+            <input id="skuHsn" type="text" placeholder="8537" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white font-mono" />
+          </div>
+          <div>
+            <label id="skuStockLabel" class="block text-xs font-medium text-slate-300 mb-1">Opening Stock</label>
             <input id="skuStock" type="number" min="0" value="25" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Purchase Cost (₹)</label>
-            <input id="skuCost" type="number" min="1" value="650" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <input id="skuCost" type="number" min="0" value="650" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Dealer Rate (₹)</label>
-            <input id="skuRate" type="number" min="1" value="920" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <input id="skuRate" type="number" min="0" value="920" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Reorder Level</label>
-            <input id="skuReorder" type="number" min="1" value="15" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <input id="skuReorder" type="number" min="0" value="15" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
-          <div><label class="block text-xs font-medium text-slate-300 mb-1">Default GST % (Manual)</label><input id="skuGst" type="number" min="0" max="100" step="0.5" value="18" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-amber-300 font-semibold" /></div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Default GST %</label>
+            <input id="skuGst" type="number" min="0" max="100" step="0.5" value="18" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-amber-300 font-semibold" />
+          </div>
         </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button data-close-modal="skuModal" type="button" class="px-4 py-2 rounded-lg text-sm bg-slate-800 text-slate-200">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Save SKU</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70">
+          <button id="btnDeleteSku" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">Delete SKU</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button data-close-modal="skuModal" type="button" class="px-4 py-2 rounded-lg text-sm bg-slate-800 text-slate-200">Cancel</button>
+            <button id="skuSubmitBtn" type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Save SKU</button>
+          </div>
         </div>
       </form>
     </div>
@@ -1515,22 +1784,39 @@
     </div>
   </div>
 
-  <!-- Display & Theme Studio Modal (6 Packages: Colors + Fonts + Resolution — v2.77) -->
-  <div id="themePickerModal" class="fixed inset-0 z-[79] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl max-w-2xl w-full p-5 border border-amber-500/40 space-y-4 max-h-[90vh] overflow-y-auto">
+  <!-- Display, Pro Glass & Dual-Device Theme Studio Modal (Mobile + Desktop — v2.81) -->
+  <div id="themePickerModal" class="fixed inset-0 z-[79] hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="glass-card rounded-2xl max-w-3xl w-full p-5 border border-amber-500/40 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="text-base font-bold text-white flex items-center gap-2">🎨 Display, 3D &amp; Motion Studio</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Switch color/font/scale packages + Option A Luxury Polish &amp; Option B 3D Card Tilt</p>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">💎 Display, Pro Glass &amp; Motion Studio</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Set one luxury theme for <strong>Mobile</strong> and another for <strong>Desktop</strong> — auto-switches by screen size</p>
         </div>
-        <button type="button" data-close-modal="themePickerModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+        <button type="button" data-close-modal="themePickerModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">Close</button>
       </div>
-      <div class="p-3 rounded-xl bg-slate-900/85 border border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-bold text-amber-300">3D &amp; Motion Style:</span>
+
+      <!-- Dual-Device Theme Slot Switcher -->
+      <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/70 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center p-1 rounded-xl bg-slate-800/80 border border-slate-700/70 gap-1">
+            <button type="button" data-theme-slot="mobile" class="btn-theme-slot px-3 py-1.5 rounded-lg text-xs font-bold transition">📱 Mobile (&lt;768px)</button>
+            <button type="button" data-theme-slot="desktop" class="btn-theme-slot px-3 py-1.5 rounded-lg text-xs font-bold transition">🖥️ Desktop (≥768px)</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="themeCurrentViewportBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Live: Desktop</span>
+            <button type="button" id="btnSyncThemesBoth" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition">Match Both</button>
+          </div>
+        </div>
+        <div id="themeSlotSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
+      </div>
+
+      <!-- Glass & Motion Mode Selector -->
+      <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/70 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-amber-300">Glass &amp; Motion FX:</span>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-set-motion="luxury" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">Option A: Luxury Polish</button>
-          <button type="button" data-set-motion="tilt" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">Option B: 3D Card Tilt</button>
-          <button type="button" data-set-motion="off" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Lite (No Motion)</button>
+          <button type="button" data-set-motion="luxury" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">Pro Glass (Option A)</button>
+          <button type="button" data-set-motion="tilt" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">3D Glass Tilt (Option B)</button>
+          <button type="button" data-set-motion="off" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Lite (No Blur)</button>
         </div>
       </div>
       <div id="themePickerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -3689,6 +3975,7 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-400 font-mono text-xs font-semibold">${esc(i.code)}</span>
                     <span class="text-xs text-slate-400">${esc(i.category)}</span>
+                    ${i.hsn ? `<span class="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-300 font-mono text-[10px]">HSN ${esc(i.hsn)}</span>` : ''}
                   </div>
                   ${isOwner ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold ${mPct >= 25 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${mPct}% margin</span>` : ''}
                 </div>
@@ -3726,6 +4013,7 @@
                       <input type="number" min="0" max="100" step="0.5" value="${Number(i.gstPct ?? 18)}" data-gst-input="${i.id}" class="sku-gst-input w-12 bg-transparent text-xs font-bold text-sky-300 focus:outline-none" />
                       <button type="button" data-save-sku="${i.id}" class="btn-save-sku-pricing px-2.5 py-0.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-[10px] font-bold">Save Price/GST</button>
                     </div>
+                    <button type="button" data-edit-sku="${i.id}" class="btn-edit-sku px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30">Edit</button>
                     <button type="button" data-stock-id="${i.id}" data-delta="-5" class="btn-stock-adj px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">-5</button>
                     <button type="button" data-stock-id="${i.id}" class="btn-open-restock flex-1 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Restock</button>
                   </div>
@@ -3744,7 +4032,7 @@
                   <th class="py-3 px-4">SKU &amp; Product</th>
                   ${isOwner ? '<th class="py-3 px-4">Purchase Cost / Dealer Rate</th><th class="py-3 px-4">Margin</th>' : '<th class="py-3 px-4">Dealer Rate</th>'}
                   <th class="py-3 px-4">Godown Stock</th>
-                  ${isOwner ? '<th class="py-3 px-4 text-right">Stock In / Out</th>' : ''}
+                  ${isOwner ? '<th class="py-3 px-4 text-right">Actions</th>' : ''}
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/70 text-sm">
@@ -3761,7 +4049,7 @@
                           <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-400 font-mono text-xs font-semibold">${esc(i.code)}</span>
                           <p class="font-semibold text-white">${esc(i.name)}</p>
                         </div>
-                        <p class="text-xs text-slate-400 mt-0.5">${esc(i.category)}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">${esc(i.category)}${i.hsn ? ` · <span class="font-mono">HSN ${esc(i.hsn)}</span>` : ''}</p>
                       </td>
                       ${isOwner ? `
                         <td class="py-3.5 px-4 text-slate-300">
@@ -3783,6 +4071,7 @@
                       </td>
                       ${isOwner ? `
                         <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                          <button type="button" data-edit-sku="${i.id}" class="btn-edit-sku px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30">Edit</button>
                           <button type="button" data-stock-id="${i.id}" data-delta="-5" class="btn-stock-adj px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">-5</button>
                           <button type="button" data-stock-id="${i.id}" class="btn-open-restock px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">+ Restock</button>
                         </td>
@@ -7752,16 +8041,17 @@
       const isParchment = document.documentElement.classList.contains('theme-parchment');
       const isCompact = document.documentElement.classList.contains('theme-exec-compact');
       const isMint = document.documentElement.classList.contains('theme-agri-mint');
-      const legendColor = isCompact ? '#0F172A' : (isParchment ? '#3B2D25' : '#CBD5E1');
+      const isPearl = document.documentElement.classList.contains('theme-pearl-glass');
+      const legendColor = isCompact ? '#0F172A' : (isPearl ? '#1A1614' : (isParchment ? '#3B2D25' : '#E2E8F0'));
       const tickColor = isCompact ? '#475569' : (isParchment ? '#5C4B40' : '#94A3B8');
-      const gridColor = isCompact ? 'rgba(100, 116, 139, 0.18)' : (isParchment ? 'rgba(138, 114, 92, 0.2)' : 'rgba(148, 163, 184, 0.1)');
-      const doughnutBorder = isParchment ? '#FFFFFF' : '#0B1120';
-      const salesBarColor = isCompact ? '#1D4ED8' : (isMint ? '#15803D' : (isParchment ? '#C25915' : '#F59E0B'));
+      const gridColor = isCompact ? 'rgba(100, 116, 139, 0.18)' : (isParchment ? 'rgba(138, 114, 92, 0.18)' : 'rgba(148, 163, 184, 0.12)');
+      const doughnutBorder = isParchment ? 'rgba(255,255,255,0.9)' : 'rgba(10,16,30,0.85)';
+      const salesBarColor = isCompact ? '#1D4ED8' : (isMint ? '#15803D' : (isParchment ? '#C25915' : '#FBBF24'));
       const collBarColor = isCompact ? '#047857' : (isParchment ? '#0E6B4D' : '#10B981');
       const leaveBarColor = isParchment ? '#BE123C' : '#F43F5E';
-      const yGreenTick = isParchment ? '#0E6B4D' : '#10B981';
-      const yAmberTick = isCompact ? '#1D4ED8' : (isParchment ? '#C25915' : '#F59E0B');
-      const catPalette = isCompact ? ['#1D4ED8', '#047857', '#B45309', '#6D28D9'] : (isParchment ? ['#C25915', '#0E6B4D', '#0369A1', '#6D28D9'] : ['#F59E0B', '#38BDF8', '#10B981', '#A78BFA']);
+      const yGreenTick = isParchment ? '#0E6B4D' : '#34D399';
+      const yAmberTick = isCompact ? '#1D4ED8' : (isParchment ? '#C25915' : '#FBBF24');
+      const catPalette = isCompact ? ['#1D4ED8', '#047857', '#B45309', '#6D28D9'] : (isParchment ? ['#C25915', '#0E6B4D', '#0369A1', '#6D28D9'] : ['#FBBF24', '#38BDF8', '#10B981', '#A78BFA']);
 
       revenueChartInst = new Chart(revCtx, {
         type: 'bar',
@@ -8469,7 +8759,66 @@
         openModal('dealerApplyModal');
         return;
       }
-      if (e.target.closest('.btn-open-sku')) { openModal('skuModal'); return; }
+      if (e.target.closest('.btn-open-sku')) {
+        if (!session || session.role !== 'owner') return showToast('Only Owner can add SKUs.', 'error');
+        document.getElementById('skuForm')?.reset();
+        const editIdEl = document.getElementById('skuEditId');
+        if (editIdEl) editIdEl.value = '';
+        const titleEl = document.getElementById('skuModalTitle');
+        if (titleEl) titleEl.textContent = 'Add V-CONTROL Product SKU';
+        const stockLbl = document.getElementById('skuStockLabel');
+        if (stockLbl) stockLbl.textContent = 'Opening Stock';
+        const submitBtn = document.getElementById('skuSubmitBtn');
+        if (submitBtn) submitBtn.textContent = 'Save SKU';
+        const delBtn = document.getElementById('btnDeleteSku');
+        if (delBtn) delBtn.classList.add('hidden');
+        document.getElementById('skuStock').value = '25';
+        document.getElementById('skuCost').value = '650';
+        document.getElementById('skuRate').value = '920';
+        document.getElementById('skuReorder').value = '15';
+        document.getElementById('skuGst').value = '18';
+        const hsnEl = document.getElementById('skuHsn');
+        if (hsnEl) hsnEl.value = '';
+        openModal('skuModal');
+        return;
+      }
+      const editSkuBtn = e.target.closest('.btn-edit-sku');
+      if (editSkuBtn) {
+        if (!session || session.role !== 'owner') return showToast('Only Owner can edit SKUs.', 'error');
+        const sku = (state.inventory || []).find(x => x.id === editSkuBtn.dataset.editSku);
+        if (!sku) return;
+        document.getElementById('skuEditId').value = sku.id;
+        const titleEl = document.getElementById('skuModalTitle');
+        if (titleEl) titleEl.textContent = `Edit SKU — ${sku.code}`;
+        const stockLbl = document.getElementById('skuStockLabel');
+        if (stockLbl) stockLbl.textContent = 'Current Stock';
+        const submitBtn = document.getElementById('skuSubmitBtn');
+        if (submitBtn) submitBtn.textContent = 'Update SKU';
+        const delBtn = document.getElementById('btnDeleteSku');
+        if (delBtn) delBtn.classList.remove('hidden');
+        document.getElementById('skuCode').value = sku.code || '';
+        document.getElementById('skuName').value = sku.name || '';
+        const catSel = document.getElementById('skuCategory');
+        if (catSel && sku.category) {
+          const exists = Array.from(catSel.options).some(o => o.value === sku.category);
+          if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = sku.category;
+            opt.textContent = sku.category;
+            catSel.appendChild(opt);
+          }
+          catSel.value = sku.category;
+        }
+        const hsnEl = document.getElementById('skuHsn');
+        if (hsnEl) hsnEl.value = sku.hsn || '';
+        document.getElementById('skuStock').value = Number(sku.stock) || 0;
+        document.getElementById('skuCost').value = Number(sku.cost) || 0;
+        document.getElementById('skuRate').value = Number(sku.rate) || 0;
+        document.getElementById('skuReorder').value = Number(sku.reorder) || 0;
+        document.getElementById('skuGst').value = Number(sku.gstPct ?? 18);
+        openModal('skuModal');
+        return;
+      }
       if (e.target.closest('.btn-open-owner-security')) {
         const ownerAcc = (state.teamUsers || []).find(u => u.role === 'owner') || {};
         const mobEl = document.getElementById('secOwnerMobile');
@@ -10298,18 +10647,56 @@ Info: ${ex.url}`);
 
     document.getElementById('skuForm').addEventListener('submit', e => {
       e.preventDefault();
-      state.inventory.unshift({
-        id: 's' + Date.now(), code: document.getElementById('skuCode').value.trim().toUpperCase(),
-        name: document.getElementById('skuName').value.trim(), category: document.getElementById('skuCategory').value,
-        cost: Math.max(1, Number(document.getElementById('skuCost').value) || 1),
-        rate: Math.max(1, Number(document.getElementById('skuRate').value) || 1),
-        stock: Math.max(0, Number(document.getElementById('skuStock').value) || 0),
-        reorder: Math.max(1, Number(document.getElementById('skuReorder').value) || 1),
-        gstPct: Math.max(0, Number(document.getElementById('skuGst')?.value ?? 18))
-      });
-      saveState(); closeModal('skuModal'); e.target.reset(); renderNavAndMain();
-      showToast('SKU added.');
+      if (!session || session.role !== 'owner') return showToast('Only Owner can modify SKUs.', 'error');
+      const editId = document.getElementById('skuEditId')?.value?.trim() || '';
+      const code = document.getElementById('skuCode').value.trim().toUpperCase();
+      const name = document.getElementById('skuName').value.trim();
+      const category = document.getElementById('skuCategory').value;
+      const hsn = (document.getElementById('skuHsn')?.value || '').trim().toUpperCase();
+      const cost = Math.max(0, Number(document.getElementById('skuCost').value) || 0);
+      const rate = Math.max(0, Number(document.getElementById('skuRate').value) || 0);
+      const stock = Math.max(0, Number(document.getElementById('skuStock').value) || 0);
+      const reorder = Math.max(0, Number(document.getElementById('skuReorder').value) || 0);
+      const gstPct = Math.max(0, Math.min(100, Number(document.getElementById('skuGst')?.value ?? 18)));
+      if (!code || !name) return showToast('SKU Code and Product Name are required.', 'error');
+      const dup = (state.inventory || []).find(x => x.id !== editId && String(x.code || '').toUpperCase() === code);
+      if (dup) return showToast(`SKU code "${code}" already exists (${dup.name}).`, 'error');
+
+      if (editId) {
+        const sku = (state.inventory || []).find(x => x.id === editId);
+        if (!sku) return showToast('SKU not found.', 'error');
+        Object.assign(sku, { code, name, category, hsn, cost, rate, stock, reorder, gstPct });
+        saveState(); closeModal('skuModal'); e.target.reset();
+        document.getElementById('skuEditId').value = '';
+        renderNavAndMain();
+        showToast(`${sku.code} updated (${formatINR(sku.rate)} · ${sku.gstPct}% GST).`);
+      } else {
+        state.inventory.unshift({ id: 's' + Date.now(), code, name, category, hsn, cost, rate, stock, reorder, gstPct });
+        saveState(); closeModal('skuModal'); e.target.reset();
+        renderNavAndMain();
+        showToast(`SKU ${code} added.`);
+      }
     });
+
+    const delSkuBtn = document.getElementById('btnDeleteSku');
+    if (delSkuBtn) {
+      delSkuBtn.addEventListener('click', () => {
+        if (!session || session.role !== 'owner') return showToast('Only Owner can delete SKUs.', 'error');
+        const editId = document.getElementById('skuEditId')?.value?.trim() || '';
+        if (!editId) return;
+        const sku = (state.inventory || []).find(x => x.id === editId);
+        if (!sku) return;
+        const usedOrders = (state.orders || []).filter(o => o.skuId === editId || (Array.isArray(o.items) && o.items.some(it => it.skuId === editId))).length;
+        const warn = usedOrders > 0 ? `\n\nNote: ${usedOrders} existing order(s) reference this SKU (past orders will stay intact).` : '';
+        if (!confirm(`Delete SKU "${sku.code} — ${sku.name}"?${warn}`)) return;
+        state.inventory = (state.inventory || []).filter(x => x.id !== editId);
+        saveState(); closeModal('skuModal');
+        document.getElementById('skuForm')?.reset();
+        document.getElementById('skuEditId').value = '';
+        renderNavAndMain();
+        showToast(`Deleted SKU ${sku.code}.`);
+      });
+    }
 
     document.getElementById('targetForm').addEventListener('submit', e => {
       e.preventDefault();
@@ -10507,7 +10894,21 @@ Info: ${ex.url}`);
     let deferredInstallPrompt = null;
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update().catch(() => {}); }).catch(() => {}); });
+      const hadSwController = !!navigator.serviceWorker.controller;
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadSwController || swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
+          reg.update().catch(() => {});
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') reg.update().catch(() => {});
+          });
+        }).catch(() => {});
+      });
     }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -10710,10 +11111,32 @@ Info: ${ex.url}`);
     }
 
     const THEME_STORAGE_KEY = 'vcontrol_theme_v2';
+    const THEME_MOBILE_KEY = 'vcontrol_theme_mobile_v3';
+    const THEME_DESKTOP_KEY = 'vcontrol_theme_desktop_v3';
     const THEME_PACKAGES = [
       {
+        id: 'pearl-glass',
+        name: 'Pearl Glass Pro',
+        icon: '💎',
+        meta: '#F4F1EA',
+        scaleTag: 'Pro Light Glass',
+        fontTag: 'Outfit + Plus Jakarta',
+        desc: 'Frosted crystal alabaster glass, specular rims & champagne-emerald aura · Great on Mobile',
+        swatches: ['#F4F1EA', '#FFFFFF', '#C7721E', '#107C5A']
+      },
+      {
+        id: 'obsidian-glass',
+        name: 'Obsidian Glass Pro',
+        icon: '🌌',
+        meta: '#060911',
+        scaleTag: 'Pro Dark Glass',
+        fontTag: 'Outfit + Plus Jakarta',
+        desc: 'Smoked midnight sapphire glass, gold specular rims & deep ambient glow · Great on Desktop',
+        swatches: ['#060911', '#162036', '#FBBF24', '#34D399']
+      },
+      {
         id: 'field-sunlight',
-        name: 'Field-Pro Sunlight (Default)',
+        name: 'Field-Pro Sunlight',
         icon: '☀️',
         meta: '#FAF6EE',
         scaleTag: '112% Large-Touch',
@@ -10738,7 +11161,7 @@ Info: ${ex.url}`);
         meta: '#EEF6F1',
         scaleTag: '100% Standard',
         fontTag: 'Inter Clean',
-        desc: 'Green-oriented light canvas · Calm daylight clarity with Forest Green buttons',
+        desc: 'Green-oriented frosted light canvas · Calm daylight clarity with Forest Green buttons',
         swatches: ['#EEF6F1', '#FFFFFF', '#15803D', '#C2610C']
       },
       {
@@ -10748,7 +11171,7 @@ Info: ${ex.url}`);
         meta: '#FFF5EB',
         scaleTag: '100% Standard',
         fontTag: 'Inter Clean',
-        desc: 'Orange-oriented light canvas · High-energy Copper Orange action buttons',
+        desc: 'Orange-oriented frosted light canvas · High-energy Copper Orange action buttons',
         swatches: ['#FFF5EB', '#FFFFFF', '#D95D14', '#0F766E']
       },
       {
@@ -10758,7 +11181,7 @@ Info: ${ex.url}`);
         meta: '#F8F7F4',
         scaleTag: '100% Standard',
         fontTag: 'Inter Clean',
-        desc: 'Crisp Off-White executive look · Neutral paper background for long billing hours',
+        desc: 'Crisp Off-White executive glass look · Neutral paper canvas for long billing hours',
         swatches: ['#F8F7F4', '#FFFFFF', '#B85D19', '#0E6B4D']
       },
       {
@@ -10772,16 +11195,27 @@ Info: ${ex.url}`);
         swatches: ['#070B14', '#131C31', '#F59E0B', '#10B981']
       }
     ];
-    let activeThemeId = 'field-sunlight';
+    const THEME_CLASS_LIST = ['theme-parchment', 'theme-pearl-glass', 'theme-obsidian-glass', 'theme-field-sunlight', 'theme-exec-compact', 'theme-agri-mint', 'theme-solar-apricot', 'theme-ivory-porcelain', 'theme-dark-obsidian'];
+    const DARK_THEME_IDS = ['dark-obsidian', 'obsidian-glass'];
+    const mobileViewportMq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+    function getCurrentViewportSlot() { return (mobileViewportMq ? mobileViewportMq.matches : window.innerWidth < 768) ? 'mobile' : 'desktop'; }
+    function normalizeThemeId(id, fallback) {
+      return THEME_PACKAGES.some(t => t.id === id) ? id : fallback;
+    }
+    let mobileThemeId = 'pearl-glass';
+    let desktopThemeId = 'obsidian-glass';
+    let activeThemeId = 'obsidian-glass';
+    let editingThemeSlot = getCurrentViewportSlot();
 
     function applyAppTheme(themeId) {
-      const validIds = THEME_PACKAGES.map(t => t.id);
-      const id = validIds.includes(themeId) ? themeId : 'field-sunlight';
+      const id = normalizeThemeId(themeId, getCurrentViewportSlot() === 'mobile' ? 'pearl-glass' : 'obsidian-glass');
       activeThemeId = id;
       const pkg = THEME_PACKAGES.find(t => t.id === id) || THEME_PACKAGES[0];
       const root = document.documentElement;
-      root.classList.remove('theme-parchment', 'theme-field-sunlight', 'theme-exec-compact', 'theme-agri-mint', 'theme-solar-apricot', 'theme-ivory-porcelain');
-      if (id !== 'dark-obsidian') {
+      root.classList.remove(...THEME_CLASS_LIST);
+      if (DARK_THEME_IDS.includes(id)) {
+        root.classList.add('theme-' + id);
+      } else {
         root.classList.add('theme-parchment', 'theme-' + id);
       }
       const meta = document.getElementById('metaThemeColor');
@@ -10789,23 +11223,59 @@ Info: ${ex.url}`);
       const icon = document.getElementById('themeToggleIcon');
       if (icon) icon.textContent = pkg.icon;
       if (typeof Chart !== 'undefined' && Chart.defaults) {
-        const isDark = id === 'dark-obsidian';
-        Chart.defaults.color = isDark ? '#94A3B8' : (id === 'exec-compact' ? '#475569' : '#54463C');
-        Chart.defaults.borderColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(138,114,92,0.18)';
+        const isDark = DARK_THEME_IDS.includes(id);
+        Chart.defaults.color = isDark ? '#CBD5E1' : (id === 'exec-compact' ? '#475569' : '#46382E');
+        Chart.defaults.borderColor = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(138,114,92,0.18)';
       }
+    }
+
+    function applyActiveViewportTheme() {
+      const slot = getCurrentViewportSlot();
+      applyAppTheme(slot === 'mobile' ? mobileThemeId : desktopThemeId);
     }
 
     function renderThemePickerModal() {
       applyMotionMode(activeMotionMode);
+      const liveSlot = getCurrentViewportSlot();
+      const targetThemeId = editingThemeSlot === 'mobile' ? mobileThemeId : desktopThemeId;
+      const mPkg = THEME_PACKAGES.find(t => t.id === mobileThemeId) || THEME_PACKAGES[0];
+      const dPkg = THEME_PACKAGES.find(t => t.id === desktopThemeId) || THEME_PACKAGES[1];
+
+      document.querySelectorAll('.btn-theme-slot').forEach(btn => {
+        const isActive = btn.dataset.themeSlot === editingThemeSlot;
+        btn.className = 'btn-theme-slot px-3 py-1.5 rounded-lg text-xs border transition ' + (isActive ? 'bg-amber-500 text-slate-950 font-bold border-amber-500 shadow-sm' : 'bg-transparent text-slate-300 border-transparent hover:bg-slate-700/60 font-semibold');
+      });
+      const vpBadge = document.getElementById('themeCurrentViewportBadge');
+      if (vpBadge) vpBadge.textContent = liveSlot === 'mobile' ? 'Live view: Mobile' : 'Live view: Desktop';
+
+      const sumEl = document.getElementById('themeSlotSummary');
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <div class="px-2.5 py-1.5 rounded-lg border ${editingThemeSlot === 'mobile' ? 'border-amber-500/45 bg-amber-500/10' : 'border-slate-700/70 bg-slate-800/40'} flex items-center justify-between gap-2">
+            <span class="text-slate-400">📱 Mobile:</span>
+            <span class="font-bold text-white truncate">${mPkg.icon} ${esc(mPkg.name)}</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-lg border ${editingThemeSlot === 'desktop' ? 'border-amber-500/45 bg-amber-500/10' : 'border-slate-700/70 bg-slate-800/40'} flex items-center justify-between gap-2">
+            <span class="text-slate-400">🖥️ Desktop:</span>
+            <span class="font-bold text-white truncate">${dPkg.icon} ${esc(dPkg.name)}</span>
+          </div>
+        `;
+      }
+
       const grid = document.getElementById('themePickerGrid');
       if (!grid) return;
       grid.innerHTML = THEME_PACKAGES.map(pkg => {
-        const isSel = pkg.id === activeThemeId;
+        const isSel = pkg.id === targetThemeId;
+        const isMob = pkg.id === mobileThemeId;
+        const isDesk = pkg.id === desktopThemeId;
         return `
-          <button type="button" data-pick-theme="${pkg.id}" class="btn-pick-theme text-left p-3.5 rounded-xl border transition space-y-2 ${isSel ? 'border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10' : 'border-slate-700 bg-slate-900/80 hover:border-amber-500/50'}">
+          <button type="button" data-pick-theme="${pkg.id}" class="btn-pick-theme text-left p-3.5 rounded-xl border transition space-y-2 ${isSel ? 'border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10' : 'border-slate-700/80 bg-slate-900/70 hover:border-amber-500/50'}">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-white">${pkg.icon} ${esc(pkg.name)}</span>
-              ${isSel ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Active ✓</span>' : ''}
+              <div class="flex items-center gap-1 shrink-0">
+                ${isMob ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35">📱</span>' : ''}
+                ${isDesk ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">🖥️</span>' : ''}
+              </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
               <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-semibold">${esc(pkg.scaleTag)}</span>
@@ -10821,30 +11291,75 @@ Info: ${ex.url}`);
     }
 
     try {
+      const savedMob = localStorage.getItem(THEME_MOBILE_KEY);
+      const savedDesk = localStorage.getItem(THEME_DESKTOP_KEY);
       const savedV2 = localStorage.getItem(THEME_STORAGE_KEY);
       const legacyV1 = localStorage.getItem('vcontrol_theme_v1');
-      const initTheme = savedV2 || (legacyV1 === 'dark' ? 'dark-obsidian' : 'field-sunlight');
-      applyAppTheme(initTheme);
-    } catch (e) { applyAppTheme('field-sunlight'); }
+      mobileThemeId = normalizeThemeId(savedMob || savedV2 || (legacyV1 === 'dark' ? 'obsidian-glass' : 'pearl-glass'), 'pearl-glass');
+      desktopThemeId = normalizeThemeId(savedDesk || 'obsidian-glass', 'obsidian-glass');
+      applyActiveViewportTheme();
+    } catch (e) {
+      applyActiveViewportTheme();
+    }
+
+    if (mobileViewportMq && typeof mobileViewportMq.addEventListener === 'function') {
+      mobileViewportMq.addEventListener('change', () => {
+        applyActiveViewportTheme();
+        if (typeof session !== 'undefined' && session && currentTab === 'dashboard' && session.role === 'owner') renderCharts();
+      });
+    }
 
     const themeToggleBtn = document.getElementById('btnToggleTheme');
     if (themeToggleBtn) {
       themeToggleBtn.addEventListener('click', () => {
+        editingThemeSlot = getCurrentViewportSlot();
         renderThemePickerModal();
         openModal('themePickerModal');
       });
     }
+    const syncBothBtn = document.getElementById('btnSyncThemesBoth');
+    if (syncBothBtn) {
+      syncBothBtn.addEventListener('click', () => {
+        const chosen = editingThemeSlot === 'mobile' ? mobileThemeId : desktopThemeId;
+        mobileThemeId = chosen;
+        desktopThemeId = chosen;
+        try {
+          localStorage.setItem(THEME_MOBILE_KEY, chosen);
+          localStorage.setItem(THEME_DESKTOP_KEY, chosen);
+          localStorage.setItem(THEME_STORAGE_KEY, chosen);
+        } catch (er) {}
+        applyActiveViewportTheme();
+        renderThemePickerModal();
+        if (typeof session !== 'undefined' && session && currentTab === 'dashboard' && session.role === 'owner') renderCharts();
+        const pkg = THEME_PACKAGES.find(t => t.id === chosen);
+        showToast(`Matched Mobile & Desktop to ${pkg ? pkg.name : chosen}!`);
+      });
+    }
     document.addEventListener('click', (e) => {
+      const slotBtn = e.target.closest('.btn-theme-slot');
+      if (slotBtn) {
+        editingThemeSlot = slotBtn.dataset.themeSlot === 'mobile' ? 'mobile' : 'desktop';
+        renderThemePickerModal();
+        return;
+      }
       const pickBtn = e.target.closest('.btn-pick-theme');
       if (!pickBtn) return;
-      const chosen = pickBtn.dataset.pickTheme;
+      const chosen = normalizeThemeId(pickBtn.dataset.pickTheme, 'pearl-glass');
+      if (editingThemeSlot === 'mobile') {
+        mobileThemeId = chosen;
+        try { localStorage.setItem(THEME_MOBILE_KEY, chosen); } catch (er) {}
+      } else {
+        desktopThemeId = chosen;
+        try { localStorage.setItem(THEME_DESKTOP_KEY, chosen); } catch (er) {}
+      }
       try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (er) {}
-      applyAppTheme(chosen);
+      applyActiveViewportTheme();
       renderThemePickerModal();
-      closeModal('themePickerModal');
       if (typeof session !== 'undefined' && session && currentTab === 'dashboard' && session.role === 'owner') renderCharts();
       const pkg = THEME_PACKAGES.find(t => t.id === chosen);
-      showToast(`Switched to ${pkg ? pkg.name : chosen}!`);
+      const slotLabel = editingThemeSlot === 'mobile' ? 'Mobile' : 'Desktop';
+      const isLive = editingThemeSlot === getCurrentViewportSlot();
+      showToast(isLive ? `${slotLabel} switched to ${pkg ? pkg.name : chosen}!` : `Saved ${pkg ? pkg.name : chosen} for ${slotLabel}.`);
     });
 
     const MOTION_STORAGE_KEY = 'vcontrol_motion_v1';
@@ -10873,7 +11388,7 @@ Info: ${ex.url}`);
       const chosenM = mBtn.dataset.setMotion || 'luxury';
       try { localStorage.setItem(MOTION_STORAGE_KEY, chosenM); } catch (er) {}
       applyMotionMode(chosenM);
-      showToast(chosenM === 'tilt' ? 'Option B: Interactive 3D Card Tilt active' : (chosenM === 'luxury' ? 'Option A: Executive Luxury Polish active' : 'Lite motion mode active'));
+      showToast(chosenM === 'tilt' ? 'Option B: 3D Glass Tilt active' : (chosenM === 'luxury' ? 'Option A: Pro Glass Luxury Polish active' : 'Lite mode (no blur/motion) active'));
     });
 
     // Option B pointer tilt & specular glare on .vc-tilt-target cards
