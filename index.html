@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.84" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.84" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.85" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.85" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -836,7 +836,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.84</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.85</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -915,7 +915,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.84</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.85</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff &amp; Dealers: Mobile + PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -2679,7 +2679,11 @@
     }
 
     function applySession(newSession, preferredTab) {
-      session = newSession || { role: 'public', name: 'Customer / Guest', dealerId: null };
+      const next = newSession || { role: 'public', name: 'Customer / Guest', dealerId: null };
+      if (session && (session.role !== next.role || session.name !== next.name || session.dealerId !== next.dealerId)) {
+        if (typeof stopCoachAudio === 'function') stopCoachAudio(next.role === 'public');
+      }
+      session = next;
       saveSessionStorage(session);
       const tabs = ROLE_TABS[session.role] || ROLE_TABS.public;
       currentTab = (preferredTab && tabs.some(t => t.id === preferredTab)) ? preferredTab : tabs[0].id;
@@ -2733,7 +2737,14 @@
     }
 
     function performLogout() {
-      if (typeof stopCoachAudio === 'function') stopCoachAudio();
+      if (typeof stopCoachAudio === 'function') stopCoachAudio(true);
+      try {
+        dealerCart = {};
+        dealerCheckoutMode = false;
+        orderCart = [];
+        waActivePhone = '';
+        waDraftText = '';
+      } catch (e) {}
       applySession({ role: 'public', name: 'Customer / Guest', dealerId: null });
       closeModal('loginModal');
       showToast('Logged out to Public Service Hub.');
@@ -4692,9 +4703,16 @@
     let coachAudioEl = null;
     let coachAudioUrl = null;
     let coachVoiceSource = '';
+    let coachReqId = 0;
+    let coachAbortCtrl = null;
     const coachAudioCache = new Map();
 
-    function stopCoachAudio() {
+    function stopCoachAudio(clearCache) {
+      coachReqId++;
+      if (coachAbortCtrl) {
+        try { coachAbortCtrl.abort(); } catch (e) {}
+        coachAbortCtrl = null;
+      }
       if (coachAudioEl) {
         try {
           coachAudioEl.onended = null;
@@ -4709,6 +4727,12 @@
         try { URL.revokeObjectURL(coachAudioUrl); } catch (e) {}
       }
       coachAudioUrl = null;
+      if (clearCache) {
+        coachAudioCache.forEach(u => {
+          try { if (String(u).startsWith('blob:')) URL.revokeObjectURL(u); } catch (e) {}
+        });
+        coachAudioCache.clear();
+      }
       try {
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
@@ -4719,30 +4743,8 @@
       coachVoiceSource = '';
     }
 
-    function speakCoachFallback(text, lang, onEnd) {
-      try {
-        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = lang || 'en-IN';
-        utter.rate = 0.96;
-        utter.pitch = 1.02;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        if (voices && voices.length) {
-          const exact = voices.find(v => String(v.lang || '').toLowerCase() === String(lang || '').toLowerCase());
-          const prefix = voices.find(v => String(v.lang || '').toLowerCase().startsWith(String(lang || 'en').slice(0, 2).toLowerCase()));
-          const indian = voices.find(v => /en-in/i.test(v.lang || ''));
-          if (exact) utter.voice = exact;
-          else if (prefix) utter.voice = prefix;
-          else if (indian) utter.voice = indian;
-        }
-        utter.onend = () => { if (typeof onEnd === 'function') onEnd(); };
-        utter.onerror = () => { if (typeof onEnd === 'function') onEnd(); };
-        window.speechSynthesis.speak(utter);
-        return true;
-      } catch (e) {
-        return false;
-      }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', () => stopCoachAudio(false));
     }
 
     function ensureDailyCoachGenerated(empName) {
@@ -5145,7 +5147,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Generating Realistic Voice…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Realistic Voice Note')}</button>
+            <button type="button" id="btnPlayCoachVoice" class="px-3.5 py-2 rounded-xl text-xs font-bold ${coachLoadingVoice || coachSpeaking ? 'bg-rose-500 hover:bg-rose-400' : 'bg-indigo-500 hover:bg-indigo-400'} text-white">${coachLoadingVoice ? '✕ Cancel Voice (Generating…)' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Realistic Voice Note')}</button>
             <button type="button" id="btnCopyCoachNote" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Copy Script</button>
           </div>
         </div>
@@ -9938,29 +9940,50 @@ Info: ${ex.url}`);
 
       if (e.target.closest('#btnPlayCoachVoice')) {
         if (coachSpeaking || coachLoadingVoice) {
-          stopCoachAudio();
+          stopCoachAudio(false);
           renderNavAndMain();
           return;
         }
-        ensureDailyCoachGenerated(session.name);
-        const txt = buildDailyCoachText(session.name, coachLang);
+        if (!session || session.role === 'public') return;
+        const myReqId = ++coachReqId;
+        const ownerRole = session.role;
+        const ownerName = session.name;
+        const isStale = () => (myReqId !== coachReqId || !session || session.role === 'public' || session.role !== ownerRole || session.name !== ownerName);
+
+        ensureDailyCoachGenerated(ownerName);
+        const txt = buildDailyCoachText(ownerName, coachLang);
         const { dateKey } = getIstParts();
-        const cacheKey = `${dateKey}|${String(session.name || '').toLowerCase()}|${coachLang}|${txt}`;
+        const cacheKey = `${dateKey}|${String(ownerName || '').toLowerCase()}|${coachLang}|${txt}`;
         const playCachedUrl = async (url, label) => {
+          if (isStale()) return;
           coachAudioUrl = url;
-          coachAudioEl = new Audio(url);
-          coachAudioEl.volume = 1.0;
+          const el = new Audio(url);
+          el.volume = 1.0;
+          coachAudioEl = el;
           coachLoadingVoice = false;
           coachSpeaking = true;
           coachVoiceSource = label;
           renderNavAndMain();
-          coachAudioEl.onended = () => { stopCoachAudio(); renderNavAndMain(); };
-          coachAudioEl.onerror = () => {
-            stopCoachAudio();
-            renderNavAndMain();
-            showToast('Audio playback interrupted. Tap Play again.', 'error');
+          el.onended = () => {
+            if (coachAudioEl === el) { stopCoachAudio(false); renderNavAndMain(); }
           };
-          await coachAudioEl.play();
+          el.onerror = () => {
+            if (coachAudioEl === el && !isStale()) {
+              stopCoachAudio(false);
+              renderNavAndMain();
+              showToast('Audio playback interrupted. Tap Play again.', 'error');
+            }
+          };
+          if (isStale()) {
+            try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {}
+            if (coachAudioEl === el) coachAudioEl = null;
+            return;
+          }
+          await el.play();
+          if (isStale()) {
+            try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {}
+            if (coachAudioEl === el) coachAudioEl = null;
+          }
         };
 
         // 1) Instant replay if today's realistic AI voice was already generated in this session
@@ -9968,8 +9991,9 @@ Info: ${ex.url}`);
           coachLoadingVoice = true;
           renderNavAndMain();
           playCachedUrl(coachAudioCache.get(cacheKey), 'AI Voice · Cached').catch(() => {
+            if (isStale()) return;
             coachAudioCache.delete(cacheKey);
-            stopCoachAudio();
+            stopCoachAudio(false);
             renderNavAndMain();
             showToast('Cached audio failed to replay. Tap Play to regenerate.', 'error');
           });
@@ -9979,58 +10003,72 @@ Info: ${ex.url}`);
         coachLoadingVoice = true;
         renderNavAndMain();
         (async () => {
+          let timedOut = false;
+          let ttsTimer = null;
+          let headTimer = null;
           try {
             let cfg = DEFAULT_SUPA_CFG;
             try { const saved = localStorage.getItem(SUPA_CFG_KEY); if (saved) cfg = JSON.parse(saved); } catch (er) {}
             const baseSupa = String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '');
             // 2) Try pre-generated Kannada audio from Supabase Storage
             if (coachLang === 'kn-IN') {
-              const slug = String(session.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+              const slug = String(ownerName || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
               const pregenUrl = `${baseSupa}/storage/v1/object/public/vcontrol-videos/daily-voices/${dateKey}_${slug}_kn.wav`;
               try {
                 const headCtrl = new AbortController();
-                const headTimer = setTimeout(() => headCtrl.abort(), 5000);
+                coachAbortCtrl = headCtrl;
+                headTimer = setTimeout(() => headCtrl.abort(), 5000);
                 const headRes = await fetch(pregenUrl, { method: 'HEAD', signal: headCtrl.signal });
-                clearTimeout(headTimer);
+                clearTimeout(headTimer); headTimer = null;
+                if (coachAbortCtrl === headCtrl) coachAbortCtrl = null;
+                if (isStale()) return;
                 if (headRes.ok) {
                   await playCachedUrl(pregenUrl, 'AI Audio');
                   return;
                 }
-              } catch (preErr) {}
+              } catch (preErr) {
+                if (headTimer) { clearTimeout(headTimer); headTimer = null; }
+                if (isStale()) return;
+              }
             }
+            if (isStale()) return;
             // 3) Live realistic AI voice via gemini-tts Edge Function (Aoede, generous 60s timeout)
             const endpoint = `${baseSupa}/functions/v1/gemini-tts`;
             const ttsCtrl = new AbortController();
-            const ttsTimer = setTimeout(() => ttsCtrl.abort(), 60000);
-            let res;
-            try {
-              res = await fetch(endpoint, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'apikey': cfg.key || DEFAULT_SUPA_CFG.key,
-                  'Authorization': `Bearer ${cfg.key || DEFAULT_SUPA_CFG.key}`
-                },
-                body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Aoede', voiceStyle: 'sweet_female_intimate' }),
-                signal: ttsCtrl.signal
-              });
-            } finally {
-              clearTimeout(ttsTimer);
-            }
+            coachAbortCtrl = ttsCtrl;
+            ttsTimer = setTimeout(() => { timedOut = true; ttsCtrl.abort(); }, 60000);
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': cfg.key || DEFAULT_SUPA_CFG.key,
+                'Authorization': `Bearer ${cfg.key || DEFAULT_SUPA_CFG.key}`
+              },
+              body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Aoede', voiceStyle: 'sweet_female_intimate' }),
+              signal: ttsCtrl.signal
+            });
+            clearTimeout(ttsTimer); ttsTimer = null;
+            if (coachAbortCtrl === ttsCtrl) coachAbortCtrl = null;
+            if (isStale()) return;
             if (!res.ok) {
-              stopCoachAudio();
+              stopCoachAudio(false);
               renderNavAndMain();
               showToast(`Could not connect to realistic AI voice (HTTP ${res.status}). Please try again.`, 'error');
               return;
             }
             const data = await res.json();
+            if (isStale()) return;
             if (!data || !data.audioBase64) {
-              stopCoachAudio();
+              stopCoachAudio(false);
               renderNavAndMain();
               showToast('Realistic AI voice returned no audio. Please check GEMINI_API_KEY in Supabase.', 'error');
               return;
             }
             const wavUrl = pcmBase64ToWavUrl(data.audioBase64, Number(data.sampleRate) || 24000);
+            if (isStale()) {
+              try { URL.revokeObjectURL(wavUrl); } catch (e) {}
+              return;
+            }
             if (coachAudioCache.size >= 8) {
               const oldestKey = coachAudioCache.keys().next().value;
               const oldestUrl = coachAudioCache.get(oldestKey);
@@ -10040,10 +10078,15 @@ Info: ${ex.url}`);
             coachAudioCache.set(cacheKey, wavUrl);
             await playCachedUrl(wavUrl, 'AI Voice (Aoede)');
           } catch (err) {
-            stopCoachAudio();
+            if (headTimer) clearTimeout(headTimer);
+            if (ttsTimer) clearTimeout(ttsTimer);
+            if (isStale()) return; // silently ignore if user logged out, switched account, or tapped Cancel
+            stopCoachAudio(false);
             renderNavAndMain();
-            const isTimeout = err && err.name === 'AbortError';
-            showToast(isTimeout ? 'Realistic AI voice took too long (>60s). Please check connection and retry.' : 'Could not play realistic AI voice. Please check internet connection.', 'error');
+            showToast(timedOut ? 'Realistic AI voice took too long (>60s). Please check connection and retry.' : 'Could not play realistic AI voice. Please check internet connection.', 'error');
+          } finally {
+            if (headTimer) clearTimeout(headTimer);
+            if (ttsTimer) clearTimeout(ttsTimer);
           }
         })();
         return;
@@ -11368,7 +11411,9 @@ ${invXml}
     }
 
     function importTallyXml(xmlText) {
-      const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      // TallyPrime exports often include &#4; ("Not Applicable" / "Any") which fails strict XML 1.0 DOMParser
+      const safeXml = String(xmlText || '').replace(/&#0*4;|&#x0*4;/gi, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+      const doc = new DOMParser().parseFromString(safeXml, 'text/xml');
       if (doc.querySelector('parsererror')) {
         setTallyExchangeStatus('Invalid XML file — check that it is a valid TallyPrime export (.xml).', true);
         return showToast('Invalid TallyPrime XML file.', 'error');
@@ -11782,6 +11827,10 @@ ${invXml}
       }
       if (cloudSyncInFlight) return { ok: false, updated: false, error: 'Sync already in progress' };
       const isAuto = !!opts.auto;
+      if (isAuto && pendingOfflinePush) {
+        pushCloudState({ silent: true });
+        return { ok: true, updated: false, skipped: true };
+      }
       if (isAuto && (document.hidden || (Date.now() - lastLocalPushMs) < 3500 || isUserEditingOrModalOpen())) {
         return { ok: true, updated: false, skipped: true };
       }
@@ -11862,11 +11911,12 @@ ${invXml}
         const nowIso = new Date().toISOString();
         const { error } = await supaClient.from('vcontrol_state').upsert({ id: 1, payload: state, updated_at: nowIso });
         if (error) {
+          pendingOfflinePush = true;
           const friendly = formatSyncErrDetail(error);
           lastSyncErrorMsg = friendly;
-          setSyncLabel('Cloud Save Failed', true);
+          setSyncLabel('Cloud Save Queued · Retry', true);
           if (!opts.silent) showToast(friendly, 'error');
-          return { ok: false, error: friendly };
+          return { ok: false, queued: true, error: friendly };
         }
         lastCloudUpdatedAt = nowIso;
         lastSyncErrorMsg = '';
@@ -11874,11 +11924,12 @@ ${invXml}
         setSyncLabel('Saved to Cloud · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }), false);
         return { ok: true };
       } catch (e) {
+        pendingOfflinePush = true;
         const friendly = formatSyncErrDetail(e);
         lastSyncErrorMsg = friendly;
-        setSyncLabel('Cloud Save Failed', true);
+        setSyncLabel('Cloud Save Queued · Retry', true);
         if (!opts.silent) showToast(friendly, 'error');
-        return { ok: false, error: friendly };
+        return { ok: false, queued: true, error: friendly };
       }
     }
 
