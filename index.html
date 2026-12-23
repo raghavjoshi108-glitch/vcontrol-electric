@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.82" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.82" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.83" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.83" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -836,7 +836,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.82</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.83</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -911,7 +911,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.82</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.83</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff &amp; Dealers: Mobile + PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -4629,6 +4629,7 @@
     let coachAudioEl = null;
     let coachAudioUrl = null;
     let coachVoiceSource = '';
+    const coachAudioCache = new Map();
 
     function stopCoachAudio() {
       if (coachAudioEl) {
@@ -4641,10 +4642,10 @@
         } catch (e) {}
         coachAudioEl = null;
       }
-      if (coachAudioUrl) {
+      if (coachAudioUrl && !Array.from(coachAudioCache.values()).includes(coachAudioUrl)) {
         try { URL.revokeObjectURL(coachAudioUrl); } catch (e) {}
-        coachAudioUrl = null;
       }
+      coachAudioUrl = null;
       try {
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
@@ -5015,7 +5016,7 @@
                 <p class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">🎙️ Daily Target Voice Coach</p>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${statusBadge}</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-0.5">Always auto-generated daily · Active 8:00 AM – 11:59 PM IST · AI + built-in device voice fallback</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Always auto-generated daily · Active 8:00 AM – 11:59 PM IST · Realistic AI Voice (Aoede)</p>
             </div>
             <select id="coachLangSelect" aria-label="Voice Language" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-indigo-500/35 text-[11px] font-semibold text-indigo-200">
               <option value="kn-IN" ${coachLang === 'kn-IN' ? 'selected' : ''}>Voice: ಕನ್ನಡ (Kannada)</option>
@@ -5081,7 +5082,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Preparing Voice Note…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Voice Note')}</button>
+            <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Generating Realistic Voice…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Realistic Voice Note')}</button>
             <button type="button" id="btnCopyCoachNote" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Copy Script</button>
           </div>
         </div>
@@ -9883,21 +9884,38 @@ Info: ${ex.url}`);
         }
         ensureDailyCoachGenerated(session.name);
         const txt = buildDailyCoachText(session.name, coachLang);
-        const runDeviceFallback = () => {
-          const started = speakCoachFallback(txt, coachLang, () => { stopCoachAudio(); renderNavAndMain(); });
-          if (started) {
-            coachLoadingVoice = false;
-            coachSpeaking = true;
-            coachVoiceSource = 'Device Voice';
-            renderNavAndMain();
-            showToast('Playing Voice Coach via built-in device voice.');
-            return true;
-          }
-          stopCoachAudio();
+        const { dateKey } = getIstParts();
+        const cacheKey = `${dateKey}|${String(session.name || '').toLowerCase()}|${coachLang}|${txt}`;
+        const playCachedUrl = async (url, label) => {
+          coachAudioUrl = url;
+          coachAudioEl = new Audio(url);
+          coachAudioEl.volume = 1.0;
+          coachLoadingVoice = false;
+          coachSpeaking = true;
+          coachVoiceSource = label;
           renderNavAndMain();
-          showToast('Voice playback unavailable on this browser. Tap Copy Script to read/share.', 'error');
-          return false;
+          coachAudioEl.onended = () => { stopCoachAudio(); renderNavAndMain(); };
+          coachAudioEl.onerror = () => {
+            stopCoachAudio();
+            renderNavAndMain();
+            showToast('Audio playback interrupted. Tap Play again.', 'error');
+          };
+          await coachAudioEl.play();
         };
+
+        // 1) Instant replay if today's realistic AI voice was already generated in this session
+        if (coachAudioCache.has(cacheKey)) {
+          coachLoadingVoice = true;
+          renderNavAndMain();
+          playCachedUrl(coachAudioCache.get(cacheKey), 'AI Voice · Cached').catch(() => {
+            coachAudioCache.delete(cacheKey);
+            stopCoachAudio();
+            renderNavAndMain();
+            showToast('Cached audio failed to replay. Tap Play to regenerate.', 'error');
+          });
+          return;
+        }
+
         coachLoadingVoice = true;
         renderNavAndMain();
         (async () => {
@@ -9905,66 +9923,67 @@ Info: ${ex.url}`);
             let cfg = DEFAULT_SUPA_CFG;
             try { const saved = localStorage.getItem(SUPA_CFG_KEY); if (saved) cfg = JSON.parse(saved); } catch (er) {}
             const baseSupa = String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '');
-            // 1) Try pre-generated Kannada audio from Supabase Storage
+            // 2) Try pre-generated Kannada audio from Supabase Storage
             if (coachLang === 'kn-IN') {
-              const { dateKey } = getIstParts();
               const slug = String(session.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
               const pregenUrl = `${baseSupa}/storage/v1/object/public/vcontrol-videos/daily-voices/${dateKey}_${slug}_kn.wav`;
               try {
                 const headCtrl = new AbortController();
-                const headTimer = setTimeout(() => headCtrl.abort(), 4000);
+                const headTimer = setTimeout(() => headCtrl.abort(), 5000);
                 const headRes = await fetch(pregenUrl, { method: 'HEAD', signal: headCtrl.signal });
                 clearTimeout(headTimer);
                 if (headRes.ok) {
-                  coachAudioEl = new Audio(pregenUrl);
-                  coachAudioEl.volume = 1.0;
-                  coachLoadingVoice = false;
-                  coachSpeaking = true;
-                  coachVoiceSource = 'AI Audio';
-                  renderNavAndMain();
-                  coachAudioEl.onended = () => { stopCoachAudio(); renderNavAndMain(); };
-                  coachAudioEl.onerror = () => { runDeviceFallback(); };
-                  await coachAudioEl.play();
+                  await playCachedUrl(pregenUrl, 'AI Audio');
                   return;
                 }
               } catch (preErr) {}
             }
-            // 2) Try live gemini-tts Edge Function (8s timeout)
+            // 3) Live realistic AI voice via gemini-tts Edge Function (Aoede, generous 60s timeout)
             const endpoint = `${baseSupa}/functions/v1/gemini-tts`;
             const ttsCtrl = new AbortController();
-            const ttsTimer = setTimeout(() => ttsCtrl.abort(), 8000);
-            const res = await fetch(endpoint, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'apikey': cfg.key || DEFAULT_SUPA_CFG.key,
-                'Authorization': `Bearer ${cfg.key || DEFAULT_SUPA_CFG.key}`
-              },
-              body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Aoede', voiceStyle: 'sweet_female_intimate' }),
-              signal: ttsCtrl.signal
-            });
-            clearTimeout(ttsTimer);
+            const ttsTimer = setTimeout(() => ttsCtrl.abort(), 60000);
+            let res;
+            try {
+              res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'apikey': cfg.key || DEFAULT_SUPA_CFG.key,
+                  'Authorization': `Bearer ${cfg.key || DEFAULT_SUPA_CFG.key}`
+                },
+                body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Aoede', voiceStyle: 'sweet_female_intimate' }),
+                signal: ttsCtrl.signal
+              });
+            } finally {
+              clearTimeout(ttsTimer);
+            }
             if (!res.ok) {
-              runDeviceFallback();
+              stopCoachAudio();
+              renderNavAndMain();
+              showToast(`Could not connect to realistic AI voice (HTTP ${res.status}). Please try again.`, 'error');
               return;
             }
             const data = await res.json();
             if (!data || !data.audioBase64) {
-              runDeviceFallback();
+              stopCoachAudio();
+              renderNavAndMain();
+              showToast('Realistic AI voice returned no audio. Please check GEMINI_API_KEY in Supabase.', 'error');
               return;
             }
-            coachAudioUrl = pcmBase64ToWavUrl(data.audioBase64, Number(data.sampleRate) || 24000);
-            coachAudioEl = new Audio(coachAudioUrl);
-            coachAudioEl.volume = 1.0;
-            coachLoadingVoice = false;
-            coachSpeaking = true;
-            coachVoiceSource = 'AI Voice';
-            renderNavAndMain();
-            coachAudioEl.onended = () => { stopCoachAudio(); renderNavAndMain(); };
-            coachAudioEl.onerror = () => { runDeviceFallback(); };
-            await coachAudioEl.play();
+            const wavUrl = pcmBase64ToWavUrl(data.audioBase64, Number(data.sampleRate) || 24000);
+            if (coachAudioCache.size >= 8) {
+              const oldestKey = coachAudioCache.keys().next().value;
+              const oldestUrl = coachAudioCache.get(oldestKey);
+              coachAudioCache.delete(oldestKey);
+              try { URL.revokeObjectURL(oldestUrl); } catch (e) {}
+            }
+            coachAudioCache.set(cacheKey, wavUrl);
+            await playCachedUrl(wavUrl, 'AI Voice (Aoede)');
           } catch (err) {
-            runDeviceFallback();
+            stopCoachAudio();
+            renderNavAndMain();
+            const isTimeout = err && err.name === 'AbortError';
+            showToast(isTimeout ? 'Realistic AI voice took too long (>60s). Please check connection and retry.' : 'Could not play realistic AI voice. Please check internet connection.', 'error');
           }
         })();
         return;
