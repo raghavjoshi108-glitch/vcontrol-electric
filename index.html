@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.81" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.81" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.82" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.82" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -836,7 +836,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.81</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.82</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -911,8 +911,8 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.81</span></h3>
-          <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.82</span></h3>
+          <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff &amp; Dealers: Mobile + PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -921,19 +921,35 @@
 
       <form id="pinLoginForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Registered 10-Digit Mobile Number</label>
-          <input id="loginMobileInput" type="tel" inputmode="numeric" maxlength="14" placeholder="e.g. 9886015571" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-amber-400" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Email ID (Director) or Registered Mobile Number</label>
+          <input id="loginMobileInput" type="text" inputmode="email" autocomplete="username" maxlength="80" placeholder="e.g. director@vcontrol.in or 9886015571" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-medium text-slate-300">Password (Director/Accounts) or Security PIN (e.g. NM123V)</label>
+            <label class="block text-xs font-medium text-slate-300">Password (Director/Accounts) or Security PIN</label>
             <button id="btnTogglePinVis" type="button" class="text-[11px] text-amber-400 hover:text-amber-300 font-semibold">Show</button>
           </div>
-          <input id="pinInput" type="password" maxlength="32" required placeholder="Password or PIN (e.g. NM123V)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-wider text-amber-300 focus:outline-none focus:border-amber-400" />
+          <input id="pinInput" type="password" autocomplete="current-password" maxlength="64" required placeholder="Password or PIN (e.g. NM123V)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-sm font-mono tracking-wider text-amber-300 focus:outline-none focus:border-amber-400" />
         </div>
         <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Unlock Portal</button>
-        <p class="text-[11px] text-slate-400 text-center">Protected by 5-attempt / 15-minute lockout</p>
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span>5-attempt / 15-min lockout</span>
+          <button id="btnToggleDirectorReset" type="button" class="text-sky-300 hover:text-sky-200 font-semibold underline underline-offset-2">Forgot / Send Director Password?</button>
+        </div>
       </form>
+
+      <div id="directorResetBox" class="hidden p-3.5 rounded-xl bg-slate-900/90 border border-sky-500/35 space-y-2.5">
+        <div>
+          <p class="text-xs font-bold text-sky-300">Director Password Recovery</p>
+          <p class="text-[11px] text-slate-400 leading-snug">Send a password reset/reminder request to the Director&apos;s registered <strong>Email ID</strong> or mobile ending in <strong>3233</strong>.</p>
+        </div>
+        <input id="directorResetTarget" type="text" placeholder="Director Email ID or Mobile / 3233" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="btnSendDirectorResetEmail" type="button" class="py-2 px-3 rounded-lg text-[11px] font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">Send to Email ID</button>
+          <button id="btnSendDirectorResetWa" type="button" class="py-2 px-3 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Send via WhatsApp (3233)</button>
+        </div>
+        <p id="directorResetFeedback" class="hidden text-[11px] leading-snug"></p>
+      </div>
 
       <div id="loggedInSessionBox" class="hidden pt-2 border-t border-slate-800 flex items-center justify-between">
         <span id="sessionUserText" class="text-xs text-emerald-300 font-semibold"></span>
@@ -951,7 +967,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold text-white">Director Account Security</h3>
-          <p class="text-xs text-slate-400">Set your registered mobile &amp; strong password (8+ chars, letters + numbers)</p>
+          <p class="text-xs text-slate-400">Set your Email ID username, registered mobile (e.g. ending in 3233) &amp; strong password</p>
         </div>
         <button data-close-modal="ownerSecurityModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -961,8 +977,12 @@
           <input id="secCurrentPin" type="password" required placeholder="Enter current PIN or password" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Director Registered 10-Digit Mobile *</label>
-          <input id="secOwnerMobile" type="tel" inputmode="numeric" required placeholder="e.g. 9886015571" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-white" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Director Email ID (Username) *</label>
+          <input id="secOwnerEmail" type="email" required placeholder="e.g. director@vcontrol.in" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-sky-500/40 text-sm text-sky-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Director Registered 10-Digit Mobile (e.g. ending in 3233) *</label>
+          <input id="secOwnerMobile" type="tel" inputmode="numeric" required placeholder="e.g. 9886013233" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-white" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">New Strong Password (8+ chars, letters &amp; numbers) *</label>
@@ -1582,17 +1602,33 @@
         <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Contact Settings</button>
       </form>
 
-      <div class="space-y-2 pb-4 border-b border-slate-800">
-        <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">TallyPrime CSV & Full Backup</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="space-y-3 pb-4 border-b border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">TallyPrime XML &amp; CSV File Exchange</p>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Import &amp; Export Ready</span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-snug">In TallyPrime: <strong>Gateway of Tally → Import → Masters / Transactions</strong> → pick the downloaded <code>.xml</code> file. To bring Tally data here, export XML/CSV from Tally and click <strong>Import Tally XML / CSV / JSON</strong>.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="btnExportTallyFullXml" type="button" class="sm:col-span-2 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition">
+            <i data-lucide="file-code" class="w-4 h-4"></i> Full TallyPrime XML Exchange (Ledgers + Stock + Sales)
+          </button>
+          <button id="btnExportTallyDealersXml" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
+            <i data-lucide="download" class="w-4 h-4"></i> Dealers / Ledgers (XML)
+          </button>
+          <button id="btnExportTallyStockXml" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
+            <i data-lucide="download" class="w-4 h-4"></i> Stock Items / SKUs (XML)
+          </button>
+          <button id="btnExportTallyVouchersXml" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 border border-sky-500/40">
+            <i data-lucide="download" class="w-4 h-4"></i> Sales Vouchers (XML)
+          </button>
+          <button id="btnExportOrdersTallyCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-sky-500/40">
+            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i> Approved Orders (CSV)
+          </button>
           <button id="btnExportDealersCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
             <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Dealers CSV
           </button>
           <button id="btnExportInventoryCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
             <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Inventory CSV
-          </button>
-          <button id="btnExportOrdersTallyCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-sky-500/40">
-            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i> Approved Orders (Tally CSV)
           </button>
           <button id="btnExportToursCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
             <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Tour Reports CSV
@@ -1603,11 +1639,12 @@
           <button id="btnExportJson" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs text-amber-300 border border-amber-500/30">
             <i data-lucide="save" class="w-4 h-4"></i> Full JSON Backup
           </button>
-          <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs text-emerald-300 border border-emerald-500/30 cursor-pointer">
-            <i data-lucide="upload" class="w-4 h-4"></i> Import Tally CSV / JSON
-            <input id="fileImportInput" type="file" accept=".json,.csv" class="hidden" />
+          <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-300 border border-emerald-500/40 cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> Import Tally XML / CSV / JSON
+            <input id="fileImportInput" type="file" accept=".xml,.json,.csv" class="hidden" />
           </label>
         </div>
+        <div id="tallyExchangeStatus" class="hidden p-2.5 rounded-lg bg-slate-900/80 border border-emerald-500/30 text-[11px] text-emerald-200 leading-snug"></div>
       </div>
 
       <div class="flex items-center justify-between">
@@ -2919,12 +2956,16 @@
       }
     }
 
-    function attemptPinLogin(mobileRaw, secretRaw) {
+    function attemptPinLogin(identifierRaw, secretRaw) {
       if (updateLockoutBanner()) {
         showToast('Login is temporarily locked. Please wait.', 'error');
         return false;
       }
-      const mobile10 = normPhone10(mobileRaw);
+      const rawId = String(identifierRaw || '').trim();
+      const idLower = rawId.toLowerCase();
+      const isEmailId = idLower.includes('@');
+      const digitsOnly = rawId.replace(/\D/g, '');
+      const mobile10 = normPhone10(rawId);
       const clean = String(secretRaw || '').trim();
       if (!clean) {
         showToast('Enter your Password or PIN.', 'error');
@@ -2938,7 +2979,17 @@
           ? (String(u.pin || '') === clean)
           : (String(u.pin || '').toUpperCase() === clean.toUpperCase());
         if (!pinOk) return false;
+
+        const uEmail = String(u.email || '').trim().toLowerCase();
         const uMob = normPhone10(u.phone);
+        if (isEmailId) {
+          if (uEmail) return uEmail === idLower;
+          return u.role === 'owner' && !uEmail; // allow first-time setup if owner email not yet saved
+        }
+        if (u.role === 'owner' && digitsOnly.length === 4) {
+          if (uMob.length === 10) return uMob.endsWith(digitsOnly);
+          return digitsOnly === '3233';
+        }
         if (uMob.length === 10) return uMob === mobile10;
         return true; // legacy account without phone set yet (smooth upgrade)
       });
@@ -2952,11 +3003,13 @@
         updateLockoutBanner();
         applySession({ role: staff.role, name: staff.name, dealerId: null });
         closeModal('loginModal');
-        const needsUpgrade = (staff.role === 'owner' || staff.role === 'accounts')
-          ? (!isStrongPassword(staff.pin) || normPhone10(staff.phone).length !== 10)
-          : (normPhone10(staff.phone).length !== 10);
+        const needsUpgrade = (staff.role === 'owner')
+          ? (!isStrongPassword(staff.pin) || !staff.email || normPhone10(staff.phone).length !== 10)
+          : (staff.role === 'accounts'
+            ? (!isStrongPassword(staff.pin) || normPhone10(staff.phone).length !== 10)
+            : (normPhone10(staff.phone).length !== 10));
         if (needsUpgrade && staff.role === 'owner') {
-          showToast(`Logged in as ${staff.name}. Tip: Set your mobile & strong password in Account Security.`);
+          showToast(`Logged in as ${staff.name}. Tip: Set your Email ID, mobile (…3233) & strong password in Account Security.`);
         } else {
           showToast(`Logged in as ${staff.name}`);
         }
@@ -4575,6 +4628,7 @@
     let coachLoadingVoice = false;
     let coachAudioEl = null;
     let coachAudioUrl = null;
+    let coachVoiceSource = '';
 
     function stopCoachAudio() {
       if (coachAudioEl) {
@@ -4591,8 +4645,65 @@
         try { URL.revokeObjectURL(coachAudioUrl); } catch (e) {}
         coachAudioUrl = null;
       }
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
       coachSpeaking = false;
       coachLoadingVoice = false;
+      coachVoiceSource = '';
+    }
+
+    function speakCoachFallback(text, lang, onEnd) {
+      try {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang || 'en-IN';
+        utter.rate = 0.96;
+        utter.pitch = 1.02;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        if (voices && voices.length) {
+          const exact = voices.find(v => String(v.lang || '').toLowerCase() === String(lang || '').toLowerCase());
+          const prefix = voices.find(v => String(v.lang || '').toLowerCase().startsWith(String(lang || 'en').slice(0, 2).toLowerCase()));
+          const indian = voices.find(v => /en-in/i.test(v.lang || ''));
+          if (exact) utter.voice = exact;
+          else if (prefix) utter.voice = prefix;
+          else if (indian) utter.voice = indian;
+        }
+        utter.onend = () => { if (typeof onEnd === 'function') onEnd(); };
+        utter.onerror = () => { if (typeof onEnd === 'function') onEnd(); };
+        window.speechSynthesis.speak(utter);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function ensureDailyCoachGenerated(empName) {
+      const { dateKey, mins } = getIstParts();
+      if (!empName || mins < 480 || mins > 1439) return null;
+      const store = purgeExpiredCoachNotes();
+      const key = String(empName || '').toLowerCase();
+      const existing = store[key];
+      const genAt = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+      const textEn = buildDailyCoachText(empName, 'en-IN');
+      const textKn = buildDailyCoachText(empName, 'kn-IN');
+      const textHi = buildDailyCoachText(empName, 'hi-IN');
+      if (!existing || existing.dateKey !== dateKey || existing.textEn !== textEn) {
+        store[key] = {
+          dateKey,
+          dismissed: !!(existing && existing.dateKey === dateKey && existing.dismissed),
+          generatedAt: (existing && existing.dateKey === dateKey && existing.generatedAt) ? existing.generatedAt : genAt,
+          updatedAt: genAt,
+          textEn,
+          textKn,
+          textHi
+        };
+        saveCoachStorage(store);
+      }
+      return store[key];
     }
 
     function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
@@ -4646,7 +4757,8 @@
       let changed = false;
       Object.keys(store).forEach(k => {
         const rec = store[k];
-        if (!rec || rec.dateKey !== dateKey || mins >= 1320) {
+        // Active daily from 8:00 AM through 11:59 PM IST (clears only when date rolls past 23:59)
+        if (!rec || rec.dateKey !== dateKey || mins >= 1440) {
           delete store[k];
           changed = true;
         }
@@ -4866,13 +4978,11 @@
       if (mins < 480) {
         return `
           <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
-            <span>🎙️ Today's <strong>8:00 AM Daily Target Voice Coach</strong> unlocks at 8:00 AM IST.</span>
+            <span>🎙️ Today's <strong>Daily Target Voice Coach</strong> auto-generates at 8:00 AM IST and stays active until 11:59 PM IST.</span>
           </div>
         `;
       }
-      if (mins >= 1320) {
-        return '';
-      }
+      const coachRec = ensureDailyCoachGenerated(empName);
       const d = buildDailyCoachData(empName);
       const dueTasks = getEmployeePlannerDueToday(empName);
       const quote = getTodayMotivationQuote();
@@ -4893,12 +5003,19 @@
         ? dueTasks.slice(0, 5).map(t => `<li class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-200"><span><strong class="text-white">${esc(t.title)}</strong>${t.linkedName ? ` <span class="text-slate-400">(${esc(t.linkedName)})</span>` : ''}</span><span class="text-[10px] font-bold text-sky-300">${esc(formatDateIN(t.date))}</span></li>`).join('')
         : '';
 
+      const statusBadge = coachSpeaking
+        ? (coachVoiceSource ? `Playing · ${esc(coachVoiceSource)}` : 'Playing…')
+        : (coachRec?.updatedAt ? `Auto-generated · ${esc(coachRec.updatedAt)} IST` : 'Auto-generated · Ready');
+
       return `
         <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-slate-900 to-slate-950 border border-indigo-500/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">🎙️ 8:00 AM Daily Target Voice Coach</p>
-              <p class="text-[11px] text-slate-400">Available 8:00 AM – 10:00 PM IST · Replay anytime · Auto-clears at 10:00 PM IST</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">🎙️ Daily Target Voice Coach</p>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${statusBadge}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Always auto-generated daily · Active 8:00 AM – 11:59 PM IST · AI + built-in device voice fallback</p>
             </div>
             <select id="coachLangSelect" aria-label="Voice Language" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-indigo-500/35 text-[11px] font-semibold text-indigo-200">
               <option value="kn-IN" ${coachLang === 'kn-IN' ? 'selected' : ''}>Voice: ಕನ್ನಡ (Kannada)</option>
@@ -4964,7 +5081,8 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Generating Realistic Voice…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Realistic Voice Note')}</button>
+            <button type="button" id="btnPlayCoachVoice" ${coachLoadingVoice ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white disabled:opacity-60">${coachLoadingVoice ? 'Preparing Voice Note…' : (coachSpeaking ? '⏹ Stop Voice' : '▶ Play Voice Note')}</button>
+            <button type="button" id="btnCopyCoachNote" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Copy Script</button>
           </div>
         </div>
       `;
@@ -4972,7 +5090,11 @@
 
     setInterval(() => {
       const { mins } = getIstParts();
-      if (mins >= 1320) purgeExpiredCoachNotes();
+      if (mins >= 1440) {
+        purgeExpiredCoachNotes();
+      } else if (mins >= 480 && typeof session !== 'undefined' && session && session.role === 'sales') {
+        ensureDailyCoachGenerated(session.name);
+      }
     }, 60000);
 
     function renderTargetsScoreboard(isOwner) {
@@ -8268,27 +8390,123 @@
       btn.textContent = show ? 'Hide' : 'Show';
     });
 
+    document.getElementById('btnToggleDirectorReset')?.addEventListener('click', () => {
+      const box = document.getElementById('directorResetBox');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      const target = document.getElementById('directorResetTarget');
+      const loginVal = document.getElementById('loginMobileInput')?.value?.trim() || '';
+      if (target && !target.value && loginVal) target.value = loginVal;
+      const fb = document.getElementById('directorResetFeedback');
+      if (fb) fb.classList.add('hidden');
+    });
+
+    function showDirectorResetMsg(msg, isErr) {
+      const fb = document.getElementById('directorResetFeedback');
+      if (!fb) return;
+      fb.classList.remove('hidden');
+      fb.className = 'text-[11px] leading-snug ' + (isErr ? 'text-rose-300' : 'text-emerald-300');
+      fb.textContent = msg;
+    }
+
+    function matchOwnerForRecovery(rawTarget) {
+      const owner = (state.teamUsers || []).find(u => u.role === 'owner');
+      if (!owner) return { ok: false, owner: null };
+      const q = String(rawTarget || '').trim();
+      if (!q) return { ok: false, owner, reason: 'Enter Director Email ID or registered Mobile / 3233.' };
+      if (q.includes('@')) {
+        const savedEmail = String(owner.email || '').trim().toLowerCase();
+        if (!savedEmail || savedEmail === q.toLowerCase()) return { ok: true, owner, email: q.toLowerCase() };
+        return { ok: false, owner, reason: 'Email ID does not match the registered Director email.' };
+      }
+      const digits = q.replace(/\D/g, '');
+      const savedMob = normPhone10(owner.phone);
+      if (digits.length === 4 && digits === '3233' && (!savedMob || savedMob.endsWith('3233'))) {
+        return { ok: true, owner, phone: savedMob || '' };
+      }
+      if (digits.length >= 10 && savedMob && normPhone10(digits) === savedMob) {
+        return { ok: true, owner, phone: savedMob };
+      }
+      if (digits.length === 4 && savedMob && savedMob.endsWith(digits)) {
+        return { ok: true, owner, phone: savedMob };
+      }
+      return { ok: false, owner, reason: 'Enter the Director registered Email ID, 10-digit mobile, or last 4 digits (3233).' };
+    }
+
+    document.getElementById('btnSendDirectorResetEmail')?.addEventListener('click', async () => {
+      const raw = document.getElementById('directorResetTarget')?.value?.trim() || '';
+      const check = matchOwnerForRecovery(raw);
+      if (!check.ok) return showDirectorResetMsg(check.reason || 'Director account not matched.', true);
+      const email = check.email || String(check.owner?.email || '').trim();
+      if (!email || !email.includes('@')) {
+        return showDirectorResetMsg('No Director Email ID is saved yet. Log in once and set your Email ID in Director Account Security.', true);
+      }
+      try {
+        if (supaClient && supaClient.auth && typeof supaClient.auth.resetPasswordForEmail === 'function') {
+          const { error } = await supaClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+          if (!error) {
+            return showDirectorResetMsg(`Password reset link sent to ${email} via Supabase Auth! Check your inbox/spam.`);
+          }
+        }
+      } catch (err) {}
+      const subj = encodeURIComponent('V-CONTROL ELECTRIC — Director Password Reset Request');
+      const body = encodeURIComponent(`Hello,\n\nPlease reset the Director account password for ${email} on V-CONTROL ELECTRIC (https://app.vcontrol.in).\n\nNote: Live automatic email sending requires Supabase Auth / SMTP to be enabled in project settings.`);
+      window.open(`mailto:${email}?subject=${subj}&body=${body}`, '_blank');
+      showDirectorResetMsg(`Opened email draft to ${email}. (Note: automated email delivery requires enabling Supabase Auth / SMTP in Supabase Dashboard.)`);
+    });
+
+    document.getElementById('btnSendDirectorResetWa')?.addEventListener('click', async () => {
+      const raw = document.getElementById('directorResetTarget')?.value?.trim() || '';
+      const check = matchOwnerForRecovery(raw);
+      if (!check.ok) return showDirectorResetMsg(check.reason || 'Director account not matched.', true);
+      const mob = normPhone10(check.phone || check.owner?.phone || '');
+      if (mob.length !== 10) {
+        return showDirectorResetMsg('Save your full 10-digit mobile number (ending in 3233) inside Director Account Security to send WhatsApp recovery requests.', true);
+      }
+      const msgText = `V-CONTROL ELECTRIC Security Alert: A password recovery request was initiated for the Director account (mobile ending ${mob.slice(-4)}). If this was you, sign in and update your password in Director Account Security.`;
+      try {
+        let cfg = DEFAULT_SUPA_CFG;
+        try { const saved = localStorage.getItem(SUPA_CFG_KEY); if (saved) cfg = JSON.parse(saved); } catch (er) {}
+        const baseSupa = String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '');
+        const supaKey = cfg.key || DEFAULT_SUPA_CFG.key;
+        const res = await fetch(`${baseSupa}/functions/v1/whatsapp-send`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': supaKey, 'Authorization': `Bearer ${supaKey}` },
+          body: JSON.stringify({ phone: mob, contactName: 'Director', text: msgText, sentBy: 'System Security' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          return showDirectorResetMsg(`Security alert sent via WhatsApp to registered mobile ending in ${mob.slice(-4)}.`);
+        }
+      } catch (err) {}
+      openWhatsAppDirect(mob, msgText);
+      showDirectorResetMsg(`Opened WhatsApp for registered mobile ending in ${mob.slice(-4)}. (For security, passwords are never shown before login.)`);
+    });
+
     document.getElementById('ownerSecurityForm')?.addEventListener('submit', e => {
       e.preventDefault();
       if (session.role !== 'owner') return;
       const owner = (state.teamUsers || []).find(u => u.role === 'owner');
       if (!owner) return;
       const cur = document.getElementById('secCurrentPin').value.trim();
+      const email = (document.getElementById('secOwnerEmail')?.value || '').trim().toLowerCase();
       const mob = normPhone10(document.getElementById('secOwnerMobile').value);
       const pw1 = document.getElementById('secNewPassword').value.trim();
       const pw2 = document.getElementById('secConfirmPassword').value.trim();
       if (cur !== owner.pin) return showToast('Current PIN / Password is incorrect.', 'error');
+      if (!email || !email.includes('@')) return showToast('Enter a valid Director Email ID.', 'error');
       if (mob.length !== 10) return showToast('Enter a valid 10-digit mobile number.', 'error');
       const err = validateRoleCredential('owner', pw1);
       if (err) return showToast(err, 'error');
       if (pw1 !== pw2) return showToast('New passwords do not match.', 'error');
+      owner.email = email;
       owner.phone = mob;
       owner.pin = pw1;
       saveState();
       closeModal('ownerSecurityModal');
       e.target.reset();
       renderNavAndMain();
-      showToast('Owner mobile & strong password updated!');
+      showToast(`Director Email (${email}), mobile (…${mob.slice(-4)}) & strong password updated!`);
     });
 
     document.getElementById('btnLogoutPublic').addEventListener('click', () => {
@@ -8821,9 +9039,10 @@
       }
       if (e.target.closest('.btn-open-owner-security')) {
         const ownerAcc = (state.teamUsers || []).find(u => u.role === 'owner') || {};
+        const emailEl = document.getElementById('secOwnerEmail');
         const mobEl = document.getElementById('secOwnerMobile');
-        if (mobEl) mobEl.value = ownerAcc.phone || '';
         document.getElementById('ownerSecurityForm')?.reset();
+        if (emailEl) emailEl.value = ownerAcc.email || '';
         if (mobEl) mobEl.value = ownerAcc.phone || '';
         openModal('ownerSecurityModal');
         return;
@@ -9646,13 +9865,39 @@ Info: ${ex.url}`);
         return;
       }
 
+      if (e.target.closest('#btnCopyCoachNote')) {
+        const txt = buildDailyCoachText(session.name, coachLang);
+        try {
+          navigator.clipboard?.writeText(txt).then(() => showToast('Coach script copied!')).catch(() => showToast('Copy blocked by browser.', 'error'));
+        } catch (err) {
+          showToast('Copy not supported in this browser.', 'error');
+        }
+        return;
+      }
+
       if (e.target.closest('#btnPlayCoachVoice')) {
         if (coachSpeaking || coachLoadingVoice) {
           stopCoachAudio();
           renderNavAndMain();
           return;
         }
+        ensureDailyCoachGenerated(session.name);
         const txt = buildDailyCoachText(session.name, coachLang);
+        const runDeviceFallback = () => {
+          const started = speakCoachFallback(txt, coachLang, () => { stopCoachAudio(); renderNavAndMain(); });
+          if (started) {
+            coachLoadingVoice = false;
+            coachSpeaking = true;
+            coachVoiceSource = 'Device Voice';
+            renderNavAndMain();
+            showToast('Playing Voice Coach via built-in device voice.');
+            return true;
+          }
+          stopCoachAudio();
+          renderNavAndMain();
+          showToast('Voice playback unavailable on this browser. Tap Copy Script to read/share.', 'error');
+          return false;
+        };
         coachLoadingVoice = true;
         renderNavAndMain();
         (async () => {
@@ -9660,27 +9905,34 @@ Info: ${ex.url}`);
             let cfg = DEFAULT_SUPA_CFG;
             try { const saved = localStorage.getItem(SUPA_CFG_KEY); if (saved) cfg = JSON.parse(saved); } catch (er) {}
             const baseSupa = String(cfg.url || DEFAULT_SUPA_CFG.url).replace(/\/$/, '');
-            // Check if 10:30 AM IST server-pre-generated Kannada audio is ready in Supabase Storage
+            // 1) Try pre-generated Kannada audio from Supabase Storage
             if (coachLang === 'kn-IN') {
               const { dateKey } = getIstParts();
               const slug = String(session.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
               const pregenUrl = `${baseSupa}/storage/v1/object/public/vcontrol-videos/daily-voices/${dateKey}_${slug}_kn.wav`;
               try {
-                const headRes = await fetch(pregenUrl, { method: 'HEAD' });
+                const headCtrl = new AbortController();
+                const headTimer = setTimeout(() => headCtrl.abort(), 4000);
+                const headRes = await fetch(pregenUrl, { method: 'HEAD', signal: headCtrl.signal });
+                clearTimeout(headTimer);
                 if (headRes.ok) {
                   coachAudioEl = new Audio(pregenUrl);
                   coachAudioEl.volume = 1.0;
                   coachLoadingVoice = false;
                   coachSpeaking = true;
+                  coachVoiceSource = 'AI Audio';
                   renderNavAndMain();
                   coachAudioEl.onended = () => { stopCoachAudio(); renderNavAndMain(); };
-                  coachAudioEl.onerror = () => { stopCoachAudio(); renderNavAndMain(); showToast('Audio playback interrupted. Tap Play again.', 'error'); };
+                  coachAudioEl.onerror = () => { runDeviceFallback(); };
                   await coachAudioEl.play();
                   return;
                 }
               } catch (preErr) {}
             }
+            // 2) Try live gemini-tts Edge Function (8s timeout)
             const endpoint = `${baseSupa}/functions/v1/gemini-tts`;
+            const ttsCtrl = new AbortController();
+            const ttsTimer = setTimeout(() => ttsCtrl.abort(), 8000);
             const res = await fetch(endpoint, {
               method: 'POST',
               headers: {
@@ -9688,19 +9940,17 @@ Info: ${ex.url}`);
                 'apikey': cfg.key || DEFAULT_SUPA_CFG.key,
                 'Authorization': `Bearer ${cfg.key || DEFAULT_SUPA_CFG.key}`
               },
-              body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Aoede', voiceStyle: 'sweet_female_intimate' })
+              body: JSON.stringify({ text: txt, lang: coachLang, voiceName: 'Aoede', voiceStyle: 'sweet_female_intimate' }),
+              signal: ttsCtrl.signal
             });
+            clearTimeout(ttsTimer);
             if (!res.ok) {
-              stopCoachAudio();
-              renderNavAndMain();
-              showToast('Could not connect to realistic AI voice (gemini-tts). Please try again.', 'error');
+              runDeviceFallback();
               return;
             }
             const data = await res.json();
             if (!data || !data.audioBase64) {
-              stopCoachAudio();
-              renderNavAndMain();
-              showToast('Realistic AI voice returned no audio. Please check GEMINI_API_KEY in Supabase.', 'error');
+              runDeviceFallback();
               return;
             }
             coachAudioUrl = pcmBase64ToWavUrl(data.audioBase64, Number(data.sampleRate) || 24000);
@@ -9708,21 +9958,13 @@ Info: ${ex.url}`);
             coachAudioEl.volume = 1.0;
             coachLoadingVoice = false;
             coachSpeaking = true;
+            coachVoiceSource = 'AI Voice';
             renderNavAndMain();
-            coachAudioEl.onended = () => {
-              stopCoachAudio();
-              renderNavAndMain();
-            };
-            coachAudioEl.onerror = () => {
-              stopCoachAudio();
-              renderNavAndMain();
-              showToast('Audio playback interrupted. Tap Play again.', 'error');
-            };
+            coachAudioEl.onended = () => { stopCoachAudio(); renderNavAndMain(); };
+            coachAudioEl.onerror = () => { runDeviceFallback(); };
             await coachAudioEl.play();
           } catch (err) {
-            stopCoachAudio();
-            renderNavAndMain();
-            showToast('Could not play realistic AI voice. Please check internet connection.', 'error');
+            runDeviceFallback();
           }
         })();
         return;
@@ -9731,7 +9973,7 @@ Info: ${ex.url}`);
         stopCoachAudio();
         markCoachDeletedToday(session.name);
         renderNavAndMain();
-        showToast("Today's coaching note auto-deleted from storage.");
+        showToast("Today's coaching note dismissed for today.");
         return;
       }
       const phraseBtn = e.target.closest('.btn-quick-phrase');
@@ -10744,26 +10986,274 @@ Info: ${ex.url}`);
       showToast('Settings saved.');
     });
 
+    // ==================== TALLYPRIME XML & CSV EXCHANGE ENGINE ====================
+    const TALLY_STATE_CODE_MAP = {
+      '01':'Jammu and Kashmir','02':'Himachal Pradesh','03':'Punjab','04':'Chandigarh','05':'Uttarakhand',
+      '06':'Haryana','07':'Delhi','08':'Rajasthan','09':'Uttar Pradesh','10':'Bihar','11':'Sikkim',
+      '12':'Arunachal Pradesh','13':'Nagaland','14':'Manipur','15':'Mizoram','16':'Tripura','17':'Meghalaya',
+      '18':'Assam','19':'West Bengal','20':'Jharkhand','21':'Odisha','22':'Chhattisgarh','23':'Madhya Pradesh',
+      '24':'Gujarat','26':'Dadra and Nagar Haveli and Daman and Diu','27':'Maharashtra','28':'Andhra Pradesh',
+      '29':'Karnataka','30':'Goa','31':'Lakshadweep','32':'Kerala','33':'Tamil Nadu','34':'Puducherry',
+      '35':'Andaman and Nicobar Islands','36':'Telangana','37':'Andhra Pradesh','38':'Ladakh'
+    };
+    const TALLY_COMPANY_STATE_CODE = '29'; // Karnataka (Kalaburagi)
+
+    function xmlEsc(v) {
+      return String(v ?? '')
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function toTallyDate(dateStr) {
+      const s = String(dateStr || '').trim();
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[1]}${iso[2]}${iso[3]}`;
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmy) return `${dmy[3]}${dmy[2].padStart(2, '0')}${dmy[1].padStart(2, '0')}`;
+      const d = new Date();
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fromTallyDate(raw) {
+      const s = String(raw || '').trim();
+      if (/^\d{8}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+      return s || getIstParts().dateKey;
+    }
+
+    function inferTallyState(gstin, city) {
+      const g = String(gstin || '').trim().toUpperCase();
+      if (/^\d{2}/.test(g) && TALLY_STATE_CODE_MAP[g.slice(0, 2)]) return TALLY_STATE_CODE_MAP[g.slice(0, 2)];
+      const c = String(city || '').toUpperCase();
+      if (/\bMH\b|MAHARASHTRA|SOLAPUR|LATUR|NANDED|DEVNI|OSMANABAD|PUNE|MUMBAI/.test(c)) return 'Maharashtra';
+      if (/\bTS\b|\bTG\b|TELANGANA|HYDERABAD|ZAHEERABAD|SANGAREDDY|MAHABUBNAGAR/.test(c)) return 'Telangana';
+      if (/\bAP\b|ANDHRA|KURNOOL|ANANTAPUR|ADONI/.test(c)) return 'Andhra Pradesh';
+      if (/\bTN\b|TAMIL|CHENNAI/.test(c)) return 'Tamil Nadu';
+      if (/\bGA\b|GOA/.test(c)) return 'Goa';
+      return 'Karnataka';
+    }
+
+    function wrapTallyEnvelope(reportName, messagesXml) {
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n  <HEADER>\n    <TALLYREQUEST>Import Data</TALLYREQUEST>\n  </HEADER>\n  <BODY>\n    <IMPORTDATA>\n      <REQUESTDESC>\n        <REPORTNAME>${xmlEsc(reportName)}</REPORTNAME>\n        <STATICVARIABLES>\n          <SVCURRENTCOMPANY>V-CONTROL ELECTRIC</SVCURRENTCOMPANY>\n        </STATICVARIABLES>\n      </REQUESTDESC>\n      <REQUESTDATA>\n${messagesXml}\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>`;
+    }
+
+    function buildTallyDealerLedgersXml() {
+      return (state.dealers || []).map(d => {
+        const stName = inferTallyState(d.gstin, d.city);
+        const gstType = d.gstin ? 'Regular' : 'Unregistered';
+        const addrLine = [d.address, d.taluk, d.city].filter(Boolean).join(', ');
+        const openingBal = -(Math.round((Number(d.due) || 0) * 100) / 100); // Dr receivable is negative in Tally XML
+        return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <LEDGER NAME="${xmlEsc(d.name)}" ACTION="Create">
+            <NAME.LIST><NAME>${xmlEsc(d.name)}</NAME></NAME.LIST>
+            <PARENT>Sundry Debtors</PARENT>
+            <ISBILLWISEON>Yes</ISBILLWISEON>
+            <AFFECTSSTOCK>No</AFFECTSSTOCK>
+            <CREDITLIMIT>${Number(d.limit) || 0}</CREDITLIMIT>
+            <BILLCREDITPERIOD>${Number(d.aging) > 0 ? Number(d.aging) : 30} Days</BILLCREDITPERIOD>
+            <GSTREGISTRATIONTYPE>${gstType}</GSTREGISTRATIONTYPE>
+            <PARTYGSTIN>${xmlEsc(d.gstin || '')}</PARTYGSTIN>
+            <LEDGERMOBILE>${xmlEsc(d.phone || '')}</LEDGERMOBILE>
+            <LEDGERCONTACT>${xmlEsc(d.proprietor || '')}</LEDGERCONTACT>
+            <LEDSTATENAME>${xmlEsc(stName)}</LEDSTATENAME>
+            <COUNTRYNAME>India</COUNTRYNAME>
+            <PINCODE>${xmlEsc(d.pincode || '')}</PINCODE>
+            <ADDRESS.LIST TYPE="String"><ADDRESS>${xmlEsc(addrLine || d.city || 'Kalaburagi')}</ADDRESS></ADDRESS.LIST>
+            <OPENINGBALANCE>${openingBal.toFixed(2)}</OPENINGBALANCE>
+          </LEDGER>
+        </TALLYMESSAGE>`;
+      }).join('\n');
+    }
+
+    function buildTallyStockItemsXml() {
+      const groups = [...new Set((state.inventory || []).map(i => i.category || 'General'))];
+      const grpXml = groups.map(g => `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <STOCKGROUP NAME="${xmlEsc(g)}" ACTION="Create">
+            <NAME.LIST><NAME>${xmlEsc(g)}</NAME></NAME.LIST>
+            <PARENT>Primary</PARENT>
+          </STOCKGROUP>
+        </TALLYMESSAGE>`).join('\n');
+      const unitXml = `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <UNIT NAME="Nos" ACTION="Create">
+            <NAME>Nos</NAME>
+            <FORMALNAME>Numbers</FORMALNAME>
+            <ISSIMPLEUNIT>Yes</ISSIMPLEUNIT>
+          </UNIT>
+        </TALLYMESSAGE>`;
+      const itemXml = (state.inventory || []).map(i => {
+        const qty = Number(i.stock) || 0;
+        const cost = Number(i.cost) || 0;
+        const gst = Number(i.gstPct ?? 18);
+        const val = (qty * cost).toFixed(2);
+        return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <STOCKITEM NAME="${xmlEsc(i.name)}" ACTION="Create">
+            <NAME.LIST>
+              <NAME>${xmlEsc(i.name)}</NAME>
+              <NAME>${xmlEsc(i.code)}</NAME>
+            </NAME.LIST>
+            <PARENT>${xmlEsc(i.category || 'General')}</PARENT>
+            <BASEUNITS>Nos</BASEUNITS>
+            <GSTAPPLICABLE>&#4; Applicable</GSTAPPLICABLE>
+            <GSTTYPEOFSUPPLY>Goods</GSTTYPEOFSUPPLY>
+            <HSNCODE>${xmlEsc(i.hsn || '')}</HSNCODE>
+            <REORDERLEVEL>${Number(i.reorder) || 0} Nos</REORDERLEVEL>
+            <OPENINGBALANCE>${qty} Nos</OPENINGBALANCE>
+            <OPENINGRATE>${cost.toFixed(2)}/Nos</OPENINGRATE>
+            <OPENINGVALUE>-${val}</OPENINGVALUE>
+            <NARRATION>SKU:${xmlEsc(i.code)} | DealerRate:${Number(i.rate) || 0} | Cost:${cost} | GST:${gst}%</NARRATION>
+            <GSTDETAILS.LIST>
+              <APPLICABLEFROM>20240401</APPLICABLEFROM>
+              <HSNCODE>${xmlEsc(i.hsn || '')}</HSNCODE>
+              <TAXABILITY>Taxable</TAXABILITY>
+              <STATEWISEDETAILS.LIST>
+                <STATENAME>&#4; Any</STATENAME>
+                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${gst.toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+              </STATEWISEDETAILS.LIST>
+            </GSTDETAILS.LIST>
+          </STOCKITEM>
+        </TALLYMESSAGE>`;
+      }).join('\n');
+      return `${unitXml}\n${grpXml}\n${itemXml}`;
+    }
+
+    function buildTallySalesVouchersXml(ordersList) {
+      return ordersList.map(o => {
+        const d = (state.dealers || []).find(x => x.id === o.dealerId || x.name === o.dealerName) || {};
+        const stName = inferTallyState(d.gstin, d.city);
+        const gstCode = String(d.gstin || '').trim().slice(0, 2);
+        const isInterState = gstCode ? (gstCode !== TALLY_COMPANY_STATE_CODE) : (stName !== 'Karnataka');
+        const rows = getOrderLineRows(o);
+        let taxableSum = 0, gstSum = 0;
+        const invXml = rows.map(r => {
+          const qty = Math.max(1, Number(r.qty) || 1);
+          const rate = Number(r.rate) || 0;
+          const gstPct = Number(r.gst ?? 18);
+          const taxable = Math.round(rate * qty * 100) / 100;
+          const gstAmt = Math.round(taxable * (gstPct / 100) * 100) / 100;
+          taxableSum += taxable;
+          gstSum += gstAmt;
+          return `            <ALLINVENTORYENTRIES.LIST>
+              <STOCKITEMNAME>${xmlEsc(r.name)}</STOCKITEMNAME>
+              <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+              <RATE>${rate.toFixed(2)}/Nos</RATE>
+              <AMOUNT>${taxable.toFixed(2)}</AMOUNT>
+              <ACTUALQTY>${qty} Nos</ACTUALQTY>
+              <BILLEDQTY>${qty} Nos</BILLEDQTY>
+              <ACCOUNTINGALLOCATIONS.LIST>
+                <LEDGERNAME>GST Sales</LEDGERNAME>
+                <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                <AMOUNT>${taxable.toFixed(2)}</AMOUNT>
+              </ACCOUNTINGALLOCATIONS.LIST>
+            </ALLINVENTORYENTRIES.LIST>`;
+        }).join('\n');
+        const grandTotal = Math.round((taxableSum + gstSum) * 100) / 100;
+        const tDate = toTallyDate(o.date);
+        const taxLedgersXml = isInterState
+          ? `            <LEDGERENTRIES.LIST><LEDGERNAME>IGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${gstSum.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`
+          : `            <LEDGERENTRIES.LIST><LEDGERNAME>CGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${(gstSum / 2).toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>
+            <LEDGERENTRIES.LIST><LEDGERNAME>SGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${(gstSum - Math.round((gstSum / 2) * 100) / 100).toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`;
+        const narr = [o.status, o.transporter ? `Transport: ${o.transporter}` : '', o.lr ? `LR: ${o.lr}` : '', o.paymentRef ? `UTR: ${o.paymentRef}` : ''].filter(Boolean).join(' | ');
+        return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <VOUCHER VCHTYPE="Sales" ACTION="Create" OBJVIEW="Invoice Voucher View">
+            <DATE>${tDate}</DATE>
+            <EFFECTIVEDATE>${tDate}</EFFECTIVEDATE>
+            <VOUCHERTYPENAME>Sales</VOUCHERTYPENAME>
+            <VOUCHERNUMBER>${xmlEsc(o.id)}</VOUCHERNUMBER>
+            <PARTYLEDGERNAME>${xmlEsc(o.dealerName)}</PARTYLEDGERNAME>
+            <PARTYNAME>${xmlEsc(o.dealerName)}</PARTYNAME>
+            <PARTYGSTIN>${xmlEsc(d.gstin || '')}</PARTYGSTIN>
+            <PLACEOFSUPPLY>${xmlEsc(stName)}</PLACEOFSUPPLY>
+            <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
+            <ISINVOICE>Yes</ISINVOICE>
+            <NARRATION>${xmlEsc(narr)}</NARRATION>
+            <LEDGERENTRIES.LIST>
+              <LEDGERNAME>${xmlEsc(o.dealerName)}</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+              <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
+              <AMOUNT>-${grandTotal.toFixed(2)}</AMOUNT>
+              <BILLALLOCATIONS.LIST>
+                <NAME>${xmlEsc(o.id)}</NAME>
+                <BILLTYPE>New Ref</BILLTYPE>
+                <AMOUNT>-${grandTotal.toFixed(2)}</AMOUNT>
+              </BILLALLOCATIONS.LIST>
+            </LEDGERENTRIES.LIST>
+${taxLedgersXml}
+${invXml}
+          </VOUCHER>
+        </TALLYMESSAGE>`;
+      }).join('\n');
+    }
+
+    function setTallyExchangeStatus(msg, isErr) {
+      const el = document.getElementById('tallyExchangeStatus');
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.className = 'p-2.5 rounded-lg border text-[11px] leading-snug ' + (isErr ? 'bg-rose-500/15 border-rose-500/35 text-rose-200' : 'bg-slate-900/80 border-emerald-500/30 text-emerald-200');
+      el.textContent = msg;
+    }
+
+    document.getElementById('btnExportTallyDealersXml')?.addEventListener('click', () => {
+      const xml = wrapTallyEnvelope('All Masters', buildTallyDealerLedgersXml());
+      downloadFile('vcontrol_tally_dealers_masters.xml', xml, 'application/xml');
+      setTallyExchangeStatus(`Exported ${(state.dealers || []).length} dealer ledger(s) to TallyPrime XML (Sundry Debtors).`);
+      showToast('Exported Dealers XML for TallyPrime!');
+    });
+
+    document.getElementById('btnExportTallyStockXml')?.addEventListener('click', () => {
+      const xml = wrapTallyEnvelope('All Masters', buildTallyStockItemsXml());
+      downloadFile('vcontrol_tally_stock_masters.xml', xml, 'application/xml');
+      setTallyExchangeStatus(`Exported ${(state.inventory || []).length} stock item(s) with HSN & GST% to TallyPrime XML.`);
+      showToast('Exported Stock Items XML for TallyPrime!');
+    });
+
+    document.getElementById('btnExportTallyVouchersXml')?.addEventListener('click', () => {
+      const approved = (state.orders || []).filter(o => o.status !== 'Pending');
+      if (!approved.length) return showToast('No approved/dispatched orders to export as vouchers yet.', 'error');
+      const xml = wrapTallyEnvelope('Vouchers', buildTallySalesVouchersXml(approved));
+      downloadFile('vcontrol_tally_sales_vouchers.xml', xml, 'application/xml');
+      setTallyExchangeStatus(`Exported ${approved.length} GST Sales voucher(s) (CGST/SGST & IGST) to TallyPrime XML.`);
+      showToast(`Exported ${approved.length} Sales Voucher(s) XML!`);
+    });
+
+    document.getElementById('btnExportTallyFullXml')?.addEventListener('click', () => {
+      const approved = (state.orders || []).filter(o => o.status !== 'Pending');
+      const combined = [buildTallyStockItemsXml(), buildTallyDealerLedgersXml(), approved.length ? buildTallySalesVouchersXml(approved) : ''].filter(Boolean).join('\n');
+      const xml = wrapTallyEnvelope('All Masters', combined);
+      downloadFile('vcontrol_tally_full_exchange.xml', xml, 'application/xml');
+      setTallyExchangeStatus(`Full TallyPrime XML ready: ${(state.dealers || []).length} ledgers, ${(state.inventory || []).length} stock items, ${approved.length} vouchers.`);
+      showToast('Exported Full TallyPrime XML Exchange!');
+    });
+
     document.getElementById('btnExportDealersCsv').addEventListener('click', () => {
-      const q = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const csv = 'name,proprietor,status,district,taluk,city,address,pincode,phone,gstin,transporter,assignedTo,limit,due,aging\n' +
         state.dealers.map(d => `${q(d.name)},${q(d.proprietor)},${q(getDealerStatus(d))},${q(d.district)},${q(d.taluk)},${q(d.city)},${q(d.address)},${q(d.pincode)},${q(d.phone)},${q(d.gstin)},${q(d.transporter)},${q(d.assignedTo)},${d.limit},${d.due},${d.aging}`).join('\n');
       downloadFile('vcontrol_dealers_tally.csv', csv, 'text/csv');
     });
 
     document.getElementById('btnExportInventoryCsv').addEventListener('click', () => {
-      const csv = 'code,name,category,cost,rate,stock,reorder\n' + state.inventory.map(i => `"${i.code}","${i.name}","${i.category}",${i.cost},${i.rate},${i.stock},${i.reorder}`).join('\n');
+      const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const csv = 'code,name,category,cost,rate,gstPct,stock,reorder,hsn\n' +
+        state.inventory.map(i => `${q(i.code)},${q(i.name)},${q(i.category)},${i.cost},${i.rate},${Number(i.gstPct ?? 18)},${i.stock},${i.reorder},${q(i.hsn || '')}`).join('\n');
       downloadFile('vcontrol_inventory.csv', csv, 'text/csv');
     });
 
     document.getElementById('btnExportToursCsv').addEventListener('click', () => {
+      const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const csv = 'id,date,employee,route,dealer,purpose,business_inr,km,expense_inr,followup,gps,status\n' +
-        (state.tourReports || []).map(t => `"${t.id}","${t.date}","${t.employee}","${t.route}","${t.dealerName}","${t.purpose}",${t.businessAmt},${t.km},${t.expense},"${t.followUp}","${t.gps}","${t.status}"`).join('\n');
+        (state.tourReports || []).map(t => `${q(t.id)},${q(t.date)},${q(t.employee)},${q(t.route)},${q(t.dealerName)},${q(t.purpose)},${t.businessAmt},${t.km},${t.expense},${q(t.followUp)},${q(t.gps)},${q(t.status)}`).join('\n');
       downloadFile('vcontrol_tour_reports.csv', csv, 'text/csv');
     });
 
     document.getElementById('btnExportServiceCsv').addEventListener('click', () => {
-      const csv = 'id,date,otp,dealer,product,issue,status\n' + state.serviceTickets.map(t => `"${t.id}","${t.openedDate}","${t.otpUsed}","${t.dealerName}","${t.product}","${t.issue}","${t.status}"`).join('\n');
+      const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const csv = 'id,date,otp,dealer,product,issue,status\n' +
+        state.serviceTickets.map(t => `${q(t.id)},${q(t.openedDate)},${q(t.otpUsed)},${q(t.dealerName)},${q(t.product)},${q(t.issue)},${q(t.status)}`).join('\n');
       downloadFile('vcontrol_service_tickets.csv', csv, 'text/csv');
     });
 
@@ -10793,17 +11283,158 @@ Info: ${ex.url}`);
       downloadFile('vcontrol_electric_backup.json', JSON.stringify(state, null, 2), 'application/json');
     });
 
+    function parseTallyNumber(raw) {
+      const m = String(raw || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+      return m ? Number(m[0]) : 0;
+    }
+
+    function importTallyXml(xmlText) {
+      const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      if (doc.querySelector('parsererror')) {
+        setTallyExchangeStatus('Invalid XML file — check that it is a valid TallyPrime export (.xml).', true);
+        return showToast('Invalid TallyPrime XML file.', 'error');
+      }
+      const tagText = (el, tag) => (el.getElementsByTagName(tag)[0]?.textContent || '').trim();
+      let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, vAdded = 0;
+
+      // 1) Import Sundry Debtor Ledgers -> state.dealers
+      Array.from(doc.getElementsByTagName('LEDGER')).forEach(el => {
+        const name = (el.getAttribute('NAME') || tagText(el, 'NAME')).trim();
+        if (!name) return;
+        const parent = tagText(el, 'PARENT').toLowerCase();
+        const gstin = tagText(el, 'PARTYGSTIN').toUpperCase();
+        const phone = normPhone10(tagText(el, 'LEDGERMOBILE') || tagText(el, 'LEDGERPHONE'));
+        if (parent && !parent.includes('debtor') && !parent.includes('dealer') && !gstin && !phone) return;
+        const addrNodes = Array.from(el.getElementsByTagName('ADDRESS')).map(a => a.textContent.trim()).filter(Boolean);
+        const city = tagText(el, 'LEDSTATENAME') || addrNodes[addrNodes.length - 1] || 'Kalaburagi';
+        const pincode = tagText(el, 'PINCODE');
+        const proprietor = tagText(el, 'LEDGERCONTACT');
+        const limit = Math.abs(parseTallyNumber(tagText(el, 'CREDITLIMIT')));
+        const rawBal = parseTallyNumber(tagText(el, 'CLOSINGBALANCE') || tagText(el, 'OPENINGBALANCE'));
+        const due = rawBal < 0 ? Math.abs(rawBal) : 0;
+        const ex = (state.dealers || []).find(d => d.name.toLowerCase() === name.toLowerCase() || (gstin && d.gstin && d.gstin.toUpperCase() === gstin));
+        if (ex) {
+          if (gstin) ex.gstin = gstin;
+          if (phone) ex.phone = phone;
+          if (proprietor) ex.proprietor = proprietor;
+          if (addrNodes.length) ex.address = addrNodes.join(', ');
+          if (pincode) ex.pincode = pincode;
+          if (limit > 0) ex.limit = limit;
+          if (rawBal !== 0) ex.due = Math.round(due);
+          dUpdated++;
+        } else {
+          state.dealers.unshift({
+            id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
+            name, proprietor, city, address: addrNodes.join(', '), pincode, phone, gstin,
+            transporter: '', assignedTo: 'Suresh', limit: limit || 100000, due: Math.round(due), aging: 0,
+            pin: String(6001 + state.dealers.length), discountPct: 0
+          });
+          dAdded++;
+        }
+      });
+
+      // 2) Import Stock Items -> state.inventory
+      Array.from(doc.getElementsByTagName('STOCKITEM')).forEach(el => {
+        const nameNodes = Array.from(el.getElementsByTagName('NAME')).map(n => n.textContent.trim()).filter(Boolean);
+        const name = (el.getAttribute('NAME') || nameNodes[0] || '').trim();
+        if (!name) return;
+        const code = (nameNodes[1] || el.getAttribute('CODE') || ('VC-' + Math.random().toString(36).slice(2, 6).toUpperCase())).toUpperCase();
+        const category = tagText(el, 'PARENT') || 'General';
+        const hsn = tagText(el, 'HSNCODE').toUpperCase();
+        const stock = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'CLOSINGBALANCE') || tagText(el, 'OPENINGBALANCE')))));
+        const cost = Math.max(0, parseTallyNumber(tagText(el, 'CLOSINGRATE') || tagText(el, 'OPENINGRATE')));
+        const reorder = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'REORDERLEVEL')))));
+        const igstEl = Array.from(el.getElementsByTagName('RATEDETAILS.LIST')).find(r => tagText(r, 'GSTRATEDUTYHEAD').toLowerCase().includes('integrated'));
+        const gstPct = igstEl ? parseTallyNumber(tagText(igstEl, 'GSTRATE')) : 18;
+        const narr = tagText(el, 'NARRATION');
+        const rateMatch = narr.match(/DealerRate:\s*([0-9.]+)/i);
+        const rate = rateMatch ? Number(rateMatch[1]) : Math.round(cost * 1.35);
+        const ex = (state.inventory || []).find(s => s.name.toLowerCase() === name.toLowerCase() || s.code.toLowerCase() === code.toLowerCase());
+        if (ex) {
+          if (category && category !== 'Primary') ex.category = category;
+          if (hsn) ex.hsn = hsn;
+          if (stock > 0) ex.stock = stock;
+          if (cost > 0) ex.cost = cost;
+          if (rateMatch && rate > 0) ex.rate = rate;
+          if (reorder > 0) ex.reorder = reorder;
+          if (igstEl) ex.gstPct = gstPct;
+          sUpdated++;
+        } else {
+          state.inventory.push({
+            id: 's' + Date.now() + Math.random().toString(36).slice(2, 5),
+            code, name, category: category === 'Primary' ? 'General' : category,
+            hsn, cost, rate, gstPct: gstPct || 18, stock, reorder: reorder || 10
+          });
+          sAdded++;
+        }
+      });
+
+      // 3) Import Sales Vouchers -> state.orders
+      Array.from(doc.getElementsByTagName('VOUCHER')).forEach(el => {
+        const vType = (el.getAttribute('VCHTYPE') || tagText(el, 'VOUCHERTYPENAME')).toLowerCase();
+        if (!vType.includes('sales')) return;
+        const vNo = tagText(el, 'VOUCHERNUMBER') || ('TLY-' + Date.now().toString().slice(-5));
+        if ((state.orders || []).some(o => String(o.id).toLowerCase() === vNo.toLowerCase())) return;
+        const party = tagText(el, 'PARTYLEDGERNAME') || tagText(el, 'PARTYNAME') || 'Imported Dealer';
+        const dObj = (state.dealers || []).find(d => d.name.toLowerCase() === party.toLowerCase());
+        const invNodes = Array.from(el.getElementsByTagName('ALLINVENTORYENTRIES.LIST'));
+        const items = invNodes.map(n => {
+          const nm = tagText(n, 'STOCKITEMNAME');
+          const qty = Math.max(1, Math.round(Math.abs(parseTallyNumber(tagText(n, 'BILLEDQTY') || tagText(n, 'ACTUALQTY')))) || 1);
+          const amt = Math.abs(parseTallyNumber(tagText(n, 'AMOUNT')));
+          const rate = Math.abs(parseTallyNumber(tagText(n, 'RATE'))) || (qty ? amt / qty : 0);
+          const sku = (state.inventory || []).find(s => s.name.toLowerCase() === nm.toLowerCase());
+          return { skuId: sku ? sku.id : '', skuName: nm || 'Item', qty, rate, gstPct: sku ? Number(sku.gstPct ?? 18) : 18 };
+        }).filter(it => it.skuName);
+        const totalQty = items.reduce((s, it) => s + it.qty, 0) || 1;
+        const partyEntry = Array.from(el.getElementsByTagName('LEDGERENTRIES.LIST')).find(l => tagText(l, 'LEDGERNAME').toLowerCase() === party.toLowerCase());
+        const grandTotal = Math.round(Math.abs(parseTallyNumber(partyEntry ? tagText(partyEntry, 'AMOUNT') : '')) || items.reduce((s, it) => s + it.rate * it.qty * (1 + it.gstPct / 100), 0));
+        state.orders.unshift({
+          id: vNo,
+          date: fromTallyDate(tagText(el, 'DATE')),
+          dealerId: dObj ? dObj.id : '',
+          dealerName: party,
+          skuId: items[0]?.skuId || '',
+          skuName: items.length > 1 ? items.map(x => `${x.skuName} ×${x.qty}`).join(', ') : (items[0]?.skuName || 'Tally Sales Item'),
+          items, qty: totalQty, total: grandTotal, status: 'Delivered',
+          transporter: 'Tally Import', lr: '', cartons: Math.max(1, Math.ceil(totalQty / 5)), creditFlag: false
+        });
+        vAdded++;
+      });
+
+      const total = dAdded + dUpdated + sAdded + sUpdated + vAdded;
+      if (total > 0) {
+        saveState();
+        renderNavAndMain();
+        const summary = `TallyPrime XML Sync: Dealers (+${dAdded} new, ${dUpdated} upd) · Stock (+${sAdded} new, ${sUpdated} upd) · Sales Vouchers (+${vAdded} new).`;
+        setTallyExchangeStatus(summary);
+        showToast(summary);
+      } else {
+        setTallyExchangeStatus('XML parsed, but no new Ledgers, Stock Items, or Sales Vouchers were found.', true);
+        showToast('No matching Tally XML records found.', 'error');
+      }
+    }
+
     document.getElementById('fileImportInput').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
+      const fname = f.name.toLowerCase();
       const r = new FileReader();
       r.onload = () => {
         try {
-          const text = String(r.result || '');
-          if (f.name.endsWith('.json')) {
+          const text = String(r.result || '').replace(/^\uFEFF/, '');
+          if (fname.endsWith('.xml')) {
+            importTallyXml(text);
+            return;
+          }
+          if (fname.endsWith('.json')) {
             const p = JSON.parse(text);
-            if (Array.isArray(p.dealers)) { state = p; saveState(); closeModal('settingsModal'); renderNavAndMain(); showToast('Backup restored.'); return; }
-          } else if (f.name.toLowerCase().endsWith('.csv')) {
+            if (Array.isArray(p.dealers)) {
+              state = p; saveState(); closeModal('settingsModal'); renderNavAndMain();
+              showToast('JSON backup restored.');
+              return;
+            }
+          } else if (fname.endsWith('.csv')) {
             const parseCsvLine = (row) => {
               const out = []; let cur = ''; let inQ = false;
               for (let i = 0; i < row.length; i++) {
@@ -10818,65 +11449,127 @@ Info: ${ex.url}`);
             };
             const rawLines = text.trim().split(/\r?\n/).filter(Boolean);
             if (rawLines.length < 2) return showToast('CSV has no data rows.', 'error');
-            const headers = parseCsvLine(rawLines[0]).map(h => h.toLowerCase());
+            const headers = parseCsvLine(rawLines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+            const findCol = (aliases, fallback) => {
+              for (const a of aliases) {
+                const idx = headers.indexOf(a);
+                if (idx !== -1) return idx;
+              }
+              for (const a of aliases) {
+                const idx = headers.findIndex(h => h.includes(a));
+                if (idx !== -1) return idx;
+              }
+              return fallback;
+            };
+            const getCell = (row, aliases, fallback) => {
+              const idx = findCol(aliases, fallback);
+              return idx >= 0 && idx < row.length ? row[idx] : '';
+            };
             const isInventoryCsv = headers.some(h => h.includes('sku') || h.includes('code') || h.includes('stock') || h.includes('item'));
             const rows = rawLines.slice(1).map(parseCsvLine);
             let updated = 0, added = 0;
 
             if (isInventoryCsv) {
               rows.forEach(c => {
-                if (!c[0] && !c[1]) return;
-                const code = c[0] || ('VC-' + Math.floor(100 + Math.random() * 900));
-                const name = c[1] || code;
-                const existing = (state.inventory || []).find(s => s.code.toLowerCase() === code.toLowerCase() || s.name.toLowerCase() === name.toLowerCase());
-                if (existing) {
-                  if (c[2]) existing.category = c[2];
-                  if (c[3] !== undefined && c[3] !== '') existing.cost = Number(c[3]) || existing.cost;
-                  if (c[4] !== undefined && c[4] !== '') existing.rate = Number(c[4]) || existing.rate;
-                  if (c[5] !== undefined && c[5] !== '') existing.gstPct = Number(c[5]) ?? existing.gstPct;
-                  if (c[6] !== undefined && c[6] !== '') existing.stock = Number(c[6]) ?? existing.stock;
+                const code = (getCell(c, ['code', 'sku', 'itemcode'], 0) || '').toUpperCase();
+                const name = getCell(c, ['name', 'itemname', 'product', 'stockitem'], 1) || code;
+                if (!code && !name) return;
+                const finalCode = code || ('VC-' + Math.floor(100 + Math.random() * 900));
+                const category = getCell(c, ['category', 'group', 'parent'], 2);
+                const costRaw = getCell(c, ['cost', 'purchasecost', 'openingrate'], 3);
+                const rateRaw = getCell(c, ['rate', 'dealerrate', 'sellingprice'], 4);
+                const gstRaw = getCell(c, ['gstpct', 'gst', 'tax'], -1);
+                const stockRaw = getCell(c, ['stock', 'qty', 'closingbalance', 'openingbalance'], 5);
+                const reorderRaw = getCell(c, ['reorder', 'reorderlevel', 'min'], 6);
+                const hsn = (getCell(c, ['hsn', 'hsncode'], -1) || '').toUpperCase();
+                const ex = (state.inventory || []).find(s => s.code.toLowerCase() === finalCode.toLowerCase() || s.name.toLowerCase() === name.toLowerCase());
+                if (ex) {
+                  if (category) ex.category = category;
+                  if (costRaw !== '') ex.cost = Number(costRaw) || ex.cost;
+                  if (rateRaw !== '') ex.rate = Number(rateRaw) || ex.rate;
+                  if (gstRaw !== '') ex.gstPct = Math.max(0, Math.min(100, Number(gstRaw)));
+                  if (stockRaw !== '') ex.stock = Math.max(0, Math.round(parseTallyNumber(stockRaw)));
+                  if (reorderRaw !== '') ex.reorder = Math.max(0, Math.round(parseTallyNumber(reorderRaw)));
+                  if (hsn) ex.hsn = hsn;
                   updated++;
                 } else {
                   state.inventory.push({
                     id: 'sku' + Date.now() + Math.random().toString(36).slice(2, 5),
-                    code, name, category: c[2] || 'General',
-                    cost: Number(c[3]) || 0, rate: Number(c[4]) || 0,
-                    gstPct: c[5] !== undefined && c[5] !== '' ? Number(c[5]) : 18,
-                    stock: Number(c[6]) || 0, reorder: Number(c[7]) || 10
+                    code: finalCode, name, category: category || 'General', hsn,
+                    cost: Number(costRaw) || 0, rate: Number(rateRaw) || 0,
+                    gstPct: gstRaw !== '' ? Math.max(0, Math.min(100, Number(gstRaw))) : 18,
+                    stock: Math.max(0, Math.round(parseTallyNumber(stockRaw))),
+                    reorder: reorderRaw !== '' ? Math.max(0, Math.round(parseTallyNumber(reorderRaw))) : 10
                   });
                   added++;
                 }
               });
-              if (updated + added > 0) { saveState(); closeModal('settingsModal'); renderNavAndMain(); showToast(`Tally Stock Sync: ${updated} updated, ${added} added!`); return; }
+              if (updated + added > 0) {
+                saveState(); renderNavAndMain();
+                const msg = `Tally Stock CSV Sync: ${updated} updated, ${added} added!`;
+                setTallyExchangeStatus(msg); showToast(msg); return;
+              }
             } else {
               rows.forEach(c => {
-                if (!c[0]) return;
-                const existing = (state.dealers || []).find(d => d.name.toLowerCase() === c[0].toLowerCase());
-                if (existing) {
-                  if (c[1]) existing.proprietor = c[1];
-                  if (c[2]) existing.city = c[2];
-                  if (c[3]) existing.phone = c[3];
-                  if (c[4]) existing.gstin = c[4];
-                  if (c[7] !== undefined && c[7] !== '') existing.limit = Number(c[7]) || existing.limit;
-                  if (c[8] !== undefined && c[8] !== '') existing.due = Number(c[8]) ?? existing.due;
-                  if (c[9] !== undefined && c[9] !== '') existing.aging = Number(c[9]) ?? existing.aging;
+                const name = getCell(c, ['name', 'partyname', 'ledgername', 'dealer'], 0);
+                if (!name) return;
+                const proprietor = getCell(c, ['proprietor', 'contact', 'owner'], 1);
+                const status = getCell(c, ['status'], -1);
+                const district = getCell(c, ['district'], -1);
+                const taluk = getCell(c, ['taluk'], -1);
+                const city = getCell(c, ['city', 'town', 'state'], 2);
+                const address = getCell(c, ['address'], -1);
+                const pincode = getCell(c, ['pincode', 'pin'], -1);
+                const phone = getCell(c, ['phone', 'mobile'], 3);
+                const gstin = getCell(c, ['gstin', 'gst'], 4).toUpperCase();
+                const transporter = getCell(c, ['transporter'], 5);
+                const assignedTo = getCell(c, ['assignedto', 'salesman', 'executive'], 6);
+                const limitRaw = getCell(c, ['limit', 'creditlimit'], 7);
+                const dueRaw = getCell(c, ['due', 'closingbalance', 'balance', 'openingbalance'], 8);
+                const agingRaw = getCell(c, ['aging', 'days'], 9);
+                const ex = (state.dealers || []).find(d => d.name.toLowerCase() === name.toLowerCase());
+                if (ex) {
+                  if (proprietor) ex.proprietor = proprietor;
+                  if (status) ex.status = status;
+                  if (district) ex.district = district;
+                  if (taluk) ex.taluk = taluk;
+                  if (city) ex.city = city;
+                  if (address) ex.address = address;
+                  if (pincode) ex.pincode = pincode;
+                  if (phone) ex.phone = phone;
+                  if (gstin) ex.gstin = gstin;
+                  if (transporter) ex.transporter = transporter;
+                  if (assignedTo) ex.assignedTo = assignedTo;
+                  if (limitRaw !== '') ex.limit = Math.abs(parseTallyNumber(limitRaw)) || ex.limit;
+                  if (dueRaw !== '') ex.due = Math.abs(Math.round(parseTallyNumber(dueRaw)));
+                  if (agingRaw !== '') ex.aging = Math.max(0, Math.round(parseTallyNumber(agingRaw)));
                   updated++;
                 } else {
                   state.dealers.unshift({
                     id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
-                    name: c[0], proprietor: c[1] || '', city: c[2] || '', phone: c[3] || '',
-                    gstin: c[4] || '', transporter: c[5] || '', assignedTo: c[6] || 'Suresh',
-                    limit: Number(c[7]) || 100000, due: Number(c[8]) || 0, aging: Number(c[9]) || 0,
+                    name, proprietor, status: status || undefined, district, taluk, city, address, pincode,
+                    phone, gstin, transporter, assignedTo: assignedTo || 'Suresh',
+                    limit: limitRaw !== '' ? Math.abs(parseTallyNumber(limitRaw)) : 100000,
+                    due: dueRaw !== '' ? Math.abs(Math.round(parseTallyNumber(dueRaw))) : 0,
+                    aging: agingRaw !== '' ? Math.max(0, Math.round(parseTallyNumber(agingRaw))) : 0,
                     pin: String(6001 + state.dealers.length), discountPct: 0
                   });
                   added++;
                 }
               });
-              if (updated + added > 0) { saveState(); closeModal('settingsModal'); renderNavAndMain(); showToast(`Tally Dealer Sync: ${updated} updated, ${added} added!`); return; }
+              if (updated + added > 0) {
+                saveState(); renderNavAndMain();
+                const msg = `Tally Dealer CSV Sync: ${updated} updated, ${added} added!`;
+                setTallyExchangeStatus(msg); showToast(msg); return;
+              }
             }
           }
+          setTallyExchangeStatus('Unsupported or empty file. Please upload a TallyPrime .xml, .csv, or .json backup.', true);
           showToast('Invalid file format.', 'error');
-        } catch (err) { showToast('Import failed.', 'error'); }
+        } catch (err) {
+          setTallyExchangeStatus('Import failed: ' + (err?.message || 'parse error'), true);
+          showToast('Import failed.', 'error');
+        }
       };
       r.readAsText(f); e.target.value = '';
     });
