@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.89" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.89" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.90" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.90" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -107,6 +107,7 @@
     html.theme-parchment .bg-slate-900\/90,
     html.theme-parchment .bg-slate-900\/85,
     html.theme-parchment .bg-slate-900\/80,
+    html.theme-parchment .bg-slate-900\/75,
     html.theme-parchment .bg-slate-900\/70,
     html.theme-parchment .bg-slate-900\/60,
     html.theme-parchment .bg-slate-900\/50 {
@@ -201,7 +202,8 @@
       border-color: rgba(180, 83, 9, 0.34) !important;
     }
     html.theme-parchment .text-emerald-400,
-    html.theme-parchment .text-emerald-300 {
+    html.theme-parchment .text-emerald-300,
+    html.theme-parchment .text-emerald-200 {
       color: #0E6B4D !important;
     }
     html.theme-parchment .bg-emerald-500\/15,
@@ -210,7 +212,8 @@
       background-color: rgba(14, 107, 77, 0.10) !important;
     }
     html.theme-parchment .text-sky-400,
-    html.theme-parchment .text-sky-300 {
+    html.theme-parchment .text-sky-300,
+    html.theme-parchment .text-sky-200 {
       color: #1B5A87 !important;
     }
     html.theme-parchment .bg-sky-500\/20,
@@ -219,7 +222,8 @@
       background-color: rgba(27, 90, 135, 0.10) !important;
     }
     html.theme-parchment .text-rose-400,
-    html.theme-parchment .text-rose-300 {
+    html.theme-parchment .text-rose-300,
+    html.theme-parchment .text-rose-200 {
       color: #B22234 !important;
     }
     html.theme-parchment .bg-rose-500\/20,
@@ -516,6 +520,176 @@
     #themePickerModal:not(.hidden) > div,
     #bulkAssignModal:not(.hidden) > div {
       animation: vcModalSpring 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* High-contrast theme-aware styling for Link Dealers button & #bulkAssignModal (v2.90) */
+    .btn-open-bulk-assign {
+      background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(125, 211, 252, 0.45) !important;
+      box-shadow: 0 4px 12px -4px rgba(2, 132, 199, 0.45);
+    }
+    .btn-open-bulk-assign:hover {
+      background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%) !important;
+    }
+    .btn-open-bulk-assign *,
+    .btn-open-bulk-assign svg {
+      color: #FFFFFF !important;
+      stroke: currentColor !important;
+    }
+
+    /* Dark themes (Obsidian Glass / Dark Obsidian) */
+    #bulkAssignModal .vc-bulk-bar,
+    #bulkAssignModal .vc-bulk-footer {
+      background: rgba(8, 13, 24, 0.72) !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+    }
+    #bulkAssignModal .vc-bulk-row {
+      background: rgba(15, 23, 42, 0.76) !important;
+      border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    }
+    #bulkAssignModal .vc-bulk-row:hover {
+      background: rgba(30, 41, 59, 0.88) !important;
+      border-color: rgba(125, 211, 252, 0.45) !important;
+    }
+    #bulkAssignModal .vc-bulk-row.is-checked {
+      background: rgba(245, 158, 11, 0.16) !important;
+      border-color: rgba(251, 191, 36, 0.78) !important;
+    }
+    #bulkAssignModal .vc-bulk-name { color: #F8FAFC !important; }
+    #bulkAssignModal .vc-bulk-meta { color: #94A3B8 !important; }
+    #bulkAssignModal .vc-bulk-badge-mine {
+      background: rgba(16, 185, 129, 0.18) !important;
+      color: #6EE7B7 !important;
+      border: 1px solid rgba(52, 211, 153, 0.42) !important;
+    }
+    #bulkAssignModal .vc-bulk-badge-other {
+      background: rgba(56, 189, 248, 0.16) !important;
+      color: #7DD3FC !important;
+      border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    }
+    #bulkAssignModal .vc-bulk-badge-none {
+      background: rgba(245, 158, 11, 0.16) !important;
+      color: #FCD34D !important;
+      border: 1px solid rgba(251, 191, 36, 0.40) !important;
+    }
+    #bulkAssignModal .vc-bulk-badge-st {
+      background: rgba(100, 116, 139, 0.28) !important;
+      color: #CBD5E1 !important;
+    }
+    #bulkAssignModal .btn-bulk-flt {
+      background: rgba(15, 23, 42, 0.85) !important;
+      color: #CBD5E1 !important;
+      border-color: rgba(148, 163, 184, 0.28) !important;
+    }
+    #bulkAssignModal .btn-bulk-flt.is-active {
+      background: #0284C7 !important;
+      color: #FFFFFF !important;
+      border-color: #38BDF8 !important;
+    }
+    #bulkAssignModal #btnBulkSelectVisible {
+      background: rgba(14, 165, 233, 0.20) !important;
+      color: #7DD3FC !important;
+      border-color: rgba(56, 189, 248, 0.45) !important;
+    }
+    #bulkAssignModal #btnBulkClearSel {
+      background: rgba(51, 65, 85, 0.72) !important;
+      color: #E2E8F0 !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+    }
+    #bulkAssignModal #bulkAssignStatsText { color: #CBD5E1 !important; }
+    #bulkAssignModal #bulkAssignSelectedText { color: #FBBF24 !important; }
+
+    /* Light themes (Pearl Glass, Field Sunlight, Parchment, Agri-Mint, Solar Apricot, Ivory Porcelain, Exec Compact) */
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-bar,
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-footer {
+      background: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-list {
+      background: #F8FAFC !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row {
+      background: #FFFFFF !important;
+      border: 1px solid #CBD5E1 !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row:hover {
+      background: #F0F9FF !important;
+      border-color: #0284C7 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row.is-checked {
+      background: #FFFBEB !important;
+      border-color: #D97706 !important;
+      box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.25);
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-name {
+      color: #0F172A !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-meta {
+      color: #475569 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-mine {
+      background: #DCFCE7 !important;
+      color: #166534 !important;
+      border: 1px solid #86EFAC !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-other {
+      background: #E0F2FE !important;
+      color: #075985 !important;
+      border: 1px solid #7DD3FC !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-none {
+      background: #FEF3C7 !important;
+      color: #92400E !important;
+      border: 1px solid #FCD34D !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-st {
+      background: #E2E8F0 !important;
+      color: #334155 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt {
+      background: #FFFFFF !important;
+      color: #334155 !important;
+      border-color: #CBD5E1 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt:hover {
+      background: #E2E8F0 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt.is-active {
+      background: #0369A1 !important;
+      color: #FFFFFF !important;
+      border-color: #0369A1 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkSelectVisible {
+      background: #E0F2FE !important;
+      color: #0369A1 !important;
+      border-color: #7DD3FC !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkClearSel {
+      background: #E2E8F0 !important;
+      color: #334155 !important;
+      border-color: #CBD5E1 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignStatsText {
+      color: #334155 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignSelectedText {
+      color: #B45309 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignEmpSelect {
+      background: #FFFFFF !important;
+      color: #075985 !important;
+      border-color: #0284C7 !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkApplyAssign {
+      background: linear-gradient(135deg, #B45309 0%, #92400E 100%) !important;
+      color: #FFFFFF !important;
+    }
+    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkUnlinkSelected {
+      background: #FEE2E2 !important;
+      color: #B91C1C !important;
+      border-color: #FCA5A5 !important;
     }
 
     /* Option A: Layered 3D depth & 1px specular top-edge light-catch */
@@ -839,7 +1013,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.89</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.90</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -918,7 +1092,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.89</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.90</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -1289,17 +1463,17 @@
         <div id="bulkAssignFilterPills" class="flex flex-wrap items-center gap-1.5"></div>
       </div>
 
-      <div class="px-4 sm:px-5 py-2 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
-        <span id="bulkAssignStatsText" class="text-slate-300 font-medium"></span>
-        <span id="bulkAssignSelectedText" class="text-amber-300 font-bold"></span>
+      <div class="vc-bulk-bar px-4 sm:px-5 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+        <span id="bulkAssignStatsText" class="font-medium"></span>
+        <span id="bulkAssignSelectedText" class="font-bold"></span>
       </div>
 
-      <div id="bulkAssignDealerList" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-1.5 min-h-[200px]"></div>
+      <div id="bulkAssignDealerList" class="vc-bulk-list flex-1 overflow-y-auto p-3 sm:p-4 space-y-1.5 min-h-[200px]"></div>
 
-      <div class="p-3.5 sm:p-4 border-t border-slate-800 bg-slate-950/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="vc-bulk-footer p-3.5 sm:p-4 border-t flex flex-wrap items-center justify-between gap-2 shrink-0">
         <button id="btnBulkUnlinkSelected" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">Unlink Selected</button>
         <div class="flex items-center gap-2 ml-auto">
-          <button data-close-modal="bulkAssignModal" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Cancel</button>
+          <button data-close-modal="bulkAssignModal" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Cancel</button>
           <button id="btnBulkApplyAssign" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 disabled:opacity-45 disabled:cursor-not-allowed transition">Link Selected</button>
         </div>
       </div>
@@ -3591,7 +3765,7 @@
               <option value="hi" ${reminderLang === 'hi' ? 'selected' : ''}>WhatsApp: हिन्दी</option>
               <option value="mr" ${reminderLang === 'mr' ? 'selected' : ''}>WhatsApp: मराठी</option>
             </select>
-            ${isOwner ? '<button type="button" class="btn-open-bulk-assign inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40"><i data-lucide="link-2" class="w-4 h-4"></i> Link Dealers</button>' : ''}
+            ${isOwner ? '<button type="button" class="btn-open-bulk-assign inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-bold transition"><i data-lucide="link-2" class="w-4 h-4"></i> Link Dealers</button>' : ''}
             ${isOwner ? '<button type="button" class="btn-open-dealer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="user-plus" class="w-4 h-4"></i> Add Dealer</button>' : ''}
             ${isSales ? '<button type="button" class="btn-open-apply-dealer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="user-plus" class="w-4 h-4"></i> Propose New Dealer</button>' : ''}
           </div>
@@ -5543,7 +5717,7 @@
                       </button>
                       ${u.role === 'sales' ? (() => {
                         const cnt = (state.dealers || []).filter(d => String(d.assignedTo || '').toLowerCase() === String(u.name || '').toLowerCase()).length;
-                        return `<button type="button" data-assign-emp="${esc(u.name)}" class="btn-open-bulk-assign inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/35"><i data-lucide="link-2" class="w-3.5 h-3.5"></i> Link Dealers (${cnt})</button>`;
+                        return `<button type="button" data-assign-emp="${esc(u.name)}" class="btn-open-bulk-assign inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition"><i data-lucide="link-2" class="w-3.5 h-3.5"></i> Link Dealers (${cnt})</button>`;
                       })() : ''}
                     </div>
                     <button type="button" data-emp-uid="${esc(u.id)}" class="btn-save-emp px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Employee Changes</button>
@@ -8613,9 +8787,6 @@
       const applyBtn = document.getElementById('btnBulkApplyAssign');
       const unlinkBtn = document.getElementById('btnBulkUnlinkSelected');
 
-      const pillCls = (act) => act
-        ? 'bg-sky-500 text-slate-950 border-sky-400 font-bold'
-        : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800 font-semibold';
       if (pillsEl) {
         const defs = [
           ['all', `All (${data.all.length})`],
@@ -8626,7 +8797,7 @@
           ['passive', `Passive (${data.passiveCount})`]
         ];
         pillsEl.innerHTML = defs.map(([k, lbl]) =>
-          `<button type="button" data-bulk-flt="${k}" class="btn-bulk-flt px-2.5 py-1 rounded-full text-[11px] border transition ${pillCls(bulkAssignState.filter === k)}">${esc(lbl)}</button>`
+          `<button type="button" data-bulk-flt="${k}" class="btn-bulk-flt px-2.5 py-1 rounded-full text-[11px] border font-semibold transition ${bulkAssignState.filter === k ? 'is-active font-bold' : ''}">${esc(lbl)}</button>`
         ).join('');
       }
 
@@ -8650,7 +8821,7 @@
 
       if (listEl) {
         if (!data.visible.length) {
-          listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-700 rounded-xl">No dealers match this filter. Try clearing the search or choosing All Districts.</div>`;
+          listEl.innerHTML = `<div class="vc-bulk-meta p-6 text-center text-xs border border-dashed border-slate-500/40 rounded-xl">No dealers match this filter. Try clearing the search or choosing All Districts.</div>`;
         } else {
           listEl.innerHTML = data.visible.map(d => {
             const checked = selIds.has(d.id);
@@ -8658,18 +8829,19 @@
             const isMine = curExec.toLowerCase() === targetLow;
             const st = getDealerStatus(d);
             const loc = [d.city, d.district && d.district !== d.city ? d.district : '', d.taluk || ''].filter(Boolean).slice(0, 2).join(' · ');
+            const badgeCls = isMine ? 'vc-bulk-badge-mine' : (curExec ? 'vc-bulk-badge-other' : 'vc-bulk-badge-none');
             return `
-              <label class="flex items-start gap-3 p-2.5 sm:p-3 rounded-xl border cursor-pointer transition ${checked ? 'bg-amber-500/10 border-amber-400/60' : 'bg-slate-900/75 border-slate-800 hover:border-slate-600'}">
-                <input type="checkbox" class="bulk-dealer-cb mt-0.5 w-4 h-4 accent-amber-400 shrink-0" data-bulk-did="${esc(d.id)}" ${checked ? 'checked' : ''} />
+              <label class="vc-bulk-row flex items-start gap-3 p-2.5 sm:p-3 rounded-xl cursor-pointer transition ${checked ? 'is-checked' : ''}">
+                <input type="checkbox" class="bulk-dealer-cb mt-0.5 w-4 h-4 accent-amber-500 shrink-0" data-bulk-did="${esc(d.id)}" ${checked ? 'checked' : ''} />
                 <div class="flex-1 min-w-0">
                   <div class="flex flex-wrap items-center justify-between gap-1.5">
-                    <span class="text-xs sm:text-sm font-bold text-white leading-snug">${esc(d.name)}</span>
-                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${isMine ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : curExec ? 'bg-slate-800 text-sky-300 border border-slate-700' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${isMine ? '✓ ' + esc(curExec) : (curExec ? esc(curExec) : 'Unassigned')}</span>
+                    <span class="vc-bulk-name text-xs sm:text-sm font-bold leading-snug">${esc(d.name)}</span>
+                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${isMine ? '✓ ' + esc(curExec) : (curExec ? esc(curExec) : 'Unassigned')}</span>
                   </div>
-                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-slate-400">
+                  <div class="vc-bulk-meta flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px]">
                     ${loc ? `<span>${esc(loc)}</span>` : ''}
                     ${d.phone ? `<span>· ${esc(d.phone)}</span>` : ''}
-                    ${st !== 'active' ? `<span class="px-1.5 py-0 rounded text-[9px] font-bold uppercase bg-slate-800 text-slate-300">${esc(st)}</span>` : ''}
+                    ${st !== 'active' ? `<span class="vc-bulk-badge-st px-1.5 py-0 rounded text-[9px] font-bold uppercase">${esc(st)}</span>` : ''}
                   </div>
                 </div>
               </label>
