@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.87" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.87" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.88" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.88" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -838,7 +838,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.87</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.88</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -917,8 +917,9 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.87</span></h3>
-          <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff &amp; Dealers: Mobile + PIN</p>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.88</span></h3>
+          <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
+          <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -1605,6 +1606,10 @@
             <input id="setUpi" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
         </div>
+        <label id="dealerLoginToggleWrap" class="hidden flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-900/90 border border-amber-500/35 cursor-pointer">
+          <input id="setDealerLoginEnabled" type="checkbox" class="mt-0.5 accent-amber-400" />
+          <span class="text-xs text-slate-200 leading-snug"><strong>Allow Dealer Portal Login</strong><br /><span class="text-[11px] text-slate-400">When unchecked, all dealer logins are paused while Director, Accounts, Sales &amp; Service logins remain active.</span></span>
+        </label>
         <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Contact Settings</button>
       </form>
 
@@ -1879,7 +1884,8 @@
         upiId: 'Q265239027@ybl',
         bankInfo: 'V-CONTROL ELECTRIC · Kalaburagi, KA',
         bankAccNo: '30948271650',
-        bankIfsc: 'SBIN0004123'
+        bankIfsc: 'SBIN0004123',
+        dealerLoginEnabled: false
       },
       teamUsers: [
         { id: 'u_owner', name: 'Raghav (Director)', role: 'owner', pin: '1111' },
@@ -2653,6 +2659,7 @@
     }
 
     function openModal(id) {
+      if (id === 'loginModal' && typeof syncDealerLoginNotice === 'function') syncDealerLoginNotice();
       const el = document.getElementById(id);
       if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
     }
@@ -2716,13 +2723,28 @@
       renderNavAndMain();
     }
 
+    function isDealerLoginEnabled() {
+      return Boolean(state && state.settings && state.settings.dealerLoginEnabled === true);
+    }
+
+    function syncDealerLoginNotice() {
+      const note = document.getElementById('dealerLoginDisabledNote');
+      if (note) note.classList.toggle('hidden', isDealerLoginEnabled());
+    }
+
     function restoreSavedSession() {
       const validRoles = ['owner', 'accounts', 'sales', 'service', 'dealer'];
+      syncDealerLoginNotice();
       try {
         const raw = localStorage.getItem(SESSION_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && validRoles.includes(parsed.role) && parsed.name) {
+            if (parsed.role === 'dealer' && !isDealerLoginEnabled()) {
+              try { localStorage.removeItem(SESSION_STORAGE_KEY); localStorage.removeItem(SESSION_TAB_KEY); } catch (e) {}
+              applySession({ role: 'public', name: 'Customer / Guest', dealerId: null });
+              return;
+            }
             if (parsed.role !== 'dealer') {
               const staff = (state.teamUsers || []).find(u => u.role === parsed.role && String(u.name || '').toLowerCase() === String(parsed.name || '').toLowerCase());
               if (staff && staff.active === false) {
@@ -3099,6 +3121,11 @@
       });
 
       if (dealer) {
+        if (!isDealerLoginEnabled()) {
+          syncDealerLoginNotice();
+          showToast('Dealer login is temporarily disabled. Please contact V-CONTROL ELECTRIC.', 'error');
+          return false;
+        }
         saveLoginLockState({ attempts: 0, lockedUntil: 0 });
         updateLockoutBanner();
         applySession({ role: 'dealer', name: dealer.name, dealerId: dealer.id });
@@ -8597,6 +8624,10 @@
     document.getElementById('btnOpenSettingsModal').addEventListener('click', () => {
       document.getElementById('setHelpline').value = state.settings.helpline;
       document.getElementById('setUpi').value = state.settings.upiId;
+      const dWrap = document.getElementById('dealerLoginToggleWrap');
+      const dChk = document.getElementById('setDealerLoginEnabled');
+      if (dWrap) dWrap.classList.toggle('hidden', session.role !== 'owner');
+      if (dChk) dChk.checked = isDealerLoginEnabled();
       openModal('settingsModal');
     });
 
@@ -11107,6 +11138,11 @@ Info: ${ex.url}`);
       e.preventDefault();
       state.settings.helpline = document.getElementById('setHelpline').value.trim();
       state.settings.upiId = document.getElementById('setUpi').value.trim();
+      if (session.role === 'owner') {
+        const dChk = document.getElementById('setDealerLoginEnabled');
+        if (dChk) state.settings.dealerLoginEnabled = Boolean(dChk.checked);
+      }
+      syncDealerLoginNotice();
       saveState(); closeModal('settingsModal'); renderNavAndMain();
       showToast('Settings saved.');
     });
@@ -11886,63 +11922,215 @@ ${invXml}
       // 1) Full V-CONTROL backup
       if (!Array.isArray(parsed) && Array.isArray(parsed.dealers) && Array.isArray(parsed.inventory)) {
         state = parsed;
+        if (!state.settings) state.settings = {};
+        syncDealerLoginNotice();
         saveState(); renderNavAndMain();
         const msg = `Full JSON backup restored (${parsed.dealers.length} dealers, ${parsed.inventory.length} SKUs).`;
         setTallyExchangeStatus(msg); showToast(msg);
         return;
       }
 
-      // 2) Case-insensitive recursive search for TallyPrime JSON or business arrays
-      let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, oAdded = 0;
-      const tallyMessages = [];
-      const candidateTables = [];
-      const visited = new Set();
+      const GSTIN_STRICT_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]$/;
+      const GROUP_SKIP_RE = /^sundry debtors|^consumers\s*\/\s*non dealers$|^on behalf\s*\/\s*through third party payment$|^inr$|^cgst$|^sgst|^igst$|^cess$|^state cess$|^primary$/i;
+      const cleanCtrl = (s) => String(s ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/\r?\n/g, ' ').replace(/\s*,\s*/g, ', ').replace(/(?:,\s*){2,}/g, ', ').replace(/\s+/g, ' ').replace(/^,\s*|,\s*$/g, '').trim();
+      const isMetaArray = (v) => Array.isArray(v) && v.some(x => x && typeof x === 'object' && x.metadata === true);
+      const unwrapVal = (v) => {
+        if (v == null) return '';
+        if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return cleanCtrl(v);
+        if (Array.isArray(v)) {
+          return cleanCtrl(v.filter(x => !(x && typeof x === 'object' && x.metadata === true)).map(unwrapVal).filter(Boolean).join(', '));
+        }
+        if (typeof v === 'object') {
+          if (v.metadata === true) return '';
+          if (v._text != null) return unwrapVal(v._text);
+          if (v.NAME != null) return unwrapVal(v.NAME);
+          if (v.name != null) return unwrapVal(v.name);
+        }
+        return '';
+      };
+      const getKeyCI = (obj, names) => {
+        if (!obj || typeof obj !== 'object') return undefined;
+        const map = {};
+        Object.keys(obj).forEach(k => { map[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = obj[k]; });
+        for (const n of names) {
+          const v = map[n.toLowerCase().replace(/[^a-z0-9]/g, '')];
+          if (v !== undefined) return v;
+        }
+        return undefined;
+      };
+      const toList = (v) => (v == null ? [] : (Array.isArray(v) ? v : [v]));
+      const normPhoneStrict = (raw) => {
+        const d = String(raw || '').replace(/\D/g, '');
+        if (d.length === 10 && /^[6-9]/.test(d)) return d;
+        if (d.length === 12 && d.startsWith('91') && /^[6-9]/.test(d.slice(2))) return d.slice(2);
+        if (d.length === 11 && d.startsWith('0') && /^[6-9]/.test(d.slice(1))) return d.slice(1);
+        return '';
+      };
 
-      function walk(node, keyHint, depth) {
+      // 2) Detect TallyPrime JSON structure (tallymessage / ledger / stockitem / voucher)
+      const tallyLedgers = [], tallyStockItems = [], tallyVouchers = [];
+      const visited = new Set();
+      function collectTallyEntities(node, depth) {
         if (!node || typeof node !== 'object' || depth > 8 || visited.has(node)) return;
         visited.add(node);
         if (Array.isArray(node)) {
-          if (node.length > 0 && node.every(x => x && typeof x === 'object' && !Array.isArray(x))) {
-            candidateTables.push({ key: keyHint || 'array', arr: node });
-          }
-          node.forEach(item => {
-            if (item && typeof item === 'object') walk(item, keyHint, depth + 1);
-          });
+          if (isMetaArray(node)) return; // NEVER walk Tally metadata wrappers
+          node.forEach(item => collectTallyEntities(item, depth + 1));
           return;
-        }
-        const lk = String(keyHint || '').toLowerCase();
-        if (lk === 'tallymessage' || lk === 'ledger' || lk === 'stockitem' || lk === 'voucher') {
-          tallyMessages.push({ key: lk, obj: node });
         }
         Object.keys(node).forEach(k => {
           const kl = k.toLowerCase().replace(/[^a-z0-9]/g, '');
           const v = node[k];
-          if ((kl === 'dealers' || kl === 'ledgers' || kl === 'parties' || kl === 'debtors' || kl === 'customers') && Array.isArray(v)) {
-            if (v.length && typeof v[0] === 'object') candidateTables.unshift({ key: 'dealers:' + k, arr: v, forcedType: 'dealers' });
-          } else if ((kl === 'inventory' || kl === 'stock' || kl === 'stockitems' || kl === 'skus' || kl === 'products' || kl === 'items') && Array.isArray(v)) {
-            if (v.length && typeof v[0] === 'object') candidateTables.unshift({ key: 'inventory:' + k, arr: v, forcedType: 'inventory' });
-          } else if ((kl === 'orders' || kl === 'vouchers' || kl === 'invoices' || kl === 'sales' || kl === 'bills') && Array.isArray(v)) {
-            if (v.length && typeof v[0] === 'object') candidateTables.unshift({ key: 'orders:' + k, arr: v, forcedType: 'orders' });
+          if (kl === 'ledger') toList(v).forEach(x => { if (x && typeof x === 'object' && !Array.isArray(x)) tallyLedgers.push(x); });
+          else if (kl === 'stockitem') toList(v).forEach(x => { if (x && typeof x === 'object' && !Array.isArray(x)) tallyStockItems.push(x); });
+          else if (kl === 'voucher') toList(v).forEach(x => { if (x && typeof x === 'object' && !Array.isArray(x)) tallyVouchers.push(x); });
+          else if (/^(address|name|language|mailing|contact|gst|gstrate|bill|ledgerentries|inventoryentries|allledgerentries|allinventoryentries)/i.test(kl)) {
+            return; // NEVER descend into Tally sub-detail arrays as top-level entities
           } else {
-            walk(v, k, depth + 1);
+            collectTallyEntities(v, depth + 1);
           }
         });
       }
-      walk(parsed, 'root', 0);
+      collectTallyEntities(parsed, 0);
 
-      // Process discovered arrays via importTabularRows
+      let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, oAdded = 0;
+
+      if (tallyLedgers.length || tallyStockItems.length || tallyVouchers.length) {
+        tallyLedgers.forEach(el => {
+          let rawName = unwrapVal(getKeyCI(el, ['NAME']));
+          if (!rawName) {
+            const ln = toList(getKeyCI(el, ['LANGUAGENAME.LIST', 'languagename']));
+            for (const l of ln) {
+              const nm = unwrapVal(getKeyCI(l, ['NAME.LIST', 'name']));
+              if (nm) { rawName = nm; break; }
+            }
+          }
+          if (!rawName || GROUP_SKIP_RE.test(rawName)) return;
+          const parent = unwrapVal(getKeyCI(el, ['PARENT'])).toLowerCase();
+          const closed = /[-\s](closed|clsd)\b/i.test(rawName);
+          const name = rawName.replace(/(?:\s*-\s*|\s+)(?:closed|clsd)\s*$/i, '').replace(/\.+$/, '').trim();
+          const mailingList = toList(getKeyCI(el, ['LEDMAILINGDETAILS.LIST', 'ledmailingdetails']));
+          const gstList = toList(getKeyCI(el, ['LEDGSTREGDETAILS.LIST', 'ledgstregdetails']));
+          const contactList = toList(getKeyCI(el, ['CONTACTDETAILS.LIST', 'contactdetails']));
+
+          let gstin = unwrapVal(getKeyCI(el, ['PARTYGSTIN', 'GSTIN'])).toUpperCase();
+          if (!GSTIN_STRICT_RE.test(gstin)) gstin = '';
+          if (!gstin) {
+            for (const g of gstList) {
+              const cg = unwrapVal(getKeyCI(g, ['GSTIN', 'PARTYGSTIN'])).toUpperCase();
+              if (GSTIN_STRICT_RE.test(cg)) { gstin = cg; break; }
+            }
+          }
+          let address = unwrapVal(getKeyCI(el, ['ADDRESS.LIST', 'ADDRESS']));
+          let pincode = unwrapVal(getKeyCI(el, ['PINCODE'])).replace(/\D/g, '').slice(0, 6);
+          let stateName = unwrapVal(getKeyCI(el, ['LEDSTATENAME', 'STATENAME']));
+          for (const m of mailingList) {
+            if (!address) address = unwrapVal(getKeyCI(m, ['ADDRESS.LIST', 'ADDRESS']));
+            if (!pincode) pincode = unwrapVal(getKeyCI(m, ['PINCODE'])).replace(/\D/g, '').slice(0, 6);
+            if (!stateName) stateName = unwrapVal(getKeyCI(m, ['STATE', 'LEDSTATENAME']));
+          }
+          let proprietor = unwrapVal(getKeyCI(el, ['LEDGERCONTACT']));
+          let phone = normPhoneStrict(unwrapVal(getKeyCI(el, ['LEDGERMOBILE', 'LEDGERPHONE', 'MOBILE'])));
+          for (const c of contactList) {
+            const cNm = unwrapVal(getKeyCI(c, ['NAME']));
+            const cPh = normPhoneStrict(unwrapVal(getKeyCI(c, ['PHONENUMBER', 'MOBILE', 'NUMBER'])));
+            if (!phone && cPh) phone = cPh;
+            if (!proprietor && cNm && !/primary|secondary|office|other|father/i.test(cNm)) proprietor = cNm;
+          }
+          if (!phone && address) {
+            const mPh = address.match(/(?:\+91[\s-]?)?([6-9]\d{9})\b/);
+            if (mPh) phone = mPh[1];
+          }
+          if (parent && !parent.includes('debtor') && !parent.includes('dealer') && !gstin && !phone) return;
+          if (!/^\d{6}$/.test(pincode)) pincode = '';
+          const loc = inferDistrictAndTalukFromText(`${name} ${address} ${stateName}`);
+          const city = stateName ? `${stateName}` : (loc.taluk || loc.district || '');
+          const limit = Math.abs(parseTallyNumber(unwrapVal(getKeyCI(el, ['CREDITLIMIT']))));
+          const rawBal = parseTallyNumber(unwrapVal(getKeyCI(el, ['CLOSINGBALANCE', 'OPENINGBALANCE'])));
+          const due = rawBal < 0 ? Math.abs(rawBal) : 0;
+
+          const ex = (state.dealers || []).find(d => d.name.toLowerCase() === name.toLowerCase() || (gstin && d.gstin && d.gstin.toUpperCase() === gstin));
+          if (ex) {
+            if (gstin) ex.gstin = gstin;
+            if (phone) ex.phone = phone;
+            if (proprietor) ex.proprietor = proprietor;
+            if (address) ex.address = address;
+            if (pincode) ex.pincode = pincode;
+            if (loc.district && !ex.district) ex.district = loc.district;
+            if (loc.taluk && !ex.taluk) ex.taluk = loc.taluk;
+            if (closed) ex.dealerStatus = 'passive';
+            if (limit > 0) ex.limit = limit;
+            if (rawBal !== 0) ex.due = Math.round(due);
+            dUpdated++;
+          } else {
+            state.dealers.push({
+              id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
+              name, proprietor, dealerStatus: closed ? 'passive' : 'active',
+              city, district: loc.district || '', taluk: loc.taluk || '',
+              address, pincode, phone, gstin, transporter: '',
+              assignedTo: /andhra|telangana|\bap\b|\btl\b/i.test(`${name} ${stateName}`) ? 'Gnyaneshwar' : 'Suresh',
+              limit: limit || 100000, due: Math.round(due), aging: 0,
+              pin: String(7001 + state.dealers.length), discountPct: 0
+            });
+            dAdded++;
+          }
+        });
+
+        tallyStockItems.forEach(el => {
+          const name = unwrapVal(getKeyCI(el, ['NAME']));
+          if (!name || GROUP_SKIP_RE.test(name)) return;
+          const code = (unwrapVal(getKeyCI(el, ['ALIAS', 'PARTNO', 'CODE'])) || ('VC-' + Math.random().toString(36).slice(2, 6))).toUpperCase();
+          const category = unwrapVal(getKeyCI(el, ['PARENT'])) || 'General';
+          const hsn = unwrapVal(getKeyCI(el, ['HSNCODE'])).toUpperCase();
+          const stock = Math.max(0, Math.round(Math.abs(parseTallyNumber(unwrapVal(getKeyCI(el, ['CLOSINGBALANCE', 'OPENINGBALANCE']))))));
+          const cost = Math.max(0, parseTallyNumber(unwrapVal(getKeyCI(el, ['CLOSINGRATE', 'OPENINGRATE']))));
+          const ex = (state.inventory || []).find(s => s.name.toLowerCase() === name.toLowerCase() || s.code.toLowerCase() === code.toLowerCase());
+          if (ex) {
+            if (hsn) ex.hsn = hsn;
+            if (stock > 0) ex.stock = stock;
+            if (cost > 0) ex.cost = cost;
+            sUpdated++;
+          } else {
+            state.inventory.push({
+              id: 's' + Date.now() + Math.random().toString(36).slice(2, 5),
+              code, name, category: category === 'Primary' ? 'General' : category,
+              hsn, cost, rate: Math.round(cost * 1.35), gstPct: 18, stock, reorder: 10
+            });
+            sAdded++;
+          }
+        });
+
+        const totalTally = dAdded + dUpdated + sAdded + sUpdated + oAdded;
+        if (totalTally > 0) {
+          saveState(); renderNavAndMain();
+          const msg = `TallyPrime JSON Sync: Dealers (+${dAdded} new, ${dUpdated} upd) · Stock (+${sAdded} new, ${sUpdated} upd).`;
+          setTallyExchangeStatus(msg); showToast(msg);
+          return;
+        }
+      }
+
+      // 3) Flat / business-named JSON arrays ONLY (never recursively descend into nested sub-objects!)
+      const candidateTables = [];
+      if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(x => x && typeof x === 'object' && !Array.isArray(x))) {
+        if (!isMetaArray(parsed)) candidateTables.push({ key: 'array', arr: parsed });
+      } else if (!Array.isArray(parsed)) {
+        Object.keys(parsed).forEach(k => {
+          const kl = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const v = parsed[k];
+          if (/^(dealers|ledgers|parties|debtors|customers|inventory|stock|stockitems|skus|products|items|orders|vouchers|invoices|sales|bills)$/.test(kl) && Array.isArray(v)) {
+            if (v.length && typeof v[0] === 'object' && !isMetaArray(v)) candidateTables.push({ key: k, arr: v });
+          }
+        });
+      }
+
       const summaries = [];
       let totalImported = 0;
-      const seenArrs = new Set();
       for (const ct of candidateTables) {
-        if (seenArrs.has(ct.arr)) continue;
-        seenArrs.add(ct.arr);
         const keySet = new Set();
         ct.arr.slice(0, 20).forEach(obj => { if (obj && typeof obj === 'object') Object.keys(obj).forEach(k => keySet.add(k)); });
         const keys = Array.from(keySet);
         if (keys.length < 1) continue;
-        const flatVal = (v) => (v == null ? '' : (typeof v === 'object' ? (v.name || v.NAME || v._text || JSON.stringify(v)) : v));
-        const rows = [keys, ...ct.arr.map(obj => keys.map(k => flatVal(obj[k])))];
+        const rows = [keys, ...ct.arr.map(obj => keys.map(k => unwrapVal(obj[k])))];
         const res = importTabularRows(rows, `JSON (${ct.key})`);
         if (res.ok) { totalImported += res.count; summaries.push(res.summary); }
       }
@@ -11954,7 +12142,6 @@ ${invXml}
         return;
       }
 
-      // Diagnostic keys so user can immediately see what is inside the JSON
       const topKeys = Array.isArray(parsed)
         ? [`Array(${parsed.length})`, ...(parsed[0] && typeof parsed[0] === 'object' ? Object.keys(parsed[0]).slice(0, 10) : [])]
         : Object.keys(parsed).slice(0, 12);
