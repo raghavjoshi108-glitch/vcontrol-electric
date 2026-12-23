@@ -1,0 +1,24 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Secrets & environment
+.env
+.env.*
+*.local
+
+# Android signing keys & build outputs (never commit!)
+*.jks
+*.keystore
+*.aab
+*.apk
+signing.properties
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+yarn-error.log*

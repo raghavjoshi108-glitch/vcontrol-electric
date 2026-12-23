@@ -4,24 +4,107 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — V-CONTROL ELECTRIC</title>
+  <meta name="theme-color" content="#F7F3EB" />
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #070B14; color: #E2E8F0; max-width: 760px; margin: 0 auto; padding: 32px 20px; line-height: 1.65; }
-    h1, h2 { color: #FBBF24; }
-    a { color: #38BDF8; }
-    .card { background: #0B1120; border: 1px solid #1E293B; border-radius: 14px; padding: 24px; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #F7F3EB;
+      color: #241A15;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+      line-height: 1.65;
+    }
+    .card {
+      background: #FFFDF8;
+      border: 1px solid #DFD4C2;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 4px 18px rgba(45, 31, 20, 0.06);
+    }
+    h1 { color: #1E140E; margin-top: 0; font-size: 1.65rem; }
+    h2 { color: #8A4B08; font-size: 1.15rem; margin-top: 1.6rem; margin-bottom: 0.4rem; }
+    a { color: #0E6B4D; font-weight: 600; }
+    ul { padding-left: 1.25rem; }
+    li { margin-bottom: 0.35rem; }
+    .meta { color: #6B5B4E; font-size: 0.92rem; margin-bottom: 1.2rem; }
+    .back { display: inline-block; margin-bottom: 16px; text-decoration: none; font-size: 0.92rem; }
+    .callout {
+      background: #EFE8DC;
+      border-left: 4px solid #0E6B4D;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 14px 0;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #070B14; color: #E2E8F0; }
+      .card { background: #0B1120; border-color: #1E293B; box-shadow: none; }
+      h1 { color: #F8FAFC; }
+      h2 { color: #FBBF24; }
+      a { color: #38BDF8; }
+      .meta { color: #94A3B8; }
+      .callout { background: #131C31; border-left-color: #F59E0B; }
+    }
   </style>
 </head>
 <body>
+  <a class="back" href="/">&larr; Back to V-CONTROL ELECTRIC App</a>
   <div class="card">
     <h1>Privacy Policy — V-CONTROL ELECTRIC</h1>
-    <p><strong>Effective Date:</strong> December 2026</p>
-    <p><strong>V-CONTROL ELECTRIC</strong> (operated by Nakshatra Marketing, Kalaburagi, Karnataka, India) provides dealer order tracking, electrician installation videos, and OTP-verified product service support.</p>
+    <p class="meta"><strong>Effective Date:</strong> December 23, 2026 &nbsp;|&nbsp; <strong>App Package:</strong> <code>in.vcontrol.electric</code> &nbsp;|&nbsp; <strong>Website:</strong> <a href="https://app.vcontrol.in">app.vcontrol.in</a></p>
+    <p><strong>V-CONTROL ELECTRIC</strong> (operated by <strong>Nakshatra Marketing</strong>, Kalaburagi, Karnataka, India) provides dealer order management, dispatch tracking, electrician installation videos, field team tour/attendance reporting, and OTP-verified product service support.</p>
+
     <h2>1. Information We Collect</h2>
-    <p>We store only business and service details you voluntarily enter: dealer firm details, order/dispatch records, and service ticket information (caller name/phone, dealer name, product model, and complaint summary).</p>
+    <p>We collect and store only the information required to operate business, dealer, and service workflows:</p>
+    <ul>
+      <li><strong>Business &amp; Account Details:</strong> Dealer firm name, proprietor name, GSTIN, phone number, city/address, transporter preference, and staff/employee role profiles.</li>
+      <li><strong>Orders, Payments &amp; Service Records:</strong> Purchase orders, LR/dispatch details, payment records, warranty/service ticket details (caller name, phone number, dealer name, product model, bill/serial number, complaint summary).</li>
+      <li><strong>Optional Location Data (GPS):</strong> Only when a field sales representative explicitly taps the GPS/location action while submitting a tour visit or route lookup, the app requests approximate or precise device location to record visit coordinates and generate route links. We do not track location in the background.</li>
+      <li><strong>Photos &amp; Uploaded Files:</strong> Only when a user chooses to upload a receipt photo, expense proof, or product/install video, those files are stored to support claim review or training playback.</li>
+      <li><strong>Messaging Records:</strong> Inbound and outbound business messages exchanged through the integrated WhatsApp Business Cloud API inbox are stored to support dealer and service communication.</li>
+      <li><strong>Local Device Storage:</strong> The app uses browser/WebView <code>localStorage</code> and Service Worker caching to keep theme preferences and offline business data available when connectivity is limited.</li>
+    </ul>
+
     <h2>2. How Data Is Used</h2>
-    <p>Data is used strictly to fulfill dealer orders, display dispatch tracking, and resolve product warranty/service issues. We never sell or share user data with third-party advertisers.</p>
-    <h2>3. Data Deletion & Contact</h2>
-    <p>To request deletion of a service ticket or dealer account, email <a href="mailto:support@vcontrol.in">support@vcontrol.in</a> or visit <a href="https://vcontrol.in">https://vcontrol.in</a>.</p>
+    <ul>
+      <li>Fulfill dealer orders, display dispatch/LR tracking, and manage receivables.</li>
+      <li>Resolve product warranty, installation, and service complaints.</li>
+      <li>Verify field tour visits, expenses (TA/DA), and leave requests for authorized staff.</li>
+      <li>Send business notifications, order updates, and customer service responses (including via WhatsApp).</li>
+      <li>Improve internal notes and generate optional daily coaching audio when requested by authorized users.</li>
+    </ul>
+    <p><strong>We never sell, rent, or trade your personal or business data to third-party advertisers.</strong></p>
+
+    <h2>3. Third-Party Services We Use</h2>
+    <p>To deliver app features, data may be processed by these service providers under their respective privacy policies:</p>
+    <ul>
+      <li><strong>Supabase:</strong> Cloud database, real-time messaging sync, serverless Edge Functions, and file storage.</li>
+      <li><strong>Meta Platforms (WhatsApp Business Cloud API):</strong> Sending and receiving WhatsApp messages with dealers, staff, and service customers.</li>
+      <li><strong>Google Gemini AI:</strong> Optional text polishing (e.g., translating/improving service notes) and text-to-speech voice coaching for authorized staff.</li>
+      <li><strong>Google Maps / OpenStreetMap Nominatim:</strong> Route links and address/location lookup for field visits.</li>
+    </ul>
+
+    <h2>4. Data Security &amp; Retention</h2>
+    <p>All app traffic is served over HTTPS/TLS. Business records are retained for as long as necessary to fulfill dealer accounts, warranty obligations, GST/accounting records, and legal requirements in India. While we apply industry-standard transport encryption and access controls, no internet-based system can guarantee absolute security.</p>
+
+    <h2 id="data-deletion">5. Data &amp; Account Deletion Requests</h2>
+    <div class="callout">
+      You may request access to, correction of, or deletion of your service ticket, dealer profile, WhatsApp conversation history, or staff account at any time by emailing <a href="mailto:support@vcontrol.in?subject=Data%20Deletion%20Request%20-%20V-CONTROL%20ELECTRIC">support@vcontrol.in</a> with your registered phone number and firm/ticket ID. We verify the request and complete deletion within <strong>7–14 business days</strong>, except where retention is required by Indian tax or warranty laws.
+    </div>
+
+    <h2>6. Children's Privacy</h2>
+    <p>V-CONTROL ELECTRIC is a B2B commercial and technical service application intended for adults (dealers, electricians, technicians, and business staff). We do not knowingly collect personal information from children under 18.</p>
+
+    <h2>7. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy as features evolve. Changes will be posted on this page with an updated effective date.</p>
+
+    <h2>8. Contact Us</h2>
+    <p>
+      <strong>Nakshatra Marketing — V-CONTROL ELECTRIC</strong><br />
+      Kalaburagi, Karnataka, India<br />
+      Email: <a href="mailto:support@vcontrol.in">support@vcontrol.in</a><br />
+      Website: <a href="https://vcontrol.in" target="_blank" rel="noopener noreferrer">https://vcontrol.in</a>
+    </p>
   </div>
 </body>
 </html>
