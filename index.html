@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.83" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.83" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.84" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.84" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -836,7 +836,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.83</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.84</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -875,6 +875,10 @@
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span id="loginBtnLabel">Staff / Dealer Login</span>
         </button>
+        <button id="btnHeaderLogout" type="button" title="Log Out to Public View" class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Log Out</span>
+        </button>
       </div>
     </div>
 
@@ -911,7 +915,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.83</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.84</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff &amp; Dealers: Mobile + PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -2655,10 +2659,33 @@
       if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
     }
 
-    function applySession(newSession) {
-      session = newSession;
+    const SESSION_STORAGE_KEY = 'vcontrol_session_v1';
+    const SESSION_TAB_KEY = 'vcontrol_active_tab_v1';
+
+    function saveSessionStorage(sess) {
+      try {
+        if (sess && sess.role && sess.role !== 'public') {
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+            role: sess.role,
+            name: sess.name || '',
+            dealerId: sess.dealerId || null,
+            savedAt: Date.now()
+          }));
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+          localStorage.removeItem(SESSION_TAB_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function applySession(newSession, preferredTab) {
+      session = newSession || { role: 'public', name: 'Customer / Guest', dealerId: null };
+      saveSessionStorage(session);
       const tabs = ROLE_TABS[session.role] || ROLE_TABS.public;
-      currentTab = tabs[0].id;
+      currentTab = (preferredTab && tabs.some(t => t.id === preferredTab)) ? preferredTab : tabs[0].id;
+      try {
+        if (session.role !== 'public') localStorage.setItem(SESSION_TAB_KEY, currentTab);
+      } catch (e) {}
 
       const subtitles = {
         public: 'Customer Service, Electrician Videos & Dealer Onboarding',
@@ -2668,15 +2695,48 @@
         service: `${session.name} · Service OTP Desk & Install Videos`,
         dealer: `Dealer Portal: ${session.name}`
       };
-      document.getElementById('headerSubtitle').textContent = subtitles[session.role];
+      document.getElementById('headerSubtitle').textContent = subtitles[session.role] || subtitles.public;
 
+      const isSignedIn = session.role !== 'public';
       const canOrder = session.role === 'owner' || session.role === 'accounts' || session.role === 'sales';
       document.getElementById('btnHeaderGmail')?.classList.toggle('hidden', session.role !== 'owner');
-      document.getElementById('btnHeaderNewOrder').classList.toggle('hidden', !canOrder);
-      document.getElementById('btnOpenSettingsModal').classList.toggle('hidden', session.role !== 'owner' && session.role !== 'accounts');
-      document.getElementById('loginBtnLabel').textContent = session.role === 'public' ? 'Staff / Dealer Login' : `${session.name.split(' ')[0]} (Switch)`;
+      document.getElementById('btnHeaderNewOrder')?.classList.toggle('hidden', !canOrder);
+      document.getElementById('btnOpenSettingsModal')?.classList.toggle('hidden', session.role !== 'owner' && session.role !== 'accounts');
+      document.getElementById('btnHeaderLogout')?.classList.toggle('hidden', !isSignedIn);
+      const loginLbl = document.getElementById('loginBtnLabel');
+      if (loginLbl) loginLbl.textContent = isSignedIn ? `${session.name.split(' ')[0]} (Switch)` : 'Staff / Dealer Login';
 
       renderNavAndMain();
+    }
+
+    function restoreSavedSession() {
+      const validRoles = ['owner', 'accounts', 'sales', 'service', 'dealer'];
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && validRoles.includes(parsed.role) && parsed.name) {
+            if (parsed.role !== 'dealer') {
+              const staff = (state.teamUsers || []).find(u => u.role === parsed.role && String(u.name || '').toLowerCase() === String(parsed.name || '').toLowerCase());
+              if (staff && staff.active === false) {
+                applySession({ role: 'public', name: 'Customer / Guest', dealerId: null });
+                return;
+              }
+            }
+            const savedTab = localStorage.getItem(SESSION_TAB_KEY) || '';
+            applySession({ role: parsed.role, name: parsed.name, dealerId: parsed.dealerId || null }, savedTab);
+            return;
+          }
+        }
+      } catch (e) {}
+      applySession({ role: 'public', name: 'Customer / Guest', dealerId: null });
+    }
+
+    function performLogout() {
+      if (typeof stopCoachAudio === 'function') stopCoachAudio();
+      applySession({ role: 'public', name: 'Customer / Guest', dealerId: null });
+      closeModal('loginModal');
+      showToast('Logged out to Public Service Hub.');
     }
 
     const LOGIN_LOCK_KEY = 'vcontrol_login_lock_v1';
@@ -3056,6 +3116,9 @@
 
     function setTab(tabId) {
       currentTab = tabId;
+      try {
+        if (session && session.role !== 'public') localStorage.setItem(SESSION_TAB_KEY, tabId);
+      } catch (e) {}
       renderNavAndMain();
     }
 
@@ -8510,11 +8573,8 @@
       showToast(`Director Email (${email}), mobile (…${mob.slice(-4)}) & strong password updated!`);
     });
 
-    document.getElementById('btnLogoutPublic').addEventListener('click', () => {
-      applySession({ role: 'public', name: 'Customer / Guest', dealerId: null });
-      closeModal('loginModal');
-      showToast('Logged out to Public Service Hub.');
-    });
+    document.getElementById('btnLogoutPublic')?.addEventListener('click', performLogout);
+    document.getElementById('btnHeaderLogout')?.addEventListener('click', performLogout);
 
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
@@ -12597,8 +12657,8 @@ ${invXml}
       }
     });
 
-    // Start in Public Customer Service & Videos Hub
-    applySession({ role: 'public', name: 'Customer / Guest', dealerId: null });
+    // Restore previous login session across reloads / refreshes (falls back to Public Hub)
+    restoreSavedSession();
     initSupabaseFromStorage();
   </script>
 </body>
