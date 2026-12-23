@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.88" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.88" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.89" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.89" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -513,7 +513,8 @@
     #restockModal:not(.hidden) > div,
     #waNewChatModal:not(.hidden) > div,
     #receiptViewerModal:not(.hidden) > div,
-    #themePickerModal:not(.hidden) > div {
+    #themePickerModal:not(.hidden) > div,
+    #bulkAssignModal:not(.hidden) > div {
       animation: vcModalSpring 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
@@ -838,7 +839,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.88</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.89</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -917,7 +918,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.88</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.89</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -1251,6 +1252,57 @@
           <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Dealer</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK LINK DEALERS TO EMPLOYEE -->
+  <div id="bulkAssignModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 pb-3 border-b border-slate-800 space-y-3 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2"><i data-lucide="link-2" class="w-4 h-4 text-sky-400"></i> Link Dealers to Employee</h3>
+            <p class="text-[11px] text-slate-400">Pick an employee, filter by district or search, tick multiple dealers, and link them all at once.</p>
+          </div>
+          <button data-close-modal="bulkAssignModal" type="button" class="text-slate-400 hover:text-white shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Concerned Employee</label>
+            <select id="bulkAssignEmpSelect" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-sky-500/45 text-sm font-bold text-sky-200 focus:outline-none focus:border-sky-400"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Filter by District / Region</label>
+            <select id="bulkAssignDistrictSelect" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"></select>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <input id="bulkAssignSearch" type="text" placeholder="Search dealer, city, taluk, phone, GSTIN, current exec..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnBulkSelectVisible" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35">Select Visible</button>
+            <button id="btnBulkClearSel" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Clear</button>
+          </div>
+        </div>
+
+        <div id="bulkAssignFilterPills" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-2 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+        <span id="bulkAssignStatsText" class="text-slate-300 font-medium"></span>
+        <span id="bulkAssignSelectedText" class="text-amber-300 font-bold"></span>
+      </div>
+
+      <div id="bulkAssignDealerList" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-1.5 min-h-[200px]"></div>
+
+      <div class="p-3.5 sm:p-4 border-t border-slate-800 bg-slate-950/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button id="btnBulkUnlinkSelected" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">Unlink Selected</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button data-close-modal="bulkAssignModal" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Cancel</button>
+          <button id="btnBulkApplyAssign" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 disabled:opacity-45 disabled:cursor-not-allowed transition">Link Selected</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3514,7 +3566,7 @@
         if (dealerFilterMode === 'zeroDue' && Number(d.due || 0) > 0) return false;
         if (dealerFilterMode === 'prospects' && getDealerStatus(d) === 'active') return false;
         if (dq) {
-          const hay = `${d.name || ''} ${d.city || ''} ${d.phone || ''} ${d.assignedTo || ''} ${d.gstin || ''}`.toLowerCase();
+          const hay = `${d.name || ''} ${d.city || ''} ${d.district || ''} ${d.taluk || ''} ${d.phone || ''} ${d.assignedTo || 'unassigned'} ${d.gstin || ''}`.toLowerCase();
           if (!hay.includes(dq)) return false;
         }
         return true;
@@ -3539,6 +3591,7 @@
               <option value="hi" ${reminderLang === 'hi' ? 'selected' : ''}>WhatsApp: हिन्दी</option>
               <option value="mr" ${reminderLang === 'mr' ? 'selected' : ''}>WhatsApp: मराठी</option>
             </select>
+            ${isOwner ? '<button type="button" class="btn-open-bulk-assign inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40"><i data-lucide="link-2" class="w-4 h-4"></i> Link Dealers</button>' : ''}
             ${isOwner ? '<button type="button" class="btn-open-dealer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="user-plus" class="w-4 h-4"></i> Add Dealer</button>' : ''}
             ${isSales ? '<button type="button" class="btn-open-apply-dealer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="user-plus" class="w-4 h-4"></i> Propose New Dealer</button>' : ''}
           </div>
@@ -5484,9 +5537,15 @@
                   ` : ''}
 
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <button type="button" data-emp-wa-uid="${esc(u.id)}" class="btn-emp-wa-chat inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35">
-                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA Chat
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" data-emp-wa-uid="${esc(u.id)}" class="btn-emp-wa-chat inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA Chat
+                      </button>
+                      ${u.role === 'sales' ? (() => {
+                        const cnt = (state.dealers || []).filter(d => String(d.assignedTo || '').toLowerCase() === String(u.name || '').toLowerCase()).length;
+                        return `<button type="button" data-assign-emp="${esc(u.name)}" class="btn-open-bulk-assign inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/35"><i data-lucide="link-2" class="w-3.5 h-3.5"></i> Link Dealers (${cnt})</button>`;
+                      })() : ''}
+                    </div>
                     <button type="button" data-emp-uid="${esc(u.id)}" class="btn-save-emp px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Employee Changes</button>
                   </div>
                 </div>
@@ -8462,6 +8521,239 @@
       document.getElementById(selectId).innerHTML = salesUsers.map(u => `<option value="${esc(u.name)}" ${u.name === defaultVal ? 'selected' : ''}>${esc(u.name)}</option>`).join('');
     }
 
+    // ==================== BULK LINK DEALERS TO EMPLOYEE (v2.89) ====================
+    let bulkAssignState = { empName: '', district: 'all', filter: 'all', search: '', selectedIds: new Set() };
+
+    function getBulkAssignEmployees() {
+      const all = (state.teamUsers || []).filter(u => u.active !== false);
+      const sales = all.filter(u => u.role === 'sales');
+      return sales.length ? sales : all;
+    }
+
+    function openBulkAssignModal(preselectEmp) {
+      if (session.role !== 'owner') return showToast('Only Director can link dealers to employees.', 'error');
+      const emps = getBulkAssignEmployees();
+      if (!emps.length) return showToast('Add an active sales employee first.', 'error');
+      const empSel = document.getElementById('bulkAssignEmpSelect');
+      const match = emps.find(u => String(u.name || '').toLowerCase() === String(preselectEmp || '').toLowerCase());
+      bulkAssignState.empName = match ? match.name : emps[0].name;
+      bulkAssignState.district = 'all';
+      bulkAssignState.filter = 'all';
+      bulkAssignState.search = '';
+      bulkAssignState.selectedIds = new Set();
+
+      if (empSel) {
+        empSel.innerHTML = emps.map(u => {
+          const cnt = (state.dealers || []).filter(d => String(d.assignedTo || '').toLowerCase() === String(u.name || '').toLowerCase()).length;
+          return `<option value="${esc(u.name)}" ${u.name === bulkAssignState.empName ? 'selected' : ''}>${esc(u.name)} (${cnt} linked)</option>`;
+        }).join('');
+      }
+      const distSel = document.getElementById('bulkAssignDistrictSelect');
+      if (distSel) {
+        const distSet = new Set();
+        (state.dealers || []).forEach(d => {
+          const dist = d.district || inferDistrictFromCity(d.city) || 'Unclassified';
+          distSet.add(dist);
+        });
+        const dists = Array.from(distSet).sort((a, b) => a.localeCompare(b));
+        distSel.innerHTML = `<option value="all">All Districts (${(state.dealers || []).length})</option>` + dists.map(dist => {
+          const c = (state.dealers || []).filter(d => (d.district || inferDistrictFromCity(d.city) || 'Unclassified') === dist).length;
+          return `<option value="${esc(dist)}">${esc(dist)} (${c})</option>`;
+        }).join('');
+      }
+      const srch = document.getElementById('bulkAssignSearch');
+      if (srch) srch.value = '';
+      renderBulkAssignModal();
+      openModal('bulkAssignModal');
+    }
+
+    function getBulkAssignData() {
+      const targetLow = String(bulkAssignState.empName || '').toLowerCase();
+      const q = String(bulkAssignState.search || '').trim().toLowerCase();
+      const distFilter = bulkAssignState.district || 'all';
+      const flt = bulkAssignState.filter || 'all';
+      const all = (state.dealers || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+      let linkedCount = 0, otherCount = 0, unassignedCount = 0, activeCount = 0, passiveCount = 0;
+
+      all.forEach(d => {
+        const assignedLow = String(d.assignedTo || '').trim().toLowerCase();
+        if (!assignedLow) unassignedCount++;
+        else if (assignedLow === targetLow) linkedCount++;
+        else otherCount++;
+        if (getDealerStatus(d) === 'passive') passiveCount++;
+        else activeCount++;
+      });
+
+      const visible = all.filter(d => {
+        const dDist = d.district || inferDistrictFromCity(d.city) || 'Unclassified';
+        if (distFilter !== 'all' && dDist !== distFilter) return false;
+        const assignedLow = String(d.assignedTo || '').trim().toLowerCase();
+        if (flt === 'mine' && assignedLow !== targetLow) return false;
+        if (flt === 'others' && (!assignedLow || assignedLow === targetLow)) return false;
+        if (flt === 'unassigned' && assignedLow) return false;
+        if (flt === 'active' && getDealerStatus(d) === 'passive') return false;
+        if (flt === 'passive' && getDealerStatus(d) !== 'passive') return false;
+        if (q) {
+          const hay = `${d.name || ''} ${d.proprietor || ''} ${d.city || ''} ${d.district || ''} ${d.taluk || ''} ${d.phone || ''} ${d.gstin || ''} ${d.assignedTo || 'unassigned'}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      return { all, visible, linkedCount, otherCount, unassignedCount, activeCount, passiveCount };
+    }
+
+    function renderBulkAssignModal() {
+      const data = getBulkAssignData();
+      const empName = bulkAssignState.empName || 'Employee';
+      const targetLow = empName.toLowerCase();
+      const pillsEl = document.getElementById('bulkAssignFilterPills');
+      const statsEl = document.getElementById('bulkAssignStatsText');
+      const selEl = document.getElementById('bulkAssignSelectedText');
+      const listEl = document.getElementById('bulkAssignDealerList');
+      const applyBtn = document.getElementById('btnBulkApplyAssign');
+      const unlinkBtn = document.getElementById('btnBulkUnlinkSelected');
+
+      const pillCls = (act) => act
+        ? 'bg-sky-500 text-slate-950 border-sky-400 font-bold'
+        : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800 font-semibold';
+      if (pillsEl) {
+        const defs = [
+          ['all', `All (${data.all.length})`],
+          ['mine', `Linked (${data.linkedCount})`],
+          ['others', `Other Execs (${data.otherCount})`],
+          ['unassigned', `Unassigned (${data.unassignedCount})`],
+          ['active', `Active (${data.activeCount})`],
+          ['passive', `Passive (${data.passiveCount})`]
+        ];
+        pillsEl.innerHTML = defs.map(([k, lbl]) =>
+          `<button type="button" data-bulk-flt="${k}" class="btn-bulk-flt px-2.5 py-1 rounded-full text-[11px] border transition ${pillCls(bulkAssignState.filter === k)}">${esc(lbl)}</button>`
+        ).join('');
+      }
+
+      const selIds = bulkAssignState.selectedIds;
+      const selCount = selIds.size;
+      const selAlreadyMine = data.all.filter(d => selIds.has(d.id) && String(d.assignedTo || '').toLowerCase() === targetLow).length;
+      const selToMove = selCount - selAlreadyMine;
+
+      if (statsEl) statsEl.textContent = `Showing ${data.visible.length} of ${data.all.length} dealers · ${data.linkedCount} linked to ${empName}`;
+      if (selEl) selEl.textContent = selCount > 0 ? `${selCount} selected (${selToMove} to link)` : 'Tick dealers below';
+
+      if (applyBtn) {
+        applyBtn.disabled = selCount === 0;
+        applyBtn.textContent = selCount > 0 ? `Link ${selCount} Dealer${selCount > 1 ? 's' : ''} to ${empName}` : `Link Selected to ${empName}`;
+      }
+      if (unlinkBtn) {
+        unlinkBtn.classList.toggle('hidden', selAlreadyMine === 0 && bulkAssignState.filter !== 'mine');
+        unlinkBtn.disabled = selCount === 0;
+        unlinkBtn.textContent = selCount > 0 ? `Unlink Selected (${selCount})` : 'Unlink Selected';
+      }
+
+      if (listEl) {
+        if (!data.visible.length) {
+          listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-700 rounded-xl">No dealers match this filter. Try clearing the search or choosing All Districts.</div>`;
+        } else {
+          listEl.innerHTML = data.visible.map(d => {
+            const checked = selIds.has(d.id);
+            const curExec = String(d.assignedTo || '').trim();
+            const isMine = curExec.toLowerCase() === targetLow;
+            const st = getDealerStatus(d);
+            const loc = [d.city, d.district && d.district !== d.city ? d.district : '', d.taluk || ''].filter(Boolean).slice(0, 2).join(' · ');
+            return `
+              <label class="flex items-start gap-3 p-2.5 sm:p-3 rounded-xl border cursor-pointer transition ${checked ? 'bg-amber-500/10 border-amber-400/60' : 'bg-slate-900/75 border-slate-800 hover:border-slate-600'}">
+                <input type="checkbox" class="bulk-dealer-cb mt-0.5 w-4 h-4 accent-amber-400 shrink-0" data-bulk-did="${esc(d.id)}" ${checked ? 'checked' : ''} />
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="text-xs sm:text-sm font-bold text-white leading-snug">${esc(d.name)}</span>
+                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${isMine ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : curExec ? 'bg-slate-800 text-sky-300 border border-slate-700' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${isMine ? '✓ ' + esc(curExec) : (curExec ? esc(curExec) : 'Unassigned')}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-slate-400">
+                    ${loc ? `<span>${esc(loc)}</span>` : ''}
+                    ${d.phone ? `<span>· ${esc(d.phone)}</span>` : ''}
+                    ${st !== 'active' ? `<span class="px-1.5 py-0 rounded text-[9px] font-bold uppercase bg-slate-800 text-slate-300">${esc(st)}</span>` : ''}
+                  </div>
+                </div>
+              </label>
+            `;
+          }).join('');
+        }
+      }
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    function applyBulkAssign(mode) {
+      if (session.role !== 'owner') return showToast('Only Director can link dealers.', 'error');
+      const empName = bulkAssignState.empName;
+      if (!empName && mode === 'link') return showToast('Choose an employee first.', 'error');
+      const ids = bulkAssignState.selectedIds;
+      if (!ids || ids.size === 0) return showToast('Select at least one dealer.', 'error');
+
+      let updated = 0, moved = 0, already = 0;
+      const targetLow = String(empName || '').toLowerCase();
+      (state.dealers || []).forEach(d => {
+        if (!ids.has(d.id)) return;
+        const prev = String(d.assignedTo || '').trim();
+        if (mode === 'unlink') {
+          if (prev) { d.assignedTo = ''; updated++; }
+        } else {
+          if (prev.toLowerCase() === targetLow) { already++; return; }
+          if (prev) moved++;
+          d.assignedTo = empName;
+          updated++;
+        }
+      });
+
+      if (updated === 0) {
+        return showToast(mode === 'unlink' ? 'Selected dealers are already unassigned.' : `Selected dealers are already linked to ${empName}.`);
+      }
+      saveState();
+      closeModal('bulkAssignModal');
+      renderNavAndMain();
+      if (mode === 'unlink') {
+        showToast(`Unlinked ${updated} dealer${updated > 1 ? 's' : ''} (now Unassigned).`);
+      } else {
+        const extra = moved > 0 ? ` (${moved} moved from other exec${moved > 1 ? 's' : ''})` : '';
+        showToast(`Linked ${updated} dealer${updated > 1 ? 's' : ''} to ${empName}${extra}.`);
+      }
+    }
+
+    document.getElementById('bulkAssignEmpSelect')?.addEventListener('change', (e) => {
+      bulkAssignState.empName = e.target.value || '';
+      renderBulkAssignModal();
+    });
+    document.getElementById('bulkAssignDistrictSelect')?.addEventListener('change', (e) => {
+      bulkAssignState.district = e.target.value || 'all';
+      renderBulkAssignModal();
+    });
+    document.getElementById('bulkAssignSearch')?.addEventListener('input', (e) => {
+      bulkAssignState.search = e.target.value || '';
+      renderBulkAssignModal();
+    });
+    document.getElementById('btnBulkSelectVisible')?.addEventListener('click', () => {
+      const { visible } = getBulkAssignData();
+      visible.forEach(d => bulkAssignState.selectedIds.add(d.id));
+      renderBulkAssignModal();
+    });
+    document.getElementById('btnBulkClearSel')?.addEventListener('click', () => {
+      bulkAssignState.selectedIds.clear();
+      renderBulkAssignModal();
+    });
+    document.getElementById('bulkAssignFilterPills')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-bulk-flt');
+      if (!btn) return;
+      bulkAssignState.filter = btn.dataset.bulkFlt || 'all';
+      renderBulkAssignModal();
+    });
+    document.getElementById('bulkAssignDealerList')?.addEventListener('change', (e) => {
+      const cb = e.target.closest('.bulk-dealer-cb');
+      if (!cb) return;
+      const did = cb.dataset.bulkDid;
+      if (cb.checked) bulkAssignState.selectedIds.add(did);
+      else bulkAssignState.selectedIds.delete(did);
+      renderBulkAssignModal();
+    });
+    document.getElementById('btnBulkApplyAssign')?.addEventListener('click', () => applyBulkAssign('link'));
+    document.getElementById('btnBulkUnlinkSelected')?.addEventListener('click', () => applyBulkAssign('unlink'));
+
     // ==================== EVENT WIRING ====================
     document.getElementById('btnOpenLoginModal').addEventListener('click', () => {
       renderQuickLogins();
@@ -8995,6 +9287,11 @@
         const stEl = document.getElementById('dealerGstinStatus');
         if (stEl) { stEl.textContent = ''; stEl.classList.add('hidden'); }
         openModal('dealerModal');
+        return;
+      }
+      const bulkAssignBtn = e.target.closest('.btn-open-bulk-assign');
+      if (bulkAssignBtn) {
+        openBulkAssignModal(bulkAssignBtn.dataset.assignEmp || '');
         return;
       }
       const editDealerBtn = e.target.closest('.btn-edit-dealer');
