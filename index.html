@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>V-CONTROL ELECTRIC</title>
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#FAF6EE" id="metaThemeColor" />
+  <meta name="theme-color" content="#F7F3EB" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.54" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.54" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.80" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.80" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -638,6 +638,16 @@
   <!-- Main Workspace -->
   <main id="appMain" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6"></main>
 
+  <!-- App Footer (Privacy Policy & Support for Play Store / TWA compliance) -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-6 pt-2 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/40 mt-6">
+    <span>&copy; 2026 V-CONTROL ELECTRIC &middot; Nakshatra Marketing, Kalaburagi</span>
+    <div class="flex items-center gap-3">
+      <a href="/privacy.html" class="hover:text-amber-400 underline decoration-slate-600/60 underline-offset-2">Privacy Policy</a>
+      <a href="https://vcontrol.in" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400">vcontrol.in</a>
+      <a href="mailto:support@vcontrol.in" class="hover:text-amber-400">Support</a>
+    </div>
+  </footer>
+
   <!-- Mobile Bottom Navigation Bar -->
   <nav id="mobileBottomNav" class="hidden" aria-hidden="true"></nav>
 
@@ -646,7 +656,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.79</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.80</span></h3>
           <p class="text-xs text-slate-400">Enter your registered Mobile Number &amp; Password / Security PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -5157,9 +5167,14 @@
         const dealer = findDealerByPhone10(phone10);
         const employee = !dealer ? findEmployeeByPhone10(phone10) : null;
         const contactName = dealer ? dealer.name : (employee ? employee.name : (waCustomContacts[phone10] || `+91 ${phone10}`));
+        const supaKey = cfg.key || DEFAULT_SUPA_CFG.key;
         const res = await fetch(`${baseSupa}/functions/v1/whatsapp-send`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supaKey,
+            'Authorization': `Bearer ${supaKey}`
+          },
           body: JSON.stringify({
             phone: phone10,
             contactName,
@@ -5167,9 +5182,10 @@
             sentBy: session.role === 'owner' ? 'Director' : 'Accounts'
           })
         });
-        const data = await res.json();
+        let data = {};
+        try { data = await res.json(); } catch (parseErr) {}
         if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'WhatsApp Cloud API send failed');
+          throw new Error(data.error || `WhatsApp Cloud API send failed (HTTP ${res.status})`);
         }
         waDraftText = '';
         if (data.message && !waMessages.some(m => m.id === data.message.id)) {
