@@ -10,13 +10,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.85" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.85" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.86" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.86" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -836,7 +838,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.85</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.86</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -915,7 +917,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.85</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.86</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff &amp; Dealers: Mobile + PIN</p>
         </div>
         <button data-close-modal="loginModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1643,11 +1645,12 @@
           <button id="btnExportJson" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs text-amber-300 border border-amber-500/30">
             <i data-lucide="save" class="w-4 h-4"></i> Full JSON Backup
           </button>
-          <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-300 border border-emerald-500/40 cursor-pointer">
-            <i data-lucide="upload" class="w-4 h-4"></i> Import Tally XML / CSV / JSON
-            <input id="fileImportInput" type="file" accept=".xml,.json,.csv" class="hidden" />
+          <label class="sm:col-span-2 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-bold text-emerald-300 border border-emerald-500/45 cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4"></i> Import XML / XLS / XLSX / PDF / CSV / JSON
+            <input id="fileImportInput" type="file" accept=".xml,.xls,.xlsx,.pdf,.csv,.tsv,.json,.txt,application/xml,text/xml,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json,text/plain" class="hidden" />
           </label>
         </div>
+        <p class="text-[10px] text-slate-400 leading-snug">Auto-detects <strong>UTF-16 / UTF-8 TallyPrime XML</strong>, <strong>Excel (.xls / .xlsx / HTML-XLS / SpreadsheetML)</strong>, <strong>text-based PDF</strong>, <strong>CSV/TSV</strong> (skips title rows), and <strong>JSON</strong>.</p>
         <div id="tallyExchangeStatus" class="hidden p-2.5 rounded-lg bg-slate-900/80 border border-emerald-500/30 text-[11px] text-emerald-200 leading-snug"></div>
       </div>
 
@@ -11410,26 +11413,298 @@ ${invXml}
       return m ? Number(m[0]) : 0;
     }
 
+    function decodeBytesSmart(buf) {
+      const u8 = new Uint8Array(buf);
+      if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) {
+        return new TextDecoder('utf-16le').decode(u8.subarray(2));
+      }
+      if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) {
+        return new TextDecoder('utf-16be').decode(u8.subarray(2));
+      }
+      if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) {
+        return new TextDecoder('utf-8').decode(u8.subarray(3));
+      }
+      // Detect BOM-less UTF-16 (common in some TallyPrime exports)
+      const sampleLen = Math.min(u8.length, 240);
+      let oddZero = 0, evenZero = 0;
+      for (let i = 0; i < sampleLen; i++) {
+        if (u8[i] === 0) { if (i % 2 === 1) oddZero++; else evenZero++; }
+      }
+      if (sampleLen >= 16 && oddZero > sampleLen * 0.2 && oddZero > evenZero * 2) {
+        return new TextDecoder('utf-16le').decode(u8);
+      }
+      if (sampleLen >= 16 && evenZero > sampleLen * 0.2 && evenZero > oddZero * 2) {
+        return new TextDecoder('utf-16be').decode(u8);
+      }
+      const utf8 = new TextDecoder('utf-8').decode(u8);
+      if ((utf8.match(/\uFFFD/g) || []).length > 3) {
+        try { return new TextDecoder('windows-1252').decode(u8); } catch (e) {}
+      }
+      return utf8;
+    }
+
+    function parseDelimitedText(text) {
+      const sampleLines = text.split(/\r?\n/).slice(0, 12).filter(l => l.trim());
+      const countDelim = (d) => sampleLines.reduce((s, l) => s + (l.split(d).length - 1), 0);
+      const tabCnt = countDelim('\t');
+      const semiCnt = countDelim(';');
+      const commaCnt = countDelim(',');
+      const delim = (tabCnt > commaCnt && tabCnt > semiCnt) ? '\t' : ((semiCnt > commaCnt) ? ';' : ',');
+      const rows = [];
+      let cur = '', row = [], inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '"') {
+          if (inQ && text[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === delim && !inQ) {
+          row.push(cur.trim()); cur = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQ) {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(cur.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = []; cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      row.push(cur.trim());
+      if (row.some(c => c !== '')) rows.push(row);
+      return rows;
+    }
+
+    function extractRowsFromHtmlOrSpreadsheetXml(xmlText) {
+      // Excel SpreadsheetML (<Workbook>...<Row><Cell><Data>)
+      if (/<(?:ss:)?Row[\s>]/i.test(xmlText) && /<(?:ss:)?Cell[\s>]/i.test(xmlText)) {
+        const safe = xmlText.replace(/&#0*4;|&#x0*4;/gi, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+        const doc = new DOMParser().parseFromString(safe, 'text/xml');
+        if (!doc.querySelector('parsererror')) {
+          const rowEls = Array.from(doc.getElementsByTagName('*')).filter(el => el.localName && el.localName.toLowerCase() === 'row');
+          return rowEls.map(rEl => {
+            const cells = Array.from(rEl.children).filter(c => c.localName && c.localName.toLowerCase() === 'cell');
+            const out = [];
+            cells.forEach(cEl => {
+              const idxAttr = cEl.getAttribute('ss:Index') || cEl.getAttribute('Index');
+              if (idxAttr) {
+                const target = Math.max(0, Number(idxAttr) - 1);
+                while (out.length < target) out.push('');
+              }
+              out.push((cEl.textContent || '').trim());
+            });
+            return out;
+          }).filter(r => r.some(c => c !== ''));
+        }
+      }
+      // HTML table (TallyPrime / Excel Web .xls exports)
+      if (/<table[\s>]/i.test(xmlText)) {
+        const hDoc = new DOMParser().parseFromString(xmlText, 'text/html');
+        const trEls = Array.from(hDoc.querySelectorAll('tr'));
+        return trEls.map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => (td.textContent || '').replace(/\s+/g, ' ').trim())).filter(r => r.some(c => c !== ''));
+      }
+      return [];
+    }
+
+    function importTabularRows(allRows, sourceLabel) {
+      const cleanRows = (allRows || []).map(r => (Array.isArray(r) ? r.map(c => String(c ?? '').trim()) : [])).filter(r => r.some(c => c !== ''));
+      if (cleanRows.length < 2) return { ok: false, count: 0, summary: `${sourceLabel}: fewer than 2 rows found.` };
+
+      const normH = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const headerKeywords = ['name','party','ledger','dealer','particulars','code','sku','item','stock','gstin','gst','hsn','phone','mobile','rate','qty','quantity','amount','balance','voucher','invoice','closing','opening','limit','category','group'];
+      // Find real header row (skip TallyPrime company title / date banner rows!)
+      let headerIdx = 0, bestScore = -1;
+      for (let i = 0; i < Math.min(18, cleanRows.length); i++) {
+        const rowNorm = cleanRows[i].map(normH).filter(Boolean);
+        if (rowNorm.length < 2) continue;
+        const score = rowNorm.reduce((acc, cell) => acc + (headerKeywords.some(k => cell.includes(k)) ? 1 : 0), 0);
+        if (score > bestScore) { bestScore = score; headerIdx = i; }
+      }
+      const headers = cleanRows[headerIdx].map(normH);
+      const rows = cleanRows.slice(headerIdx + 1).filter(r => {
+        const first = String(r[0] || '').toLowerCase();
+        return !/^grand\s*total$|^total$|^sub\s*total$/.test(first);
+      });
+
+      const findCol = (aliases, fallback) => {
+        for (const a of aliases) { const idx = headers.indexOf(a); if (idx !== -1) return idx; }
+        for (const a of aliases) { const idx = headers.findIndex(h => h && h.includes(a)); if (idx !== -1) return idx; }
+        return fallback;
+      };
+      const getCell = (row, aliases, fallback) => {
+        const idx = findCol(aliases, fallback);
+        return idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '';
+      };
+
+      const hasOrderCols = headers.some(h => h.includes('voucherno') || h.includes('invoiceno') || h.includes('orderid')) &&
+        headers.some(h => h.includes('party') || h.includes('dealer')) &&
+        headers.some(h => h.includes('qty') || h.includes('quantity') || h.includes('totalamount') || h.includes('amount'));
+      const hasInvCols = headers.some(h => h.includes('sku') || h === 'code' || h.includes('itemcode') || h.includes('stockitem') || h.includes('stock') || h.includes('hsn') || h.includes('reorder'));
+      const hasDealerCols = headers.some(h => h.includes('gstin') || h.includes('dealer') || h.includes('party') || h.includes('ledger') || h.includes('proprietor') || h.includes('phone') || h.includes('mobile') || h.includes('creditlimit'));
+
+      let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, oAdded = 0;
+
+      if (hasOrderCols && !hasInvCols) {
+        rows.forEach(c => {
+          const vNo = getCell(c, ['voucherno', 'invoiceno', 'orderid', 'billno'], -1);
+          const party = getCell(c, ['partyname', 'dealername', 'dealer', 'party', 'particulars'], -1);
+          if (!vNo || !party) return;
+          if ((state.orders || []).some(o => String(o.id).toLowerCase() === vNo.toLowerCase())) return;
+          const date = fromTallyDate(getCell(c, ['voucherdate', 'date', 'invoicedate'], -1));
+          const itemNm = getCell(c, ['itemname', 'product', 'skuname', 'item'], -1) || 'Imported Item';
+          const qty = Math.max(1, Math.round(Math.abs(parseTallyNumber(getCell(c, ['qty', 'quantity'], -1)))) || 1);
+          const rate = Math.abs(parseTallyNumber(getCell(c, ['rate', 'price'], -1)));
+          const gstPct = getCell(c, ['gstpct', 'gst', 'taxrate'], -1) !== '' ? Math.abs(parseTallyNumber(getCell(c, ['gstpct', 'gst', 'taxrate'], -1))) : 18;
+          const total = Math.round(Math.abs(parseTallyNumber(getCell(c, ['totalamount', 'amount', 'total', 'value'], -1))) || (qty * rate * (1 + gstPct / 100)));
+          const dObj = (state.dealers || []).find(d => d.name.toLowerCase() === party.toLowerCase());
+          const skuObj = (state.inventory || []).find(s => s.name.toLowerCase() === itemNm.toLowerCase());
+          state.orders.unshift({
+            id: vNo, date, dealerId: dObj ? dObj.id : '', dealerName: party,
+            skuId: skuObj ? skuObj.id : '', skuName: itemNm,
+            items: [{ skuId: skuObj ? skuObj.id : '', skuName: itemNm, qty, rate, gstPct }],
+            qty, total, status: 'Delivered', transporter: getCell(c, ['transporter'], -1) || 'Import',
+            lr: getCell(c, ['lrno', 'lr'], -1), cartons: Math.max(1, Math.ceil(qty / 5)), creditFlag: false
+          });
+          oAdded++;
+        });
+      } else if (hasInvCols && !hasDealerCols) {
+        rows.forEach(c => {
+          const code = getCell(c, ['code', 'sku', 'itemcode', 'alias', 'partno'], 0).toUpperCase();
+          const name = getCell(c, ['name', 'itemname', 'product', 'stockitem', 'particulars'], 1) || code;
+          if (!code && !name) return;
+          if (/^particulars$|^item\s*name$/i.test(name)) return;
+          const finalCode = code || ('VC-' + Math.floor(100 + Math.random() * 900));
+          const category = getCell(c, ['category', 'group', 'parent'], 2);
+          const costRaw = getCell(c, ['cost', 'purchasecost', 'openingrate', 'avgrate', 'baserate'], 3);
+          const rateRaw = getCell(c, ['rate', 'dealerrate', 'sellingprice', 'mrp', 'price'], 4);
+          const gstRaw = getCell(c, ['gstpct', 'gst', 'taxrate', 'tax'], -1);
+          const stockRaw = getCell(c, ['stock', 'closingqty', 'closingbalance', 'qty', 'quantity', 'openingbalance'], 5);
+          const reorderRaw = getCell(c, ['reorder', 'reorderlevel', 'minstock', 'min'], 6);
+          const hsn = getCell(c, ['hsn', 'hsncode', 'sac'], -1).toUpperCase();
+          const ex = (state.inventory || []).find(s => s.code.toLowerCase() === finalCode.toLowerCase() || s.name.toLowerCase() === name.toLowerCase());
+          if (ex) {
+            if (category) ex.category = category;
+            if (costRaw !== '') ex.cost = Math.abs(parseTallyNumber(costRaw)) || ex.cost;
+            if (rateRaw !== '') ex.rate = Math.abs(parseTallyNumber(rateRaw)) || ex.rate;
+            if (gstRaw !== '') ex.gstPct = Math.max(0, Math.min(100, parseTallyNumber(gstRaw)));
+            if (stockRaw !== '') ex.stock = Math.max(0, Math.round(Math.abs(parseTallyNumber(stockRaw))));
+            if (reorderRaw !== '') ex.reorder = Math.max(0, Math.round(Math.abs(parseTallyNumber(reorderRaw))));
+            if (hsn) ex.hsn = hsn;
+            sUpdated++;
+          } else {
+            state.inventory.push({
+              id: 'sku' + Date.now() + Math.random().toString(36).slice(2, 5),
+              code: finalCode, name, category: category || 'General', hsn,
+              cost: Math.abs(parseTallyNumber(costRaw)),
+              rate: Math.abs(parseTallyNumber(rateRaw)),
+              gstPct: gstRaw !== '' ? Math.max(0, Math.min(100, parseTallyNumber(gstRaw))) : 18,
+              stock: Math.max(0, Math.round(Math.abs(parseTallyNumber(stockRaw)))),
+              reorder: reorderRaw !== '' ? Math.max(0, Math.round(Math.abs(parseTallyNumber(reorderRaw)))) : 10
+            });
+            sAdded++;
+          }
+        });
+      } else {
+        rows.forEach(c => {
+          const name = getCell(c, ['name', 'partyname', 'ledgername', 'dealer', 'particulars', 'firm'], 0);
+          if (!name || /^particulars$|^ledger\s*name$|^party\s*name$/i.test(name)) return;
+          const proprietor = getCell(c, ['proprietor', 'contact', 'owner'], 1);
+          const status = getCell(c, ['status'], -1);
+          const district = getCell(c, ['district'], -1);
+          const taluk = getCell(c, ['taluk'], -1);
+          const city = getCell(c, ['city', 'town', 'state', 'place'], 2);
+          const address = getCell(c, ['address'], -1);
+          const pincode = getCell(c, ['pincode', 'pin', 'zip'], -1);
+          const phone = normPhone10(getCell(c, ['phone', 'mobile', 'contactno', 'whatsapp'], 3));
+          const gstin = getCell(c, ['gstin', 'gst', 'tin'], 4).toUpperCase();
+          const transporter = getCell(c, ['transporter', 'transport'], 5);
+          const assignedTo = getCell(c, ['assignedto', 'salesman', 'executive'], 6);
+          const limitRaw = getCell(c, ['limit', 'creditlimit'], 7);
+          const dueRaw = getCell(c, ['due', 'closingbalance', 'balance', 'openingbalance', 'pending', 'receivable'], 8);
+          const agingRaw = getCell(c, ['aging', 'days', 'overdue'], 9);
+          const ex = (state.dealers || []).find(d => d.name.toLowerCase() === name.toLowerCase() || (gstin && d.gstin && d.gstin.toUpperCase() === gstin));
+          if (ex) {
+            if (proprietor) ex.proprietor = proprietor;
+            if (status) ex.status = status;
+            if (district) ex.district = district;
+            if (taluk) ex.taluk = taluk;
+            if (city) ex.city = city;
+            if (address) ex.address = address;
+            if (pincode) ex.pincode = pincode;
+            if (phone) ex.phone = phone;
+            if (gstin) ex.gstin = gstin;
+            if (transporter) ex.transporter = transporter;
+            if (assignedTo) ex.assignedTo = assignedTo;
+            if (limitRaw !== '') ex.limit = Math.abs(parseTallyNumber(limitRaw)) || ex.limit;
+            if (dueRaw !== '') ex.due = Math.abs(Math.round(parseTallyNumber(dueRaw)));
+            if (agingRaw !== '') ex.aging = Math.max(0, Math.round(parseTallyNumber(agingRaw)));
+            dUpdated++;
+          } else {
+            state.dealers.unshift({
+              id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
+              name, proprietor, status: status || undefined, district, taluk, city, address, pincode,
+              phone, gstin, transporter, assignedTo: assignedTo || 'Suresh',
+              limit: limitRaw !== '' ? Math.abs(parseTallyNumber(limitRaw)) : 100000,
+              due: dueRaw !== '' ? Math.abs(Math.round(parseTallyNumber(dueRaw))) : 0,
+              aging: agingRaw !== '' ? Math.max(0, Math.round(parseTallyNumber(agingRaw))) : 0,
+              pin: String(6001 + state.dealers.length), discountPct: 0
+            });
+            dAdded++;
+          }
+        });
+      }
+
+      const total = dAdded + dUpdated + sAdded + sUpdated + oAdded;
+      if (total > 0) {
+        const parts = [];
+        if (dAdded + dUpdated > 0) parts.push(`Dealers (+${dAdded} new, ${dUpdated} upd)`);
+        if (sAdded + sUpdated > 0) parts.push(`Stock (+${sAdded} new, ${sUpdated} upd)`);
+        if (oAdded > 0) parts.push(`Orders (+${oAdded} new)`);
+        return { ok: true, count: total, summary: `${sourceLabel}: ${parts.join(' · ')}` };
+      }
+      return { ok: false, count: 0, summary: `${sourceLabel}: parsed headers [${headers.slice(0, 6).join(', ')}], but no matching rows imported.` };
+    }
+
     function importTallyXml(xmlText) {
+      // Check if it's actually Excel SpreadsheetML or HTML disguised as XML/XLS
+      if (/<(?:ss:)?Row[\s>]/i.test(xmlText) && /<(?:ss:)?Cell[\s>]/i.test(xmlText)) {
+        const rows = extractRowsFromHtmlOrSpreadsheetXml(xmlText);
+        const res = importTabularRows(rows, 'Excel XML');
+        if (res.ok) { saveState(); renderNavAndMain(); setTallyExchangeStatus(res.summary); showToast(res.summary); }
+        else { setTallyExchangeStatus(res.summary, true); showToast(res.summary, 'error'); }
+        return;
+      }
+      if (/<html[\s>]/i.test(xmlText) || (/<table[\s>]/i.test(xmlText) && !/<ENVELOPE[\s>]/i.test(xmlText))) {
+        const rows = extractRowsFromHtmlOrSpreadsheetXml(xmlText);
+        const res = importTabularRows(rows, 'HTML/XLS Table');
+        if (res.ok) { saveState(); renderNavAndMain(); setTallyExchangeStatus(res.summary); showToast(res.summary); }
+        else { setTallyExchangeStatus(res.summary, true); showToast(res.summary, 'error'); }
+        return;
+      }
+
       // TallyPrime exports often include &#4; ("Not Applicable" / "Any") which fails strict XML 1.0 DOMParser
       const safeXml = String(xmlText || '').replace(/&#0*4;|&#x0*4;/gi, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
       const doc = new DOMParser().parseFromString(safeXml, 'text/xml');
       if (doc.querySelector('parsererror')) {
-        setTallyExchangeStatus('Invalid XML file — check that it is a valid TallyPrime export (.xml).', true);
-        return showToast('Invalid TallyPrime XML file.', 'error');
+        // Fallback: salvage HTML table or text hint
+        const errTxt = (doc.querySelector('parsererror')?.textContent || '').trim().slice(0, 120);
+        setTallyExchangeStatus(`Could not parse XML (${errTxt || 'malformed XML'}). Tip: If exported from TallyPrime, try UTF-16/UTF-8 XML or Excel (.xlsx/.csv).`, true);
+        return showToast('XML parse error — see status box.', 'error');
       }
-      const tagText = (el, tag) => (el.getElementsByTagName(tag)[0]?.textContent || '').trim();
+      const getByTag = (el, tag) => {
+        const up = tag.toUpperCase();
+        return Array.from(el.getElementsByTagName('*')).filter(n => n.localName && n.localName.toUpperCase() === up);
+      };
+      const tagText = (el, tag) => (getByTag(el, tag)[0]?.textContent || '').trim();
       let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, vAdded = 0;
 
       // 1) Import Sundry Debtor Ledgers -> state.dealers
-      Array.from(doc.getElementsByTagName('LEDGER')).forEach(el => {
+      getByTag(doc, 'LEDGER').forEach(el => {
         const name = (el.getAttribute('NAME') || tagText(el, 'NAME')).trim();
         if (!name) return;
         const parent = tagText(el, 'PARENT').toLowerCase();
         const gstin = tagText(el, 'PARTYGSTIN').toUpperCase();
         const phone = normPhone10(tagText(el, 'LEDGERMOBILE') || tagText(el, 'LEDGERPHONE'));
         if (parent && !parent.includes('debtor') && !parent.includes('dealer') && !gstin && !phone) return;
-        const addrNodes = Array.from(el.getElementsByTagName('ADDRESS')).map(a => a.textContent.trim()).filter(Boolean);
+        const addrNodes = getByTag(el, 'ADDRESS').map(a => a.textContent.trim()).filter(Boolean);
         const city = tagText(el, 'LEDSTATENAME') || addrNodes[addrNodes.length - 1] || 'Kalaburagi';
         const pincode = tagText(el, 'PINCODE');
         const proprietor = tagText(el, 'LEDGERCONTACT');
@@ -11458,8 +11733,8 @@ ${invXml}
       });
 
       // 2) Import Stock Items -> state.inventory
-      Array.from(doc.getElementsByTagName('STOCKITEM')).forEach(el => {
-        const nameNodes = Array.from(el.getElementsByTagName('NAME')).map(n => n.textContent.trim()).filter(Boolean);
+      getByTag(doc, 'STOCKITEM').forEach(el => {
+        const nameNodes = getByTag(el, 'NAME').map(n => n.textContent.trim()).filter(Boolean);
         const name = (el.getAttribute('NAME') || nameNodes[0] || '').trim();
         if (!name) return;
         const code = (nameNodes[1] || el.getAttribute('CODE') || ('VC-' + Math.random().toString(36).slice(2, 6).toUpperCase())).toUpperCase();
@@ -11468,7 +11743,7 @@ ${invXml}
         const stock = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'CLOSINGBALANCE') || tagText(el, 'OPENINGBALANCE')))));
         const cost = Math.max(0, parseTallyNumber(tagText(el, 'CLOSINGRATE') || tagText(el, 'OPENINGRATE')));
         const reorder = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'REORDERLEVEL')))));
-        const igstEl = Array.from(el.getElementsByTagName('RATEDETAILS.LIST')).find(r => tagText(r, 'GSTRATEDUTYHEAD').toLowerCase().includes('integrated'));
+        const igstEl = getByTag(el, 'RATEDETAILS.LIST').find(r => tagText(r, 'GSTRATEDUTYHEAD').toLowerCase().includes('integrated'));
         const gstPct = igstEl ? parseTallyNumber(tagText(igstEl, 'GSTRATE')) : 18;
         const narr = tagText(el, 'NARRATION');
         const rateMatch = narr.match(/DealerRate:\s*([0-9.]+)/i);
@@ -11494,14 +11769,14 @@ ${invXml}
       });
 
       // 3) Import Sales Vouchers -> state.orders
-      Array.from(doc.getElementsByTagName('VOUCHER')).forEach(el => {
+      getByTag(doc, 'VOUCHER').forEach(el => {
         const vType = (el.getAttribute('VCHTYPE') || tagText(el, 'VOUCHERTYPENAME')).toLowerCase();
         if (!vType.includes('sales')) return;
         const vNo = tagText(el, 'VOUCHERNUMBER') || ('TLY-' + Date.now().toString().slice(-5));
         if ((state.orders || []).some(o => String(o.id).toLowerCase() === vNo.toLowerCase())) return;
         const party = tagText(el, 'PARTYLEDGERNAME') || tagText(el, 'PARTYNAME') || 'Imported Dealer';
         const dObj = (state.dealers || []).find(d => d.name.toLowerCase() === party.toLowerCase());
-        const invNodes = Array.from(el.getElementsByTagName('ALLINVENTORYENTRIES.LIST'));
+        const invNodes = getByTag(el, 'ALLINVENTORYENTRIES.LIST');
         const items = invNodes.map(n => {
           const nm = tagText(n, 'STOCKITEMNAME');
           const qty = Math.max(1, Math.round(Math.abs(parseTallyNumber(tagText(n, 'BILLEDQTY') || tagText(n, 'ACTUALQTY')))) || 1);
@@ -11511,7 +11786,7 @@ ${invXml}
           return { skuId: sku ? sku.id : '', skuName: nm || 'Item', qty, rate, gstPct: sku ? Number(sku.gstPct ?? 18) : 18 };
         }).filter(it => it.skuName);
         const totalQty = items.reduce((s, it) => s + it.qty, 0) || 1;
-        const partyEntry = Array.from(el.getElementsByTagName('LEDGERENTRIES.LIST')).find(l => tagText(l, 'LEDGERNAME').toLowerCase() === party.toLowerCase());
+        const partyEntry = getByTag(el, 'LEDGERENTRIES.LIST').find(l => tagText(l, 'LEDGERNAME').toLowerCase() === party.toLowerCase());
         const grandTotal = Math.round(Math.abs(parseTallyNumber(partyEntry ? tagText(partyEntry, 'AMOUNT') : '')) || items.reduce((s, it) => s + it.rate * it.qty * (1 + it.gstPct / 100), 0));
         state.orders.unshift({
           id: vNo,
@@ -11526,6 +11801,25 @@ ${invXml}
         vAdded++;
       });
 
+      // 4) Fallback for TallyPrime Report XML (Trial Balance / Stock Summary / DSPACCNAME)
+      if (dAdded + dUpdated + sAdded + sUpdated + vAdded === 0) {
+        const dspNames = getByTag(doc, 'DSPACCNAME').map(el => tagText(el, 'DSPDISPNAME')).filter(Boolean);
+        const stkQtys = getByTag(doc, 'DSPSTKCL').map(el => parseTallyNumber(tagText(el, 'DSPCLQTY')));
+        const clAmts = getByTag(doc, 'DSPCLAMTA').map(el => parseTallyNumber(el.textContent));
+        if (dspNames.length > 0) {
+          dspNames.forEach((nm, idx) => {
+            if (/^total|^grand/i.test(nm)) return;
+            if (stkQtys.length > 0 && idx < stkQtys.length) {
+              const ex = (state.inventory || []).find(s => s.name.toLowerCase() === nm.toLowerCase());
+              if (ex) { ex.stock = Math.max(0, Math.round(Math.abs(stkQtys[idx]))); sUpdated++; }
+            } else if (clAmts.length > 0 && idx < clAmts.length) {
+              const ex = (state.dealers || []).find(d => d.name.toLowerCase() === nm.toLowerCase());
+              if (ex) { ex.due = Math.round(Math.abs(clAmts[idx])); dUpdated++; }
+            }
+          });
+        }
+      }
+
       const total = dAdded + dUpdated + sAdded + sUpdated + vAdded;
       if (total > 0) {
         saveState();
@@ -11534,168 +11828,201 @@ ${invXml}
         setTallyExchangeStatus(summary);
         showToast(summary);
       } else {
-        setTallyExchangeStatus('XML parsed, but no new Ledgers, Stock Items, or Sales Vouchers were found.', true);
+        setTallyExchangeStatus('XML read successfully, but no matching <LEDGER>, <STOCKITEM>, or <VOUCHER> records were found. Try exporting Masters/Vouchers in XML or Excel (.xlsx).', true);
         showToast('No matching Tally XML records found.', 'error');
       }
+    }
+
+    async function importPdfFile(buf, fileName) {
+      if (typeof pdfjsLib === 'undefined') {
+        setTallyExchangeStatus('PDF reader library did not load (check internet connection). Try uploading XML, Excel (.xls/.xlsx), or CSV.', true);
+        return showToast('PDF library offline — use XML/XLS/CSV.', 'error');
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      const lines = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const byY = new Map();
+        (content.items || []).forEach(it => {
+          const y = Math.round((it.transform && it.transform[5]) || 0);
+          if (!byY.has(y)) byY.set(y, []);
+          byY.get(y).push(it);
+        });
+        Array.from(byY.keys()).sort((a, b) => b - a).forEach(y => {
+          const row = byY.get(y).sort((a, b) => ((a.transform && a.transform[4]) || 0) - ((b.transform && b.transform[4]) || 0));
+          const ln = row.map(x => x.str).join(' ').replace(/\s+/g, ' ').trim();
+          if (ln) lines.push(ln);
+        });
+      }
+      const fullText = lines.join('\n');
+      if (fullText.trim().length < 15) {
+        setTallyExchangeStatus(`"${fileName}" appears to be a scanned image PDF (no selectable text). Export from TallyPrime as XML / Excel (.xlsx) / CSV for accurate import.`, true);
+        return showToast('Scanned PDF has no text — use XML/XLS/CSV.', 'error');
+      }
+
+      // Extract GSTIN-linked dealers & invoice hints
+      const gstRe = /\b\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]\b/g;
+      const foundGstins = Array.from(new Set((fullText.toUpperCase().match(gstRe) || [])));
+      let dAdded = 0, dUpdated = 0;
+      const phones = (fullText.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/g) || []).map(normPhone10).filter(p => p.length === 10);
+
+      if (foundGstins.length > 0) {
+        foundGstins.forEach(g => {
+          const ex = (state.dealers || []).find(d => d.gstin && d.gstin.toUpperCase() === g);
+          const lineIdx = lines.findIndex(l => l.toUpperCase().includes(g));
+          const nearLine = lineIdx >= 0 ? lines[Math.max(0, lineIdx - 1)] : '';
+          const firmGuess = nearLine.replace(/gstin[:\s]*.*/i, '').replace(/buyer|consignee|party|bill to|m\/s\.?/gi, '').replace(/[^a-zA-Z0-9 &.,'-]/g, '').trim();
+          if (ex) {
+            dUpdated++;
+          } else if (firmGuess.length >= 3 && firmGuess.length <= 70) {
+            state.dealers.unshift({
+              id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
+              name: firmGuess, proprietor: '', city: inferTallyState(g, ''),
+              phone: phones[0] || '', gstin: g, transporter: '', assignedTo: 'Suresh',
+              limit: 100000, due: 0, aging: 0, pin: String(6001 + state.dealers.length), discountPct: 0
+            });
+            dAdded++;
+          }
+        });
+      }
+
+      // Fallback: if PDF lines look like delimited table rows, try tabular import
+      let tabRes = null;
+      if (dAdded + dUpdated === 0) {
+        const spaceCols = lines.map(l => l.split(/\s{2,}|\t/).map(x => x.trim()).filter(Boolean)).filter(r => r.length >= 3);
+        if (spaceCols.length >= 2) tabRes = importTabularRows(spaceCols, 'PDF Table');
+      }
+
+      if (dAdded + dUpdated > 0) {
+        saveState(); renderNavAndMain();
+        const msg = `PDF "${fileName}" scanned (${pdf.numPages} pg): Dealers (+${dAdded} new, ${dUpdated} matched GSTIN).`;
+        setTallyExchangeStatus(msg); showToast(msg);
+      } else if (tabRes && tabRes.ok) {
+        saveState(); renderNavAndMain();
+        setTallyExchangeStatus(tabRes.summary); showToast(tabRes.summary);
+      } else {
+        setTallyExchangeStatus(`PDF "${fileName}" read (${pdf.numPages} pg, ${lines.length} lines), found ${foundGstins.length} GSTIN(s) & ${phones.length} mobile(s), but no structured Dealer/SKU table rows. Tip: For best accuracy, export TallyPrime as XML or Excel (.xls/.xlsx).`, true);
+        showToast('PDF read — no matching records to import.', 'error');
+      }
+    }
+
+    async function importExcelFile(buf, fileName) {
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.read(buf, { type: 'array' });
+        let combinedSummary = [], totalImported = 0;
+        for (const sName of (wb.SheetNames || [])) {
+          const sheet = wb.Sheets[sName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+          if (rows && rows.length >= 2) {
+            const res = importTabularRows(rows, `Excel (${sName})`);
+            if (res.ok) { totalImported += res.count; combinedSummary.push(res.summary); }
+          }
+        }
+        if (totalImported > 0) {
+          saveState(); renderNavAndMain();
+          const msg = combinedSummary.join(' | ');
+          setTallyExchangeStatus(msg); showToast(msg);
+          return;
+        }
+        setTallyExchangeStatus(`Excel "${fileName}" opened (${(wb.SheetNames || []).length} sheet(s)), but no matching Dealer, Stock SKU, or Order columns were found.`, true);
+        return showToast('Excel opened — no matching columns.', 'error');
+      }
+      // Offline fallback: HTML table or SpreadsheetML XML disguised as .xls
+      const text = decodeBytesSmart(buf);
+      const rows = extractRowsFromHtmlOrSpreadsheetXml(text);
+      if (rows.length >= 2) {
+        const res = importTabularRows(rows, 'XLS Table');
+        if (res.ok) { saveState(); renderNavAndMain(); setTallyExchangeStatus(res.summary); showToast(res.summary); return; }
+      }
+      setTallyExchangeStatus('Excel reader library did not load (offline?). Export as CSV or XML instead.', true);
+      showToast('Excel library offline — use XML/CSV.', 'error');
     }
 
     document.getElementById('fileImportInput').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       const fname = f.name.toLowerCase();
+      setTallyExchangeStatus(`Reading "${f.name}"…`);
       const r = new FileReader();
-      r.onload = () => {
+      r.onload = async () => {
         try {
-          const text = String(r.result || '').replace(/^\uFEFF/, '');
-          if (fname.endsWith('.xml')) {
+          const buf = r.result;
+          const u8 = new Uint8Array(buf);
+          const isPdfMagic = u8.length >= 5 && u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46 && u8[4] === 0x2D; // %PDF-
+          const isZipMagic = u8.length >= 2 && u8[0] === 0x50 && u8[1] === 0x4B; // PK (.xlsx/.ods)
+          const isOleMagic = u8.length >= 4 && u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0; // BIFF .xls
+
+          // 1) PDF
+          if (fname.endsWith('.pdf') || isPdfMagic) {
+            await importPdfFile(buf, f.name);
+            return;
+          }
+          // 2) Binary Excel (.xlsx / .xls / .ods)
+          if (fname.endsWith('.xlsx') || fname.endsWith('.xls') || fname.endsWith('.ods') || isZipMagic || isOleMagic) {
+            await importExcelFile(buf, f.name);
+            return;
+          }
+
+          // 3) Text-based formats with smart UTF-16 / UTF-8 / Windows-1252 decoding
+          const text = decodeBytesSmart(buf).replace(/^\uFEFF/, '');
+          const trimmed = text.trim();
+          if (!trimmed) {
+            setTallyExchangeStatus(`"${f.name}" is empty.`, true);
+            return showToast('Selected file is empty.', 'error');
+          }
+
+          // 4) XML / HTML / TallyPrime XML
+          if (fname.endsWith('.xml') || fname.endsWith('.html') || fname.endsWith('.htm') || trimmed.startsWith('<')) {
             importTallyXml(text);
             return;
           }
-          if (fname.endsWith('.json')) {
-            const p = JSON.parse(text);
-            if (Array.isArray(p.dealers)) {
-              state = p; saveState(); closeModal('settingsModal'); renderNavAndMain();
-              showToast('JSON backup restored.');
-              return;
-            }
-          } else if (fname.endsWith('.csv')) {
-            const parseCsvLine = (row) => {
-              const out = []; let cur = ''; let inQ = false;
-              for (let i = 0; i < row.length; i++) {
-                const ch = row[i];
-                if (ch === '"' && row[i + 1] === '"') { cur += '"'; i++; }
-                else if (ch === '"') inQ = !inQ;
-                else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
-                else cur += ch;
-              }
-              out.push(cur.trim());
-              return out;
-            };
-            const rawLines = text.trim().split(/\r?\n/).filter(Boolean);
-            if (rawLines.length < 2) return showToast('CSV has no data rows.', 'error');
-            const headers = parseCsvLine(rawLines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
-            const findCol = (aliases, fallback) => {
-              for (const a of aliases) {
-                const idx = headers.indexOf(a);
-                if (idx !== -1) return idx;
-              }
-              for (const a of aliases) {
-                const idx = headers.findIndex(h => h.includes(a));
-                if (idx !== -1) return idx;
-              }
-              return fallback;
-            };
-            const getCell = (row, aliases, fallback) => {
-              const idx = findCol(aliases, fallback);
-              return idx >= 0 && idx < row.length ? row[idx] : '';
-            };
-            const isInventoryCsv = headers.some(h => h.includes('sku') || h.includes('code') || h.includes('stock') || h.includes('item'));
-            const rows = rawLines.slice(1).map(parseCsvLine);
-            let updated = 0, added = 0;
 
-            if (isInventoryCsv) {
-              rows.forEach(c => {
-                const code = (getCell(c, ['code', 'sku', 'itemcode'], 0) || '').toUpperCase();
-                const name = getCell(c, ['name', 'itemname', 'product', 'stockitem'], 1) || code;
-                if (!code && !name) return;
-                const finalCode = code || ('VC-' + Math.floor(100 + Math.random() * 900));
-                const category = getCell(c, ['category', 'group', 'parent'], 2);
-                const costRaw = getCell(c, ['cost', 'purchasecost', 'openingrate'], 3);
-                const rateRaw = getCell(c, ['rate', 'dealerrate', 'sellingprice'], 4);
-                const gstRaw = getCell(c, ['gstpct', 'gst', 'tax'], -1);
-                const stockRaw = getCell(c, ['stock', 'qty', 'closingbalance', 'openingbalance'], 5);
-                const reorderRaw = getCell(c, ['reorder', 'reorderlevel', 'min'], 6);
-                const hsn = (getCell(c, ['hsn', 'hsncode'], -1) || '').toUpperCase();
-                const ex = (state.inventory || []).find(s => s.code.toLowerCase() === finalCode.toLowerCase() || s.name.toLowerCase() === name.toLowerCase());
-                if (ex) {
-                  if (category) ex.category = category;
-                  if (costRaw !== '') ex.cost = Number(costRaw) || ex.cost;
-                  if (rateRaw !== '') ex.rate = Number(rateRaw) || ex.rate;
-                  if (gstRaw !== '') ex.gstPct = Math.max(0, Math.min(100, Number(gstRaw)));
-                  if (stockRaw !== '') ex.stock = Math.max(0, Math.round(parseTallyNumber(stockRaw)));
-                  if (reorderRaw !== '') ex.reorder = Math.max(0, Math.round(parseTallyNumber(reorderRaw)));
-                  if (hsn) ex.hsn = hsn;
-                  updated++;
-                } else {
-                  state.inventory.push({
-                    id: 'sku' + Date.now() + Math.random().toString(36).slice(2, 5),
-                    code: finalCode, name, category: category || 'General', hsn,
-                    cost: Number(costRaw) || 0, rate: Number(rateRaw) || 0,
-                    gstPct: gstRaw !== '' ? Math.max(0, Math.min(100, Number(gstRaw))) : 18,
-                    stock: Math.max(0, Math.round(parseTallyNumber(stockRaw))),
-                    reorder: reorderRaw !== '' ? Math.max(0, Math.round(parseTallyNumber(reorderRaw))) : 10
-                  });
-                  added++;
-                }
-              });
-              if (updated + added > 0) {
-                saveState(); renderNavAndMain();
-                const msg = `Tally Stock CSV Sync: ${updated} updated, ${added} added!`;
-                setTallyExchangeStatus(msg); showToast(msg); return;
+          // 5) JSON (full backup, partial object, or plain array)
+          if (fname.endsWith('.json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+            const p = JSON.parse(trimmed);
+            if (p && !Array.isArray(p) && (Array.isArray(p.dealers) || Array.isArray(p.inventory) || Array.isArray(p.orders))) {
+              if (Array.isArray(p.dealers) && Array.isArray(p.inventory)) {
+                state = p; saveState(); renderNavAndMain();
+                setTallyExchangeStatus(`Full JSON backup restored (${p.dealers.length} dealers, ${p.inventory.length} SKUs).`);
+                return showToast('JSON backup restored.');
               }
-            } else {
-              rows.forEach(c => {
-                const name = getCell(c, ['name', 'partyname', 'ledgername', 'dealer'], 0);
-                if (!name) return;
-                const proprietor = getCell(c, ['proprietor', 'contact', 'owner'], 1);
-                const status = getCell(c, ['status'], -1);
-                const district = getCell(c, ['district'], -1);
-                const taluk = getCell(c, ['taluk'], -1);
-                const city = getCell(c, ['city', 'town', 'state'], 2);
-                const address = getCell(c, ['address'], -1);
-                const pincode = getCell(c, ['pincode', 'pin'], -1);
-                const phone = getCell(c, ['phone', 'mobile'], 3);
-                const gstin = getCell(c, ['gstin', 'gst'], 4).toUpperCase();
-                const transporter = getCell(c, ['transporter'], 5);
-                const assignedTo = getCell(c, ['assignedto', 'salesman', 'executive'], 6);
-                const limitRaw = getCell(c, ['limit', 'creditlimit'], 7);
-                const dueRaw = getCell(c, ['due', 'closingbalance', 'balance', 'openingbalance'], 8);
-                const agingRaw = getCell(c, ['aging', 'days'], 9);
-                const ex = (state.dealers || []).find(d => d.name.toLowerCase() === name.toLowerCase());
-                if (ex) {
-                  if (proprietor) ex.proprietor = proprietor;
-                  if (status) ex.status = status;
-                  if (district) ex.district = district;
-                  if (taluk) ex.taluk = taluk;
-                  if (city) ex.city = city;
-                  if (address) ex.address = address;
-                  if (pincode) ex.pincode = pincode;
-                  if (phone) ex.phone = phone;
-                  if (gstin) ex.gstin = gstin;
-                  if (transporter) ex.transporter = transporter;
-                  if (assignedTo) ex.assignedTo = assignedTo;
-                  if (limitRaw !== '') ex.limit = Math.abs(parseTallyNumber(limitRaw)) || ex.limit;
-                  if (dueRaw !== '') ex.due = Math.abs(Math.round(parseTallyNumber(dueRaw)));
-                  if (agingRaw !== '') ex.aging = Math.max(0, Math.round(parseTallyNumber(agingRaw)));
-                  updated++;
-                } else {
-                  state.dealers.unshift({
-                    id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
-                    name, proprietor, status: status || undefined, district, taluk, city, address, pincode,
-                    phone, gstin, transporter, assignedTo: assignedTo || 'Suresh',
-                    limit: limitRaw !== '' ? Math.abs(parseTallyNumber(limitRaw)) : 100000,
-                    due: dueRaw !== '' ? Math.abs(Math.round(parseTallyNumber(dueRaw))) : 0,
-                    aging: agingRaw !== '' ? Math.max(0, Math.round(parseTallyNumber(agingRaw))) : 0,
-                    pin: String(6001 + state.dealers.length), discountPct: 0
-                  });
-                  added++;
-                }
-              });
-              if (updated + added > 0) {
-                saveState(); renderNavAndMain();
-                const msg = `Tally Dealer CSV Sync: ${updated} updated, ${added} added!`;
-                setTallyExchangeStatus(msg); showToast(msg); return;
-              }
+              if (Array.isArray(p.dealers)) state.dealers = p.dealers;
+              if (Array.isArray(p.inventory)) state.inventory = p.inventory;
+              if (Array.isArray(p.orders)) state.orders = p.orders;
+              saveState(); renderNavAndMain();
+              setTallyExchangeStatus(`Partial JSON imported (${(p.dealers || []).length} dealers, ${(p.inventory || []).length} SKUs, ${(p.orders || []).length} orders).`);
+              return showToast('JSON data imported.');
             }
+            if (Array.isArray(p) && p.length > 0 && typeof p[0] === 'object') {
+              const keys = Object.keys(p[0]);
+              const rows = [keys, ...p.map(obj => keys.map(k => obj[k]))];
+              const res = importTabularRows(rows, 'JSON Array');
+              if (res.ok) { saveState(); renderNavAndMain(); setTallyExchangeStatus(res.summary); return showToast(res.summary); }
+            }
+            setTallyExchangeStatus('JSON parsed, but no dealers/inventory/orders arrays were found.', true);
+            return showToast('JSON has no matching data.', 'error');
           }
-          setTallyExchangeStatus('Unsupported or empty file. Please upload a TallyPrime .xml, .csv, or .json backup.', true);
-          showToast('Invalid file format.', 'error');
+
+          // 6) CSV / TSV / TXT
+          const rows = parseDelimitedText(text);
+          const res = importTabularRows(rows, fname.endsWith('.tsv') ? 'TSV' : 'CSV');
+          if (res.ok) {
+            saveState(); renderNavAndMain();
+            setTallyExchangeStatus(res.summary);
+            showToast(res.summary);
+            return;
+          }
+          setTallyExchangeStatus(`Could not import "${f.name}" — ${res.summary}`, true);
+          showToast('No matching records found — see status box.', 'error');
         } catch (err) {
-          setTallyExchangeStatus('Import failed: ' + (err?.message || 'parse error'), true);
-          showToast('Import failed.', 'error');
+          setTallyExchangeStatus(`Import error for "${f.name}": ${err?.message || 'parse error'}`, true);
+          showToast('Import failed — see status box.', 'error');
         }
       };
-      r.readAsText(f); e.target.value = '';
+      r.readAsArrayBuffer(f);
+      e.target.value = '';
     });
 
     document.getElementById('btnResetDemo').addEventListener('click', () => {
