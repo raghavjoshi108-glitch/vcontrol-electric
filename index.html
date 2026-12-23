@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="theme-parchment theme-field-sunlight">
+<html lang="en" class="theme-emerald-ivory">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.90" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.90" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.91" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.91" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -39,14 +39,26 @@
     (function () {
       try {
         var isMob = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
-        var valid = ['pearl-glass','obsidian-glass','field-sunlight','exec-compact','agri-mint','solar-apricot','ivory-porcelain','dark-obsidian'];
-        var darks = ['obsidian-glass','dark-obsidian'];
-        var m = localStorage.getItem('vcontrol_theme_mobile_v3') || localStorage.getItem('vcontrol_theme_v2') || 'pearl-glass';
-        var d = localStorage.getItem('vcontrol_theme_desktop_v3') || 'obsidian-glass';
+        var valid = ['aurum-carbon', 'cobalt-aurora', 'emerald-ivory'];
+        var mapLegacy = {
+          'obsidian-glass': 'aurum-carbon',
+          'dark-obsidian': 'aurum-carbon',
+          'solar-apricot': 'aurum-carbon',
+          'exec-compact': 'cobalt-aurora',
+          'pearl-glass': 'emerald-ivory',
+          'field-sunlight': 'emerald-ivory',
+          'agri-mint': 'emerald-ivory',
+          'ivory-porcelain': 'emerald-ivory'
+        };
+        var norm = function (v, fb) {
+          if (valid.indexOf(v) !== -1) return v;
+          if (v && mapLegacy[v]) return mapLegacy[v];
+          return fb;
+        };
+        var m = norm(localStorage.getItem('vcontrol_theme_mobile_v4') || localStorage.getItem('vcontrol_theme_mobile_v3'), 'emerald-ivory');
+        var d = norm(localStorage.getItem('vcontrol_theme_desktop_v4') || localStorage.getItem('vcontrol_theme_desktop_v3'), 'aurum-carbon');
         var t = isMob ? m : d;
-        if (valid.indexOf(t) === -1) t = isMob ? 'pearl-glass' : 'obsidian-glass';
-        var r = document.documentElement;
-        r.className = darks.indexOf(t) !== -1 ? ('theme-' + t) : ('theme-parchment theme-' + t);
+        document.documentElement.className = 'theme-' + t;
       } catch (e) {}
     })();
   </script>
@@ -601,92 +613,92 @@
     #bulkAssignModal #bulkAssignSelectedText { color: #FBBF24 !important; }
 
     /* Light themes (Pearl Glass, Field Sunlight, Parchment, Agri-Mint, Solar Apricot, Ivory Porcelain, Exec Compact) */
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-bar,
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-footer {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-bar,
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-footer {
       background: #F1F5F9 !important;
       border-color: #CBD5E1 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-list {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-list {
       background: #F8FAFC !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row {
       background: #FFFFFF !important;
       border: 1px solid #CBD5E1 !important;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row:hover {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row:hover {
       background: #F0F9FF !important;
       border-color: #0284C7 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row.is-checked {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row.is-checked {
       background: #FFFBEB !important;
       border-color: #D97706 !important;
       box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.25);
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-name {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-name {
       color: #0F172A !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-meta {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-meta {
       color: #475569 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-mine {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-mine {
       background: #DCFCE7 !important;
       color: #166534 !important;
       border: 1px solid #86EFAC !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-other {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-other {
       background: #E0F2FE !important;
       color: #075985 !important;
       border: 1px solid #7DD3FC !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-none {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-none {
       background: #FEF3C7 !important;
       color: #92400E !important;
       border: 1px solid #FCD34D !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-st {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-st {
       background: #E2E8F0 !important;
       color: #334155 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt {
       background: #FFFFFF !important;
       color: #334155 !important;
       border-color: #CBD5E1 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt:hover {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt:hover {
       background: #E2E8F0 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt.is-active {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt.is-active {
       background: #0369A1 !important;
       color: #FFFFFF !important;
       border-color: #0369A1 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkSelectVisible {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkSelectVisible {
       background: #E0F2FE !important;
       color: #0369A1 !important;
       border-color: #7DD3FC !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkClearSel {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkClearSel {
       background: #E2E8F0 !important;
       color: #334155 !important;
       border-color: #CBD5E1 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignStatsText {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignStatsText {
       color: #334155 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignSelectedText {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignSelectedText {
       color: #B45309 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignEmpSelect {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignEmpSelect {
       background: #FFFFFF !important;
       color: #075985 !important;
       border-color: #0284C7 !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkApplyAssign {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkApplyAssign {
       background: linear-gradient(135deg, #B45309 0%, #92400E 100%) !important;
       color: #FFFFFF !important;
     }
-    :is(html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkUnlinkSelected {
+    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkUnlinkSelected {
       background: #FEE2E2 !important;
       color: #B91C1C !important;
       border-color: #FCA5A5 !important;
@@ -695,11 +707,20 @@
     /* Option A: Layered 3D depth & 1px specular top-edge light-catch */
     html:not(.vc-motion-off) .glass-card {
       position: relative;
-      overflow: hidden;
       box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
     }
-    html:not(.theme-parchment):not(.vc-motion-off) .glass-card {
+    html:not(.vc-motion-off) .glass-card:not(.overflow-y-auto):not(.overflow-auto):not(.vc-allow-scroll) {
+      overflow: hidden;
+    }
+    .fixed > .glass-card.overflow-y-auto,
+    .vc-modal-scroll {
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    html:not(.theme-parchment):not(.theme-emerald-ivory):not(.vc-motion-off) .glass-card {
       box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
@@ -993,6 +1014,264 @@
       -webkit-backdrop-filter: none !important;
     }
 
+    /* ==================== v2.91 COLAB L4 GPU SIGNATURE THEMES (3 TRULY DISTINCT STYLES) ==================== */
+
+    /* THEME 1: AURUM CARBON — Forged Matte Carbon & 24K Liquid Gold (Luxury Dark · Sharp 10px Executive) */
+    html.theme-aurum-carbon { font-size: 15px; }
+    html.theme-aurum-carbon body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      background-color: #06070A !important;
+      color: #F5F2EA !important;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.022) 0px, rgba(255,255,255,0.022) 1px, transparent 1px, transparent 7px),
+        repeating-linear-gradient(45deg, rgba(245,158,11,0.018) 0px, rgba(245,158,11,0.018) 1px, transparent 1px, transparent 11px),
+        radial-gradient(60rem 36rem at 8% -12%, rgba(245, 158, 11, 0.24), transparent 58%),
+        radial-gradient(48rem 32rem at 96% 108%, rgba(217, 119, 6, 0.16), transparent 60%) !important;
+      background-attachment: fixed !important;
+    }
+    html.theme-aurum-carbon h1, html.theme-aurum-carbon h2, html.theme-aurum-carbon h3, html.theme-aurum-carbon h4 {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    html.theme-aurum-carbon header,
+    html.theme-aurum-carbon .bg-obsidian-950\/95 {
+      background-color: rgba(8, 9, 13, 0.84) !important;
+      border-color: rgba(245, 158, 11, 0.22) !important;
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+    }
+    html.theme-aurum-carbon #desktopSubNavWrap,
+    html.theme-aurum-carbon #mobileBottomNav {
+      background-color: rgba(11, 12, 17, 0.86) !important;
+      border-color: rgba(245, 158, 11, 0.18) !important;
+    }
+    html.theme-aurum-carbon .glass-card {
+      background: linear-gradient(155deg, rgba(22, 24, 30, 0.88) 0%, rgba(10, 11, 15, 0.92) 100%) !important;
+      border: 1px solid rgba(245, 158, 11, 0.24) !important;
+      border-radius: 0.65rem !important;
+      box-shadow: 0 20px 44px -16px rgba(0,0,0,0.85), inset 0 1px 0 rgba(253,230,138,0.18) !important;
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+    }
+    html.theme-aurum-carbon .fixed > .glass-card {
+      background: linear-gradient(160deg, rgba(20, 22, 28, 0.97) 0%, rgba(9, 10, 14, 0.98) 100%) !important;
+      border-color: rgba(245, 158, 11, 0.34) !important;
+    }
+    html.theme-aurum-carbon .rounded-2xl { border-radius: 0.65rem !important; }
+    html.theme-aurum-carbon .tab-active {
+      background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(180,83,9,0.16)) !important;
+      color: #FDE68A !important;
+      border-color: rgba(245,158,11,0.6) !important;
+      box-shadow: 0 4px 16px -4px rgba(245,158,11,0.34) !important;
+    }
+    html.theme-aurum-carbon .bg-amber-500 {
+      background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%) !important;
+      color: #090A0D !important;
+    }
+    html.theme-aurum-carbon .bg-emerald-500 {
+      background: linear-gradient(135deg, #10B981 0%, #047857 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-aurum-carbon ::-webkit-scrollbar-track { background: #0B0C10; }
+    html.theme-aurum-carbon ::-webkit-scrollbar-thumb { background: rgba(245,158,11,0.45); border-radius: 9999px; }
+
+    /* THEME 2: COBALT AURORA — Electric Sapphire, Cyan & Violet Volumetric Glass (Spatial 20px) */
+    html.theme-cobalt-aurora { font-size: 15px; }
+    html.theme-cobalt-aurora body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      background-color: #03081C !important;
+      color: #EDF4FF !important;
+      background-image:
+        radial-gradient(64rem 42rem at 12% -10%, rgba(6, 182, 212, 0.34), transparent 56%),
+        radial-gradient(56rem 40rem at 92% 6%, rgba(129, 140, 248, 0.30), transparent 58%),
+        radial-gradient(52rem 36rem at 52% 112%, rgba(37, 99, 235, 0.28), transparent 60%),
+        linear-gradient(180deg, #03081C 0%, #061233 100%) !important;
+      background-attachment: fixed !important;
+    }
+    html.theme-cobalt-aurora h1, html.theme-cobalt-aurora h2, html.theme-cobalt-aurora h3, html.theme-cobalt-aurora h4 {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    html.theme-cobalt-aurora header,
+    html.theme-cobalt-aurora .bg-obsidian-950\/95 {
+      background-color: rgba(6, 16, 44, 0.72) !important;
+      border-color: rgba(34, 211, 238, 0.24) !important;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+    }
+    html.theme-cobalt-aurora #desktopSubNavWrap,
+    html.theme-cobalt-aurora #mobileBottomNav {
+      background-color: rgba(8, 22, 56, 0.74) !important;
+      border-color: rgba(99, 102, 241, 0.28) !important;
+    }
+    html.theme-cobalt-aurora .glass-card {
+      background: linear-gradient(145deg, rgba(16, 38, 86, 0.58) 0%, rgba(9, 20, 52, 0.72) 100%) !important;
+      border: 1px solid rgba(56, 189, 248, 0.26) !important;
+      border-radius: 1.25rem !important;
+      box-shadow: 0 22px 48px -18px rgba(2, 8, 28, 0.85), inset 0 1px 0 rgba(165, 243, 252, 0.24) !important;
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+    }
+    html.theme-cobalt-aurora .fixed > .glass-card {
+      background: linear-gradient(155deg, rgba(13, 30, 72, 0.94) 0%, rgba(7, 16, 42, 0.97) 100%) !important;
+      border-color: rgba(34, 211, 238, 0.38) !important;
+    }
+    html.theme-cobalt-aurora .tab-active {
+      background: linear-gradient(135deg, rgba(6,182,212,0.28), rgba(99,102,241,0.24)) !important;
+      color: #A5F3FC !important;
+      border-color: rgba(34,211,238,0.65) !important;
+      box-shadow: 0 6px 20px -6px rgba(6,182,212,0.45) !important;
+    }
+    html.theme-cobalt-aurora .text-amber-400,
+    html.theme-cobalt-aurora .text-amber-300 { color: #67E8F9 !important; }
+    html.theme-cobalt-aurora .bg-amber-500 {
+      background: linear-gradient(135deg, #06B6D4 0%, #2563EB 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 20px -6px rgba(6,182,212,0.55);
+    }
+    html.theme-cobalt-aurora .bg-amber-500 *, html.theme-cobalt-aurora .bg-amber-500 svg { color: #FFFFFF !important; }
+    html.theme-cobalt-aurora .bg-amber-500\/15,
+    html.theme-cobalt-aurora .bg-amber-500\/20 { background-color: rgba(6,182,212,0.16) !important; }
+    html.theme-cobalt-aurora .border-amber-500\/40,
+    html.theme-cobalt-aurora .border-amber-500\/35,
+    html.theme-cobalt-aurora .border-amber-500\/30 { border-color: rgba(34,211,238,0.42) !important; }
+    html.theme-cobalt-aurora input:focus, html.theme-cobalt-aurora select:focus, html.theme-cobalt-aurora textarea:focus {
+      border-color: #22D3EE !important;
+      box-shadow: 0 0 0 3px rgba(34,211,238,0.22) !important;
+    }
+    html.theme-cobalt-aurora ::-webkit-scrollbar-track { background: #040B20; }
+    html.theme-cobalt-aurora ::-webkit-scrollbar-thumb { background: rgba(34,211,238,0.48); border-radius: 9999px; }
+
+    /* THEME 3: EMERALD IVORY — Cool Architectural Porcelain & Imperial Emerald (ZERO Beige! Daylight Pro) */
+    html.theme-emerald-ivory { font-size: 15.5px; }
+    html.theme-emerald-ivory body {
+      font-family: 'IBM Plex Sans', system-ui, sans-serif !important;
+      background-color: #EFF5F4 !important;
+      color: #0B1220 !important;
+      font-variant-numeric: tabular-nums;
+      background-image:
+        radial-gradient(58rem 38rem at 6% -6%, rgba(16, 185, 129, 0.16), transparent 56%),
+        radial-gradient(52rem 34rem at 94% 4%, rgba(14, 165, 233, 0.13), transparent 58%),
+        radial-gradient(48rem 32rem at 50% 108%, rgba(20, 184, 166, 0.12), transparent 60%) !important;
+      background-attachment: fixed !important;
+    }
+    html.theme-emerald-ivory h1, html.theme-emerald-ivory h2, html.theme-emerald-ivory h3, html.theme-emerald-ivory h4 {
+      font-family: 'Outfit', 'IBM Plex Sans', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    html.theme-emerald-ivory header,
+    html.theme-emerald-ivory .bg-obsidian-950\/95,
+    html.theme-emerald-ivory .bg-obsidian-950 {
+      background-color: rgba(255, 255, 255, 0.86) !important;
+      border-color: #C7DCD6 !important;
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+    html.theme-emerald-ivory .bg-obsidian-900\/90,
+    html.theme-emerald-ivory .bg-obsidian-900,
+    html.theme-emerald-ivory #desktopSubNavWrap,
+    html.theme-emerald-ivory #mobileBottomNav {
+      background-color: rgba(235, 244, 241, 0.92) !important;
+      border-color: #C7DCD6 !important;
+    }
+    html.theme-emerald-ivory .glass-card {
+      background: linear-gradient(155deg, rgba(255,255,255,0.92) 0%, rgba(244,249,248,0.86) 100%) !important;
+      border: 1px solid #C9DFD9 !important;
+      border-radius: 0.9rem !important;
+      box-shadow: 0 14px 32px -16px rgba(6, 78, 59, 0.18), 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 #FFFFFF !important;
+    }
+    html.theme-emerald-ivory .fixed > .glass-card {
+      background: #FFFFFF !important;
+      border-color: #B4D3CA !important;
+      box-shadow: 0 24px 60px -20px rgba(6, 78, 59, 0.28) !important;
+    }
+    html.theme-emerald-ivory :is(.bg-slate-900, .bg-slate-900\/95, .bg-slate-900\/90, .bg-slate-900\/85, .bg-slate-900\/80, .bg-slate-900\/75, .bg-slate-900\/70, .bg-slate-900\/60, .bg-slate-900\/50) {
+      background-color: #FFFFFF !important;
+    }
+    html.theme-emerald-ivory :is(.bg-slate-950, .bg-slate-950\/95, .bg-slate-950\/90, .bg-slate-950\/80, .bg-slate-950\/75, .bg-slate-950\/70, .bg-slate-950\/60, .bg-slate-950\/50) {
+      background-color: #EDF4F2 !important;
+    }
+    html.theme-emerald-ivory :is(.bg-slate-800, .bg-slate-800\/90, .bg-slate-800\/80, .bg-slate-800\/70, .bg-slate-800\/60, .bg-slate-800\/50, .bg-slate-800\/40) {
+      background-color: #E4EFEC !important;
+    }
+    html.theme-emerald-ivory .bg-slate-700 { background-color: #CBDCD7 !important; }
+    html.theme-emerald-ivory :is(.hover\:bg-slate-700:hover, .hover\:bg-slate-800:hover, .hover\:bg-slate-800\/60:hover) {
+      background-color: #D1E4DF !important;
+    }
+    html.theme-emerald-ivory :is(.border-slate-800, .border-slate-800\/80, .border-slate-800\/70, .border-slate-800\/60, .border-slate-700, .border-slate-700\/70) {
+      border-color: #C7DCD6 !important;
+    }
+    html.theme-emerald-ivory .text-white { color: #0B1220 !important; }
+    html.theme-emerald-ivory :is(.text-slate-100, .text-slate-200) { color: #1E293B !important; }
+    html.theme-emerald-ivory .text-slate-300 { color: #334155 !important; }
+    html.theme-emerald-ivory :is(.text-slate-400, .text-slate-500) { color: #526375 !important; }
+    html.theme-emerald-ivory :is(.text-amber-400, .text-amber-300, .text-amber-200) { color: #047857 !important; }
+    html.theme-emerald-ivory :is(.bg-amber-500\/15, .bg-amber-500\/20, .bg-amber-500\/10) { background-color: rgba(4, 120, 87, 0.10) !important; }
+    html.theme-emerald-ivory :is(.border-amber-500\/40, .border-amber-500\/35, .border-amber-500\/30, .border-amber-500\/25) { border-color: rgba(4, 120, 87, 0.34) !important; }
+    html.theme-emerald-ivory :is(.text-emerald-400, .text-emerald-300, .text-emerald-200) { color: #065F46 !important; }
+    html.theme-emerald-ivory :is(.bg-emerald-500\/15, .bg-emerald-500\/20, .bg-emerald-500\/10) { background-color: rgba(6, 95, 70, 0.10) !important; }
+    html.theme-emerald-ivory :is(.text-sky-400, .text-sky-300, .text-sky-200) { color: #0369A1 !important; }
+    html.theme-emerald-ivory :is(.bg-sky-500\/20, .bg-sky-500\/15, .bg-sky-500\/10) { background-color: rgba(3, 105, 161, 0.10) !important; }
+    html.theme-emerald-ivory :is(.text-rose-400, .text-rose-300, .text-rose-200) { color: #BE123C !important; }
+    html.theme-emerald-ivory :is(.bg-rose-500\/20, .bg-rose-500\/15, .bg-rose-500\/10) { background-color: rgba(190, 18, 60, 0.10) !important; }
+    html.theme-emerald-ivory .bg-amber-500 {
+      background: linear-gradient(135deg, #059669 0%, #065F46 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-emerald-ivory .bg-emerald-500 {
+      background: linear-gradient(135deg, #047857 0%, #064E3B 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-emerald-ivory .bg-sky-500 {
+      background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-emerald-ivory :is(.bg-amber-500, .bg-emerald-500, .bg-sky-500) * { color: #FFFFFF !important; }
+    html.theme-emerald-ivory .tab-active {
+      background: #D1FAE5 !important;
+      color: #064E3B !important;
+      border-color: #059669 !important;
+      font-weight: 700 !important;
+    }
+    html.theme-emerald-ivory .tab-inactive { color: #475569 !important; }
+    html.theme-emerald-ivory input:not([type="checkbox"]):not([type="radio"]),
+    html.theme-emerald-ivory select,
+    html.theme-emerald-ivory textarea {
+      background-color: #FFFFFF !important;
+      color: #0B1220 !important;
+      border-color: #B4D3CA !important;
+    }
+    html.theme-emerald-ivory input:focus, html.theme-emerald-ivory select:focus, html.theme-emerald-ivory textarea:focus {
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16) !important;
+    }
+    html.theme-emerald-ivory ::-webkit-scrollbar-track { background: #E4EFEC; }
+    html.theme-emerald-ivory ::-webkit-scrollbar-thumb { background: #6EE7B7; border-radius: 9999px; }
+
+    /* Tabbed Settings Modal Controls (v2.91) */
+    #settingsModal .vc-set-tab {
+      color: #94A3B8;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+    #settingsModal .vc-set-tab.is-active {
+      background: rgba(16, 185, 129, 0.20);
+      color: #6EE7B7;
+      border-color: rgba(52, 211, 153, 0.45);
+      font-weight: 700;
+    }
+    :is(html.theme-emerald-ivory, html.theme-parchment) #settingsModal .vc-set-tab { color: #475569; }
+    :is(html.theme-emerald-ivory, html.theme-parchment) #settingsModal .vc-set-tab.is-active {
+      background: #D1FAE5;
+      color: #065F46;
+      border-color: #059669;
+    }
+    html.theme-cobalt-aurora #settingsModal .vc-set-tab.is-active {
+      background: rgba(6, 182, 212, 0.24);
+      color: #A5F3FC;
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       main#appMain > *, #loginModal > div, .logo-seal::after { animation: none !important; }
       .glass-card, button { transition: none !important; }
@@ -1013,7 +1292,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.90</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.91</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1092,7 +1371,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.90</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.91</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -1804,90 +2083,117 @@
     </div>
   </div>
 
-  <!-- MODAL: CLOUD, HELPLINE & BACKUP SETTINGS -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-white">Helpline, Supabase & Tally Backup</h3>
-        <button data-close-modal="settingsModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- MODAL: CLOUD, HELPLINE & BACKUP SETTINGS (Tabbed Pro UX v2.91) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Pinned Header + Tabs -->
+      <div class="p-4 sm:p-5 pb-3 border-b border-slate-800 space-y-3 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">Helpline, Supabase &amp; Tally Backup</h3>
+            <p class="text-[11px] text-slate-400">Switch tabs below — every option fits cleanly with full touch scrolling.</p>
+          </div>
+          <button data-close-modal="settingsModal" type="button" class="p-1.5 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-950/60 border border-slate-800">
+          <button type="button" data-settings-tab="tally" class="vc-set-tab is-active flex-1 min-w-[110px] px-3 py-1.5 rounded-lg text-xs transition">Tally &amp; Backup</button>
+          <button type="button" data-settings-tab="contact" class="vc-set-tab flex-1 min-w-[110px] px-3 py-1.5 rounded-lg text-xs transition">Helpline &amp; Access</button>
+          <button type="button" data-settings-tab="cloud" class="vc-set-tab flex-1 min-w-[100px] px-3 py-1.5 rounded-lg text-xs transition">Cloud Sync</button>
+        </div>
       </div>
 
-      <form id="supabaseForm" class="space-y-3 pb-4 border-b border-slate-800">
-        <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Supabase Live Cloud Sync (Multi-Device)</p>
-        <p class="text-[11px] text-slate-400">Paste your Supabase Project URL and Anon Public Key to sync Dealers, Discounts, Orders, Tours, Targets, Service OTPs & Videos live across all phones.</p>
-        <input id="supaUrl" type="url" placeholder="https://xxxxx.supabase.co" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-        <input id="supaKey" type="text" placeholder="eyJhbGciOi... (Anon Public Key)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-        <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950">Connect & Sync Now</button>
-      </form>
-
-      <form id="helplineForm" class="space-y-3 pb-4 border-b border-slate-800">
-        <p class="text-xs font-bold uppercase tracking-wider text-amber-400">V-CONTROL Service Helpline & Bank Info</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Service Contact Number</label>
-            <input id="setHelpline" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+      <!-- Scrollable Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+        <!-- TAB 1: TALLYPRIME XML / EXCEL / PDF / CSV / JSON -->
+        <div data-settings-panel="tally" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">TallyPrime XML, Excel &amp; CSV Exchange</p>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Import &amp; Export Ready</span>
           </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">UPI ID (Shown to Dealers)</label>
-            <input id="setUpi" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
-          </div>
-        </div>
-        <label id="dealerLoginToggleWrap" class="hidden flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-900/90 border border-amber-500/35 cursor-pointer">
-          <input id="setDealerLoginEnabled" type="checkbox" class="mt-0.5 accent-amber-400" />
-          <span class="text-xs text-slate-200 leading-snug"><strong>Allow Dealer Portal Login</strong><br /><span class="text-[11px] text-slate-400">When unchecked, all dealer logins are paused while Director, Accounts, Sales &amp; Service logins remain active.</span></span>
-        </label>
-        <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Contact Settings</button>
-      </form>
+          <p class="text-[11px] text-slate-400 leading-snug">In TallyPrime: <strong>Gateway of Tally → Import → Masters / Transactions</strong> → pick the downloaded <code>.xml</code> file.</p>
 
-      <div class="space-y-3 pb-4 border-b border-slate-800">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">TallyPrime XML &amp; CSV File Exchange</p>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Import &amp; Export Ready</span>
-        </div>
-        <p class="text-[11px] text-slate-400 leading-snug">In TallyPrime: <strong>Gateway of Tally → Import → Masters / Transactions</strong> → pick the downloaded <code>.xml</code> file. To bring Tally data here, export XML/CSV from Tally and click <strong>Import Tally XML / CSV / JSON</strong>.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button id="btnExportTallyFullXml" type="button" class="sm:col-span-2 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition">
-            <i data-lucide="file-code" class="w-4 h-4"></i> Full TallyPrime XML Exchange (Ledgers + Stock + Sales)
-          </button>
-          <button id="btnExportTallyDealersXml" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
-            <i data-lucide="download" class="w-4 h-4"></i> Dealers / Ledgers (XML)
-          </button>
-          <button id="btnExportTallyStockXml" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
-            <i data-lucide="download" class="w-4 h-4"></i> Stock Items / SKUs (XML)
-          </button>
-          <button id="btnExportTallyVouchersXml" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 border border-sky-500/40">
-            <i data-lucide="download" class="w-4 h-4"></i> Sales Vouchers (XML)
-          </button>
-          <button id="btnExportOrdersTallyCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-sky-500/40">
-            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i> Approved Orders (CSV)
-          </button>
-          <button id="btnExportDealersCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
-            <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Dealers CSV
-          </button>
-          <button id="btnExportInventoryCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
-            <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Inventory CSV
-          </button>
-          <button id="btnExportToursCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
-            <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Tour Reports CSV
-          </button>
-          <button id="btnExportServiceCsv" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
-            <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Service Tickets CSV
-          </button>
-          <button id="btnExportJson" type="button" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs text-amber-300 border border-amber-500/30">
-            <i data-lucide="save" class="w-4 h-4"></i> Full JSON Backup
-          </button>
-          <label class="sm:col-span-2 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-bold text-emerald-300 border border-emerald-500/45 cursor-pointer transition">
+          <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-bold text-emerald-300 border border-emerald-500/45 cursor-pointer transition">
             <i data-lucide="upload" class="w-4 h-4"></i> Import XML / XLS / XLSX / PDF / CSV / JSON
             <input id="fileImportInput" type="file" class="hidden" />
           </label>
+          <p class="text-[10px] text-slate-400 leading-snug">Auto-detects <strong>UTF-16 / UTF-8 TallyPrime XML</strong>, <strong>Excel (.xls / .xlsx / HTML-XLS)</strong>, <strong>text-based PDF</strong>, <strong>CSV/TSV</strong>, and <strong>TallyPrime / V-CONTROL JSON</strong>.</p>
+          <div id="tallyExchangeStatus" class="hidden p-2.5 rounded-lg bg-slate-900/80 border border-emerald-500/30 text-[11px] text-emerald-200 leading-snug"></div>
+
+          <button id="btnExportTallyFullXml" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition">
+            <i data-lucide="file-code" class="w-4 h-4"></i> Full TallyPrime XML Exchange (Ledgers + Stock + Sales)
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+            <button id="btnExportTallyDealersXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Dealers (XML)
+            </button>
+            <button id="btnExportTallyStockXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Stock SKUs (XML)
+            </button>
+            <button id="btnExportTallyVouchersXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 border border-sky-500/40">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Sales Vouchers (XML)
+            </button>
+            <button id="btnExportOrdersTallyCsv" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-sky-500/40">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i> Orders (CSV)
+            </button>
+            <button id="btnExportDealersCsv" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i> Dealers (CSV)
+            </button>
+            <button id="btnExportInventoryCsv" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i> Inventory (CSV)
+            </button>
+            <button id="btnExportToursCsv" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i> Tour Reports (CSV)
+            </button>
+            <button id="btnExportServiceCsv" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i> Service Tickets (CSV)
+            </button>
+            <button id="btnExportJson" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs text-amber-300 border border-amber-500/35">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Full JSON Backup
+            </button>
+          </div>
         </div>
-        <p class="text-[10px] text-slate-400 leading-snug">Auto-detects <strong>UTF-16 / UTF-8 TallyPrime XML</strong>, <strong>Excel (.xls / .xlsx / HTML-XLS / SpreadsheetML)</strong>, <strong>text-based PDF</strong>, <strong>CSV/TSV</strong> (skips title rows), and <strong>JSON</strong>.</p>
-        <div id="tallyExchangeStatus" class="hidden p-2.5 rounded-lg bg-slate-900/80 border border-emerald-500/30 text-[11px] text-emerald-200 leading-snug"></div>
+
+        <!-- TAB 2: HELPLINE, UPI & DEALER LOGIN ACCESS -->
+        <form id="helplineForm" data-settings-panel="contact" class="hidden space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-400">V-CONTROL Service Helpline, UPI &amp; Portal Access</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Service Contact Number</label>
+              <input id="setHelpline" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">UPI ID (Shown to Dealers)</label>
+              <input id="setUpi" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+          </div>
+          <label id="dealerLoginToggleWrap" class="hidden flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/90 border border-amber-500/35 cursor-pointer">
+            <input id="setDealerLoginEnabled" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-400" />
+            <span class="text-xs text-slate-200 leading-snug"><strong>Allow Dealer Portal Login</strong><br /><span class="text-[11px] text-slate-400">When unchecked, all dealer logins are paused while Director, Accounts, Sales &amp; Service logins remain active.</span></span>
+          </label>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Contact Settings</button>
+        </form>
+
+        <!-- TAB 3: SUPABASE LIVE CLOUD SYNC -->
+        <form id="supabaseForm" data-settings-panel="cloud" class="hidden space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-sky-400">Supabase Live Cloud Sync (Multi-Device)</p>
+          <p class="text-[11px] text-slate-400">Paste your Supabase Project URL and Anon Public Key to sync Dealers, Discounts, Orders, Tours, Targets, Service OTPs &amp; Videos live across all phones.</p>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Supabase Project URL</label>
+            <input id="supaUrl" type="url" placeholder="https://xxxxx.supabase.co" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Supabase Anon Public Key</label>
+            <input id="supaKey" type="text" placeholder="eyJhbGciOi... (Anon Public Key)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-white">Connect &amp; Sync Now</button>
+        </form>
       </div>
 
-      <div class="flex items-center justify-between">
-        <button id="btnResetDemo" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-medium">Reset Sample Data</button>
-        <button data-close-modal="settingsModal" type="button" class="px-4 py-1.5 rounded-lg text-sm bg-slate-800 text-slate-200">Close</button>
+      <!-- Pinned Footer (Always Visible) -->
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2 shrink-0">
+        <button id="btnResetDemo" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">Reset Sample Data</button>
+        <button data-close-modal="settingsModal" type="button" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Close</button>
       </div>
     </div>
   </div>
@@ -2059,13 +2365,13 @@
     </div>
   </div>
 
-  <!-- Display, Pro Glass & Dual-Device Theme Studio Modal (Mobile + Desktop — v2.81) -->
-  <div id="themePickerModal" class="fixed inset-0 z-[79] hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <div class="glass-card rounded-2xl max-w-3xl w-full p-5 border border-amber-500/40 space-y-4 max-h-[90vh] overflow-y-auto">
+  <!-- Display, Pro Glass & Dual-Device L4 GPU Theme Studio Modal (v2.91) -->
+  <div id="themePickerModal" class="fixed inset-0 z-[79] hidden items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-4">
+    <div class="glass-card rounded-2xl max-w-4xl w-full p-5 border border-amber-500/40 space-y-4 max-h-[90vh] overflow-y-auto vc-modal-scroll">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">💎 Display, Pro Glass &amp; Motion Studio</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Set one luxury theme for <strong>Mobile</strong> and another for <strong>Desktop</strong> — auto-switches by screen size</p>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">⚡ L4 GPU Signature Theme Studio</h3>
+          <p class="text-xs text-slate-400 mt-0.5">3 dramatically distinct luxury themes (paired with <strong>Colab L4 GPU</strong> shader generator) — pick one for <strong>Mobile</strong> and another for <strong>Desktop</strong>.</p>
         </div>
         <button type="button" data-close-modal="themePickerModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">Close</button>
       </div>
@@ -2094,7 +2400,7 @@
           <button type="button" data-set-motion="off" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Lite (No Blur)</button>
         </div>
       </div>
-      <div id="themePickerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="themePickerGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
     </div>
   </div>
 
@@ -9085,6 +9391,20 @@
       if (session.role === 'owner') setTab('gmailHub');
     });
     document.getElementById('btnHeaderNewOrder').addEventListener('click', openOrderModal);
+    function switchSettingsTab(tabKey) {
+      const target = ['tally', 'contact', 'cloud'].includes(tabKey) ? tabKey : 'tally';
+      document.querySelectorAll('#settingsModal [data-settings-tab]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.settingsTab === target);
+      });
+      document.querySelectorAll('#settingsModal [data-settings-panel]').forEach(panel => {
+        panel.classList.toggle('hidden', panel.dataset.settingsPanel !== target);
+      });
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+    document.getElementById('settingsModal')?.addEventListener('click', (e) => {
+      const tBtn = e.target.closest('[data-settings-tab]');
+      if (tBtn) switchSettingsTab(tBtn.dataset.settingsTab);
+    });
     document.getElementById('btnOpenSettingsModal').addEventListener('click', () => {
       document.getElementById('setHelpline').value = state.settings.helpline;
       document.getElementById('setUpi').value = state.settings.upiId;
@@ -9092,6 +9412,7 @@
       const dChk = document.getElementById('setDealerLoginEnabled');
       if (dWrap) dWrap.classList.toggle('hidden', session.role !== 'owner');
       if (dChk) dChk.checked = isDealerLoginEnabled();
+      switchSettingsTab('tally');
       openModal('settingsModal');
     });
 
@@ -13042,122 +13363,98 @@ ${invXml}
       }
     }
 
-    const THEME_STORAGE_KEY = 'vcontrol_theme_v2';
-    const THEME_MOBILE_KEY = 'vcontrol_theme_mobile_v3';
-    const THEME_DESKTOP_KEY = 'vcontrol_theme_desktop_v3';
+    const THEME_STORAGE_KEY = 'vcontrol_theme_v4';
+    const THEME_MOBILE_KEY = 'vcontrol_theme_mobile_v4';
+    const THEME_DESKTOP_KEY = 'vcontrol_theme_desktop_v4';
+    const LEGACY_THEME_MAP = {
+      'obsidian-glass': 'aurum-carbon',
+      'dark-obsidian': 'aurum-carbon',
+      'solar-apricot': 'aurum-carbon',
+      'exec-compact': 'cobalt-aurora',
+      'pearl-glass': 'emerald-ivory',
+      'field-sunlight': 'emerald-ivory',
+      'agri-mint': 'emerald-ivory',
+      'ivory-porcelain': 'emerald-ivory'
+    };
     const THEME_PACKAGES = [
       {
-        id: 'pearl-glass',
-        name: 'Pearl Glass Pro',
-        icon: '💎',
-        meta: '#F4F1EA',
-        scaleTag: 'Pro Light Glass',
-        fontTag: 'Outfit + Plus Jakarta',
-        desc: 'Frosted crystal alabaster glass, specular rims & champagne-emerald aura · Great on Mobile',
-        swatches: ['#F4F1EA', '#FFFFFF', '#C7721E', '#107C5A']
+        id: 'aurum-carbon',
+        name: 'Aurum Carbon',
+        icon: '🖤',
+        meta: '#06070A',
+        scaleTag: 'L4 Dark Luxury',
+        fontTag: '10px Sharp · Gold',
+        desc: 'Matte woven carbon-black, 24K liquid-gold volumetric bloom & smoked titanium glass bevels.',
+        swatches: ['#06070A', '#16181E', '#F59E0B', '#FDE68A'],
+        previewBg: 'radial-gradient(circle at 18% 0%, rgba(245,158,11,0.45), transparent 62%), repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 6px), #06070A',
+        previewCard: 'linear-gradient(145deg,rgba(24,26,33,0.92),rgba(10,11,15,0.96))',
+        previewBorder: 'rgba(245,158,11,0.45)',
+        previewBtn: 'linear-gradient(135deg,#FBBF24,#D97706)',
+        previewBtnInk: '#090A0D',
+        previewText: '#F5F2EA'
       },
       {
-        id: 'obsidian-glass',
-        name: 'Obsidian Glass Pro',
-        icon: '🌌',
-        meta: '#060911',
-        scaleTag: 'Pro Dark Glass',
-        fontTag: 'Outfit + Plus Jakarta',
-        desc: 'Smoked midnight sapphire glass, gold specular rims & deep ambient glow · Great on Desktop',
-        swatches: ['#060911', '#162036', '#FBBF24', '#34D399']
+        id: 'cobalt-aurora',
+        name: 'Cobalt Aurora',
+        icon: '💠',
+        meta: '#03081C',
+        scaleTag: 'L4 Spatial Sci-Fi',
+        fontTag: '20px Soft · Cyan',
+        desc: 'Midnight sapphire cosmos with electric cyan & violet aurora glow, crystalline blue glass.',
+        swatches: ['#03081C', '#102656', '#22D3EE', '#818CF8'],
+        previewBg: 'radial-gradient(circle at 15% 15%, rgba(6,182,212,0.58), transparent 56%), radial-gradient(circle at 88% 82%, rgba(129,140,248,0.55), transparent 58%), #03081C',
+        previewCard: 'linear-gradient(145deg,rgba(16,38,86,0.72),rgba(9,20,52,0.82))',
+        previewBorder: 'rgba(34,211,238,0.5)',
+        previewBtn: 'linear-gradient(135deg,#06B6D4,#2563EB)',
+        previewBtnInk: '#FFFFFF',
+        previewText: '#EDF4FF'
       },
       {
-        id: 'field-sunlight',
-        name: 'Field-Pro Sunlight',
-        icon: '☀️',
-        meta: '#FAF6EE',
-        scaleTag: '112% Large-Touch',
-        fontTag: 'Outfit + Plus Jakarta',
-        desc: 'Warm Sand, Forest & Copper · Oversized 48px+ tap targets for bright outdoor sunlight',
-        swatches: ['#FAF6EE', '#FFFFFF', '#0E6B4D', '#C25915']
-      },
-      {
-        id: 'exec-compact',
-        name: 'Executive Compact ERP',
-        icon: '💼',
-        meta: '#F1F5F9',
-        scaleTag: '92% Compact',
-        fontTag: 'IBM Plex + JetBrains Mono',
-        desc: 'Cool Porcelain & Cobalt · Fits ~30% more dealer/order rows with tabular ₹ alignment',
-        swatches: ['#F1F5F9', '#FFFFFF', '#1D4ED8', '#047857']
-      },
-      {
-        id: 'agri-mint',
-        name: 'Agri-Fresh Mint',
-        icon: '🌿',
-        meta: '#EEF6F1',
-        scaleTag: '100% Standard',
-        fontTag: 'Inter Clean',
-        desc: 'Green-oriented frosted light canvas · Calm daylight clarity with Forest Green buttons',
-        swatches: ['#EEF6F1', '#FFFFFF', '#15803D', '#C2610C']
-      },
-      {
-        id: 'solar-apricot',
-        name: 'Solar Apricot',
-        icon: '🍊',
-        meta: '#FFF5EB',
-        scaleTag: '100% Standard',
-        fontTag: 'Inter Clean',
-        desc: 'Orange-oriented frosted light canvas · High-energy Copper Orange action buttons',
-        swatches: ['#FFF5EB', '#FFFFFF', '#D95D14', '#0F766E']
-      },
-      {
-        id: 'ivory-porcelain',
-        name: 'Ivory Porcelain',
-        icon: '📄',
-        meta: '#F8F7F4',
-        scaleTag: '100% Standard',
-        fontTag: 'Inter Clean',
-        desc: 'Crisp Off-White executive glass look · Neutral paper canvas for long billing hours',
-        swatches: ['#F8F7F4', '#FFFFFF', '#B85D19', '#0E6B4D']
-      },
-      {
-        id: 'dark-obsidian',
-        name: 'Dark Obsidian',
-        icon: '🌙',
-        meta: '#070B14',
-        scaleTag: '100% Night Mode',
-        fontTag: 'Inter Clean',
-        desc: 'Deep navy-black night mode with gold accents for low-light viewing',
-        swatches: ['#070B14', '#131C31', '#F59E0B', '#10B981']
+        id: 'emerald-ivory',
+        name: 'Emerald Ivory',
+        icon: '🤍',
+        meta: '#EFF5F4',
+        scaleTag: 'L4 Daylight Pro',
+        fontTag: '14px Clean · Emerald',
+        desc: 'Cool gallery alabaster porcelain (zero beige!), mint caustics & imperial emerald ink.',
+        swatches: ['#EFF5F4', '#FFFFFF', '#059669', '#0B1220'],
+        previewBg: 'radial-gradient(circle at 12% 0%, rgba(16,185,129,0.28), transparent 58%), radial-gradient(circle at 90% 100%, rgba(14,165,233,0.22), transparent 60%), #EFF5F4',
+        previewCard: 'linear-gradient(155deg,rgba(255,255,255,0.96),rgba(240,248,246,0.92))',
+        previewBorder: '#9FD3C4',
+        previewBtn: 'linear-gradient(135deg,#059669,#065F46)',
+        previewBtnInk: '#FFFFFF',
+        previewText: '#0B1220'
       }
     ];
-    const THEME_CLASS_LIST = ['theme-parchment', 'theme-pearl-glass', 'theme-obsidian-glass', 'theme-field-sunlight', 'theme-exec-compact', 'theme-agri-mint', 'theme-solar-apricot', 'theme-ivory-porcelain', 'theme-dark-obsidian'];
-    const DARK_THEME_IDS = ['dark-obsidian', 'obsidian-glass'];
+    const THEME_CLASS_LIST = ['theme-aurum-carbon', 'theme-cobalt-aurora', 'theme-emerald-ivory', 'theme-parchment', 'theme-pearl-glass', 'theme-obsidian-glass', 'theme-field-sunlight', 'theme-exec-compact', 'theme-agri-mint', 'theme-solar-apricot', 'theme-ivory-porcelain', 'theme-dark-obsidian'];
+    const DARK_THEME_IDS = ['aurum-carbon', 'cobalt-aurora'];
     const mobileViewportMq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
     function getCurrentViewportSlot() { return (mobileViewportMq ? mobileViewportMq.matches : window.innerWidth < 768) ? 'mobile' : 'desktop'; }
     function normalizeThemeId(id, fallback) {
-      return THEME_PACKAGES.some(t => t.id === id) ? id : fallback;
+      if (THEME_PACKAGES.some(t => t.id === id)) return id;
+      if (id && LEGACY_THEME_MAP[id]) return LEGACY_THEME_MAP[id];
+      return fallback;
     }
-    let mobileThemeId = 'pearl-glass';
-    let desktopThemeId = 'obsidian-glass';
-    let activeThemeId = 'obsidian-glass';
+    let mobileThemeId = 'emerald-ivory';
+    let desktopThemeId = 'aurum-carbon';
+    let activeThemeId = 'aurum-carbon';
     let editingThemeSlot = getCurrentViewportSlot();
 
     function applyAppTheme(themeId) {
-      const id = normalizeThemeId(themeId, getCurrentViewportSlot() === 'mobile' ? 'pearl-glass' : 'obsidian-glass');
+      const id = normalizeThemeId(themeId, getCurrentViewportSlot() === 'mobile' ? 'emerald-ivory' : 'aurum-carbon');
       activeThemeId = id;
       const pkg = THEME_PACKAGES.find(t => t.id === id) || THEME_PACKAGES[0];
       const root = document.documentElement;
       root.classList.remove(...THEME_CLASS_LIST);
-      if (DARK_THEME_IDS.includes(id)) {
-        root.classList.add('theme-' + id);
-      } else {
-        root.classList.add('theme-parchment', 'theme-' + id);
-      }
+      root.classList.add('theme-' + id); // standalone — never forces theme-parchment!
       const meta = document.getElementById('metaThemeColor');
       if (meta) meta.setAttribute('content', pkg.meta);
       const icon = document.getElementById('themeToggleIcon');
       if (icon) icon.textContent = pkg.icon;
       if (typeof Chart !== 'undefined' && Chart.defaults) {
         const isDark = DARK_THEME_IDS.includes(id);
-        Chart.defaults.color = isDark ? '#CBD5E1' : (id === 'exec-compact' ? '#475569' : '#46382E');
-        Chart.defaults.borderColor = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(138,114,92,0.18)';
+        Chart.defaults.color = isDark ? '#CBD5E1' : '#334155';
+        Chart.defaults.borderColor = isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.10)';
       }
     }
 
@@ -13170,8 +13467,8 @@ ${invXml}
       applyMotionMode(activeMotionMode);
       const liveSlot = getCurrentViewportSlot();
       const targetThemeId = editingThemeSlot === 'mobile' ? mobileThemeId : desktopThemeId;
-      const mPkg = THEME_PACKAGES.find(t => t.id === mobileThemeId) || THEME_PACKAGES[0];
-      const dPkg = THEME_PACKAGES.find(t => t.id === desktopThemeId) || THEME_PACKAGES[1];
+      const mPkg = THEME_PACKAGES.find(t => t.id === mobileThemeId) || THEME_PACKAGES[2];
+      const dPkg = THEME_PACKAGES.find(t => t.id === desktopThemeId) || THEME_PACKAGES[0];
 
       document.querySelectorAll('.btn-theme-slot').forEach(btn => {
         const isActive = btn.dataset.themeSlot === editingThemeSlot;
@@ -13201,9 +13498,20 @@ ${invXml}
         const isMob = pkg.id === mobileThemeId;
         const isDesk = pkg.id === desktopThemeId;
         return `
-          <button type="button" data-pick-theme="${pkg.id}" class="btn-pick-theme text-left p-3.5 rounded-xl border transition space-y-2 ${isSel ? 'border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10' : 'border-slate-700/80 bg-slate-900/70 hover:border-amber-500/50'}">
+          <button type="button" data-pick-theme="${pkg.id}" class="btn-pick-theme text-left p-3 rounded-2xl border transition space-y-2.5 ${isSel ? 'border-amber-500 ring-2 ring-amber-500/45 bg-amber-500/10' : 'border-slate-700/80 bg-slate-900/70 hover:border-amber-500/55'}">
+            <!-- Live L4 GPU Theme Mini-Preview -->
+            <div class="w-full h-24 rounded-xl p-2.5 flex flex-col justify-between border" style="background:${pkg.previewBg};border-color:${pkg.previewBorder};">
+              <div class="flex items-center justify-between">
+                <span class="text-[9px] font-bold tracking-wider uppercase" style="color:${pkg.previewText};opacity:0.9;">V-CONTROL</span>
+                <span class="flex gap-1">${pkg.swatches.slice(2).map(hex => `<span class="w-2.5 h-2.5 rounded-full inline-block border border-white/30" style="background:${hex}"></span>`).join('')}</span>
+              </div>
+              <div class="rounded-lg px-2 py-1.5 flex items-center justify-between border" style="background:${pkg.previewCard};border-color:${pkg.previewBorder};">
+                <span class="text-[10px] font-bold" style="color:${pkg.previewText};">₹4.8L</span>
+                <span class="px-2 py-0.5 rounded text-[9px] font-bold" style="background:${pkg.previewBtn};color:${pkg.previewBtnInk};">Action</span>
+              </div>
+            </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-white">${pkg.icon} ${esc(pkg.name)}</span>
+              <span class="text-sm font-extrabold text-white">${pkg.icon} ${esc(pkg.name)}</span>
               <div class="flex items-center gap-1 shrink-0">
                 ${isMob ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35">📱</span>' : ''}
                 ${isDesk ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">🖥️</span>' : ''}
@@ -13214,21 +13522,16 @@ ${invXml}
               <span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-semibold">${esc(pkg.fontTag)}</span>
             </div>
             <p class="text-[11px] text-slate-400 leading-snug">${esc(pkg.desc)}</p>
-            <div class="flex items-center gap-1.5 pt-1">
-              ${pkg.swatches.map(hex => `<span class="w-6 h-4 rounded border border-slate-500/40 inline-block" style="background:${hex}"></span>`).join('')}
-            </div>
           </button>
         `;
       }).join('');
     }
 
     try {
-      const savedMob = localStorage.getItem(THEME_MOBILE_KEY);
-      const savedDesk = localStorage.getItem(THEME_DESKTOP_KEY);
-      const savedV2 = localStorage.getItem(THEME_STORAGE_KEY);
-      const legacyV1 = localStorage.getItem('vcontrol_theme_v1');
-      mobileThemeId = normalizeThemeId(savedMob || savedV2 || (legacyV1 === 'dark' ? 'obsidian-glass' : 'pearl-glass'), 'pearl-glass');
-      desktopThemeId = normalizeThemeId(savedDesk || 'obsidian-glass', 'obsidian-glass');
+      const savedMob = localStorage.getItem(THEME_MOBILE_KEY) || localStorage.getItem('vcontrol_theme_mobile_v3');
+      const savedDesk = localStorage.getItem(THEME_DESKTOP_KEY) || localStorage.getItem('vcontrol_theme_desktop_v3');
+      mobileThemeId = normalizeThemeId(savedMob, 'emerald-ivory');
+      desktopThemeId = normalizeThemeId(savedDesk, 'aurum-carbon');
       applyActiveViewportTheme();
     } catch (e) {
       applyActiveViewportTheme();
@@ -13276,7 +13579,7 @@ ${invXml}
       }
       const pickBtn = e.target.closest('.btn-pick-theme');
       if (!pickBtn) return;
-      const chosen = normalizeThemeId(pickBtn.dataset.pickTheme, 'pearl-glass');
+      const chosen = normalizeThemeId(pickBtn.dataset.pickTheme, 'emerald-ivory');
       if (editingThemeSlot === 'mobile') {
         mobileThemeId = chosen;
         try { localStorage.setItem(THEME_MOBILE_KEY, chosen); } catch (er) {}
