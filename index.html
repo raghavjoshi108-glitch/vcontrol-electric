@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.91" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.91" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.92" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.92" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -1292,7 +1292,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.91</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.92</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1371,7 +1371,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.91</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.92</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -2120,7 +2120,7 @@
           <div id="tallyExchangeStatus" class="hidden p-2.5 rounded-lg bg-slate-900/80 border border-emerald-500/30 text-[11px] text-emerald-200 leading-snug"></div>
 
           <button id="btnExportTallyFullXml" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition">
-            <i data-lucide="file-code" class="w-4 h-4"></i> Full TallyPrime XML Exchange (Ledgers + Stock + Sales)
+            <i data-lucide="file-code" class="w-4 h-4"></i> Full TallyPrime 7.x Exchange (All Ledgers + Stock + Orders + Sales)
           </button>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -2132,6 +2132,15 @@
             </button>
             <button id="btnExportTallyVouchersXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 border border-sky-500/40">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> Sales Vouchers (XML)
+            </button>
+            <button id="btnExportTallyOrdersXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 border border-sky-500/40">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Sales Orders (XML)
+            </button>
+            <button id="btnExportTallyEmployeesXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Employees (XML)
+            </button>
+            <button id="btnExportTallyBankCoreXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Bank &amp; Core (XML)
             </button>
             <button id="btnExportOrdersTallyCsv" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-sky-500/40">
               <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i> Orders (CSV)
@@ -11987,33 +11996,213 @@ Info: ${ex.url}`);
       return 'Karnataka';
     }
 
+    const TALLY_GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]$/;
+    const TALLY_APPLICABLE_DATE = '20240401';
+    const TALLY_COMPANY_NAME = 'V-CONTROL ELECTRIC';
+    const TALLY_COMPANY_STATE = 'Karnataka';
+
+    function tallyLangBlock(name) {
+      return `<LANGUAGENAME.LIST>\n              <NAME.LIST TYPE="String"><NAME>${xmlEsc(name)}</NAME></NAME.LIST>\n              <LANGUAGEID>1033</LANGUAGEID>\n            </LANGUAGENAME.LIST>`;
+    }
+
+    function tallyContactBlock(contactName, phone) {
+      const p = normPhone10(phone || '');
+      if (!p) return '';
+      return `<CONTACTDETAILS.LIST>
+              <NAME>${xmlEsc(contactName || 'Primary Mobile No.')}</NAME>
+              <COUNTRYISDCODE>+91</COUNTRYISDCODE>
+              <PHONENUMBER>${xmlEsc(p)}</PHONENUMBER>
+              <ISDEFAULTWHATSAPPNUM>Yes</ISDEFAULTWHATSAPPNUM>
+            </CONTACTDETAILS.LIST>`;
+    }
+
     function wrapTallyEnvelope(reportName, messagesXml) {
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n  <HEADER>\n    <TALLYREQUEST>Import Data</TALLYREQUEST>\n  </HEADER>\n  <BODY>\n    <IMPORTDATA>\n      <REQUESTDESC>\n        <REPORTNAME>${xmlEsc(reportName)}</REPORTNAME>\n        <STATICVARIABLES>\n          <SVCURRENTCOMPANY>V-CONTROL ELECTRIC</SVCURRENTCOMPANY>\n        </STATICVARIABLES>\n      </REQUESTDESC>\n      <REQUESTDATA>\n${messagesXml}\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>`;
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n  <HEADER>\n    <TALLYREQUEST>Import Data</TALLYREQUEST>\n  </HEADER>\n  <BODY>\n    <IMPORTDATA>\n      <REQUESTDESC>\n        <REPORTNAME>${xmlEsc(reportName)}</REPORTNAME>\n        <STATICVARIABLES>\n          <SVCURRENTCOMPANY>${xmlEsc(TALLY_COMPANY_NAME)}</SVCURRENTCOMPANY>\n        </STATICVARIABLES>\n      </REQUESTDESC>\n      <REQUESTDATA>\n${messagesXml}\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>`;
+    }
+
+    function buildTallyCoreLedgersXml() {
+      const grpXml = `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <GROUP NAME="V-CONTROL Employees" ACTION="Create">
+            <NAME.LIST TYPE="String"><NAME>V-CONTROL Employees</NAME></NAME.LIST>
+            <PARENT>Current Liabilities</PARENT>
+            <ISBILLWISEON>No</ISBILLWISEON>
+            ${tallyLangBlock('V-CONTROL Employees')}
+          </GROUP>
+        </TALLYMESSAGE>`;
+      const ledgerDefs = [
+        { name: 'GST Sales', parent: 'Sales Accounts', affectsStock: 'Yes', gstApp: '&#4; Applicable', supply: 'Goods' },
+        { name: 'Local Sales - GST', parent: 'Sales Accounts', affectsStock: 'Yes', gstApp: '&#4; Applicable', supply: 'Goods' },
+        { name: 'Inter-State Sales - GST', parent: 'Sales Accounts', affectsStock: 'Yes', gstApp: '&#4; Applicable', supply: 'Goods' },
+        { name: 'CGST Output', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'CGST' },
+        { name: 'SGST Output', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'SGST/UTGST' },
+        { name: 'IGST Output', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'IGST' },
+        { name: 'Round Off', parent: 'Indirect Expenses', rounding: true },
+        { name: 'Dealer Discount Allowed', parent: 'Indirect Expenses' },
+        { name: 'Freight & Forwarding', parent: 'Indirect Expenses' },
+        { name: 'Staff Salary Expense', parent: 'Indirect Expenses' },
+        { name: 'TA/DA & Conveyance Expense', parent: 'Indirect Expenses' }
+      ];
+      const lXml = ledgerDefs.map(l => `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <LEDGER NAME="${xmlEsc(l.name)}" ACTION="Create">
+            <NAME.LIST TYPE="String"><NAME>${xmlEsc(l.name)}</NAME></NAME.LIST>
+            <PARENT>${xmlEsc(l.parent)}</PARENT>
+            <ISBILLWISEON>No</ISBILLWISEON>
+            <AFFECTSSTOCK>${l.affectsStock || 'No'}</AFFECTSSTOCK>
+            ${l.gstApp ? `<GSTAPPLICABLE>${l.gstApp}</GSTAPPLICABLE><GSTTYPEOFSUPPLY>${l.supply}</GSTTYPEOFSUPPLY>` : ''}
+            ${l.taxType ? `<TAXTYPE>${l.taxType}</TAXTYPE><GSTDUTYHEAD>${l.dutyHead}</GSTDUTYHEAD>` : ''}
+            ${l.rounding ? `<USEFORVAT>No</USEFORVAT><ROUNDINGMETHOD>Normal Rounding</ROUNDINGMETHOD><ROUNDINGLIMIT>1</ROUNDINGLIMIT>` : ''}
+            ${tallyLangBlock(l.name)}
+          </LEDGER>
+        </TALLYMESSAGE>`).join('\n');
+      return `${grpXml}\n${lXml}`;
+    }
+
+    function buildTallyBankLedgersXml() {
+      const s = state.settings || {};
+      const bankInfo = String(s.bankInfo || `${TALLY_COMPANY_NAME} Bank`).trim();
+      const bankAcc = String(s.bankAccNo || '').trim();
+      const bankIfsc = String(s.bankIfsc || '').trim().toUpperCase();
+      const upiId = String(s.upiId || '').trim();
+      const mainBankName = 'V-CONTROL Bank A/c';
+      const branchPart = bankInfo.includes('·') ? bankInfo.split('·')[1].trim() : 'Kalaburagi';
+      const out = [
+        `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <LEDGER NAME="${xmlEsc(mainBankName)}" ACTION="Create">
+            <NAME.LIST TYPE="String"><NAME>${xmlEsc(mainBankName)}</NAME></NAME.LIST>
+            <PARENT>Bank Accounts</PARENT>
+            <ISBILLWISEON>No</ISBILLWISEON>
+            <AFFECTSSTOCK>No</AFFECTSSTOCK>
+            <ACCOUNTNUMBER>${xmlEsc(bankAcc)}</ACCOUNTNUMBER>
+            <IFSCODE>${xmlEsc(bankIfsc)}</IFSCODE>
+            <BRANCHNAME>${xmlEsc(branchPart)}</BRANCHNAME>
+            <BANKINGCONFIGBANK>${xmlEsc(bankInfo)}</BANKINGCONFIGBANK>
+            <DESCRIPTION>${xmlEsc([bankInfo, bankAcc ? 'A/c: ' + bankAcc : '', bankIfsc ? 'IFSC: ' + bankIfsc : '', upiId ? 'UPI: ' + upiId : ''].filter(Boolean).join(' | '))}</DESCRIPTION>
+            <LEDMAILINGDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <MAILINGNAME>${xmlEsc(TALLY_COMPANY_NAME)}</MAILINGNAME>
+              <STATE>${xmlEsc(TALLY_COMPANY_STATE)}</STATE>
+              <COUNTRY>India</COUNTRY>
+            </LEDMAILINGDETAILS.LIST>
+            ${tallyLangBlock(mainBankName)}
+          </LEDGER>
+        </TALLYMESSAGE>`
+      ];
+      if (upiId) {
+        const upiName = 'UPI Collections';
+        out.push(`        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <LEDGER NAME="${xmlEsc(upiName)}" ACTION="Create">
+            <NAME.LIST TYPE="String"><NAME>${xmlEsc(upiName)}</NAME></NAME.LIST>
+            <PARENT>Bank Accounts</PARENT>
+            <ISBILLWISEON>No</ISBILLWISEON>
+            <AFFECTSSTOCK>No</AFFECTSSTOCK>
+            <DESCRIPTION>${xmlEsc('UPI ID: ' + upiId + (bankAcc ? ' · Linked A/c: ' + bankAcc : ''))}</DESCRIPTION>
+            <LEDMAILINGDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <MAILINGNAME>${xmlEsc(upiId)}</MAILINGNAME>
+              <STATE>${xmlEsc(TALLY_COMPANY_STATE)}</STATE>
+              <COUNTRY>India</COUNTRY>
+            </LEDMAILINGDETAILS.LIST>
+            ${tallyLangBlock(upiName)}
+          </LEDGER>
+        </TALLYMESSAGE>`);
+      }
+      out.push(`        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <LEDGER NAME="Petty Cash" ACTION="Create">
+            <NAME.LIST TYPE="String"><NAME>Petty Cash</NAME></NAME.LIST>
+            <PARENT>Cash-in-Hand</PARENT>
+            <ISBILLWISEON>No</ISBILLWISEON>
+            <AFFECTSSTOCK>No</AFFECTSSTOCK>
+            ${tallyLangBlock('Petty Cash')}
+          </LEDGER>
+        </TALLYMESSAGE>`);
+      return out.join('\n');
+    }
+
+    function buildTallyEmployeeLedgersXml() {
+      const users = (state.teamUsers || []).filter(u => u && u.name && u.active !== false);
+      return users.map(u => {
+        const ledName = `Emp - ${String(u.name).trim()}`;
+        const unpaidTada = (state.tadaClaims || [])
+          .filter(c => String(c.employee || '').toLowerCase() === String(u.name || '').toLowerCase() && /approved/i.test(String(c.status || '')) && !/paid/i.test(String(c.status || '')))
+          .reduce((s, c) => s + (Number(c.total || c.amount) || 0), 0);
+        const openingBal = Math.round(unpaidTada * 100) / 100; // Cr payable = positive in Tally XML
+        const desc = [`Role: ${u.role || 'staff'}`, u.tadaCycle ? `TA/DA: ${u.tadaCycle}` : '', u.email ? `Email: ${u.email}` : ''].filter(Boolean).join(' | ');
+        return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <LEDGER NAME="${xmlEsc(ledName)}" ACTION="Create">
+            <NAME.LIST TYPE="String"><NAME>${xmlEsc(ledName)}</NAME></NAME.LIST>
+            <PARENT>V-CONTROL Employees</PARENT>
+            <ISBILLWISEON>No</ISBILLWISEON>
+            <ISCOSTCENTRESON>Yes</ISCOSTCENTRESON>
+            <AFFECTSSTOCK>No</AFFECTSSTOCK>
+            <LEDGERCONTACT>${xmlEsc(u.name)}</LEDGERCONTACT>
+            <LEDGERMOBILE>${xmlEsc(normPhone10(u.phone || ''))}</LEDGERMOBILE>
+            ${u.email ? `<EMAIL>${xmlEsc(u.email)}</EMAIL>` : ''}
+            <DESCRIPTION>${xmlEsc(desc)}</DESCRIPTION>
+            <LEDMAILINGDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <MAILINGNAME>${xmlEsc(u.name)}</MAILINGNAME>
+              <STATE>${xmlEsc(TALLY_COMPANY_STATE)}</STATE>
+              <COUNTRY>India</COUNTRY>
+            </LEDMAILINGDETAILS.LIST>
+            ${tallyContactBlock(u.name, u.phone)}
+            <OPENINGBALANCE>${openingBal.toFixed(2)}</OPENINGBALANCE>
+            ${tallyLangBlock(ledName)}
+          </LEDGER>
+        </TALLYMESSAGE>`;
+      }).join('\n');
     }
 
     function buildTallyDealerLedgersXml() {
       return (state.dealers || []).map(d => {
-        const stName = inferTallyState(d.gstin, d.city);
-        const gstType = d.gstin ? 'Regular' : 'Unregistered';
-        const addrLine = [d.address, d.taluk, d.city].filter(Boolean).join(', ');
+        const cleanGst = String(d.gstin || '').trim().toUpperCase();
+        const validGst = TALLY_GSTIN_RE.test(cleanGst) ? cleanGst : '';
+        const stName = inferTallyState(validGst, `${d.city || ''} ${d.district || ''}`);
+        const gstType = validGst ? 'Regular' : 'Unregistered/Consumer';
+        const addrLines = [d.address, [d.taluk, d.city].filter(Boolean).join(', ')].map(x => String(x || '').trim()).filter(Boolean);
+        const addrXml = (addrLines.length ? addrLines : [d.city || 'Kalaburagi']).map(l => `<ADDRESS>${xmlEsc(l)}</ADDRESS>`).join('');
         const openingBal = -(Math.round((Number(d.due) || 0) * 100) / 100); // Dr receivable is negative in Tally XML
+        const desc = [
+          `Status: ${getDealerStatus(d)}`,
+          d.assignedTo ? `Exec: ${d.assignedTo}` : '',
+          d.transporter ? `Transport: ${d.transporter}` : '',
+          Number(d.discountPct) > 0 ? `Discount: ${Number(d.discountPct)}%` : ''
+        ].filter(Boolean).join(' | ');
+        const phone10 = normPhone10(d.phone || '');
         return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
           <LEDGER NAME="${xmlEsc(d.name)}" ACTION="Create">
-            <NAME.LIST><NAME>${xmlEsc(d.name)}</NAME></NAME.LIST>
+            <NAME.LIST TYPE="String"><NAME>${xmlEsc(d.name)}</NAME></NAME.LIST>
             <PARENT>Sundry Debtors</PARENT>
             <ISBILLWISEON>Yes</ISBILLWISEON>
             <AFFECTSSTOCK>No</AFFECTSSTOCK>
             <CREDITLIMIT>${Number(d.limit) || 0}</CREDITLIMIT>
             <BILLCREDITPERIOD>${Number(d.aging) > 0 ? Number(d.aging) : 30} Days</BILLCREDITPERIOD>
-            <GSTREGISTRATIONTYPE>${gstType}</GSTREGISTRATIONTYPE>
-            <PARTYGSTIN>${xmlEsc(d.gstin || '')}</PARTYGSTIN>
-            <LEDGERMOBILE>${xmlEsc(d.phone || '')}</LEDGERMOBILE>
-            <LEDGERCONTACT>${xmlEsc(d.proprietor || '')}</LEDGERCONTACT>
+            <COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>
+            <PRIORSTATENAME>${xmlEsc(stName)}</PRIORSTATENAME>
             <LEDSTATENAME>${xmlEsc(stName)}</LEDSTATENAME>
             <COUNTRYNAME>India</COUNTRYNAME>
+            <GSTREGISTRATIONTYPE>${gstType}</GSTREGISTRATIONTYPE>
+            ${validGst ? `<PARTYGSTIN>${xmlEsc(validGst)}</PARTYGSTIN>` : ''}
+            <LEDGERMOBILE>${xmlEsc(phone10)}</LEDGERMOBILE>
+            <LEDGERCONTACT>${xmlEsc(d.proprietor || '')}</LEDGERCONTACT>
             <PINCODE>${xmlEsc(d.pincode || '')}</PINCODE>
-            <ADDRESS.LIST TYPE="String"><ADDRESS>${xmlEsc(addrLine || d.city || 'Kalaburagi')}</ADDRESS></ADDRESS.LIST>
+            <DESCRIPTION>${xmlEsc(desc)}</DESCRIPTION>
+            <LEDMAILINGDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <MAILINGNAME>${xmlEsc(d.name)}</MAILINGNAME>
+              <STATE>${xmlEsc(stName)}</STATE>
+              <COUNTRY>India</COUNTRY>
+              <PINCODE>${xmlEsc(d.pincode || '')}</PINCODE>
+              <ADDRESS.LIST TYPE="String">${addrXml}</ADDRESS.LIST>
+            </LEDMAILINGDETAILS.LIST>
+            <LEDGSTREGDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <GSTREGISTRATIONTYPE>${gstType}</GSTREGISTRATIONTYPE>
+              <PLACEOFSUPPLY>${xmlEsc(stName)}</PLACEOFSUPPLY>
+              ${validGst ? `<GSTIN>${xmlEsc(validGst)}</GSTIN>` : ''}
+            </LEDGSTREGDETAILS.LIST>
+            ${tallyContactBlock(d.proprietor || d.name, phone10)}
             <OPENINGBALANCE>${openingBal.toFixed(2)}</OPENINGBALANCE>
+            ${tallyLangBlock(d.name)}
           </LEDGER>
         </TALLYMESSAGE>`;
       }).join('\n');
@@ -12023,8 +12212,9 @@ Info: ${ex.url}`);
       const groups = [...new Set((state.inventory || []).map(i => i.category || 'General'))];
       const grpXml = groups.map(g => `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
           <STOCKGROUP NAME="${xmlEsc(g)}" ACTION="Create">
-            <NAME.LIST><NAME>${xmlEsc(g)}</NAME></NAME.LIST>
+            <NAME.LIST TYPE="String"><NAME>${xmlEsc(g)}</NAME></NAME.LIST>
             <PARENT>Primary</PARENT>
+            ${tallyLangBlock(g)}
           </STOCKGROUP>
         </TALLYMESSAGE>`).join('\n');
       const unitXml = `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
@@ -12032,16 +12222,23 @@ Info: ${ex.url}`);
             <NAME>Nos</NAME>
             <FORMALNAME>Numbers</FORMALNAME>
             <ISSIMPLEUNIT>Yes</ISSIMPLEUNIT>
+            <REPORTINGUQCDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <REPORTINGUQCNAME>NOS-NUMBERS</REPORTINGUQCNAME>
+            </REPORTINGUQCDETAILS.LIST>
           </UNIT>
         </TALLYMESSAGE>`;
       const itemXml = (state.inventory || []).map(i => {
         const qty = Number(i.stock) || 0;
         const cost = Number(i.cost) || 0;
+        const sellRate = Number(i.rate) || 0;
         const gst = Number(i.gstPct ?? 18);
+        const hsn = String(i.hsn || '').trim().toUpperCase();
         const val = (qty * cost).toFixed(2);
+        const reorder = Number(i.reorder) || 0;
         return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
           <STOCKITEM NAME="${xmlEsc(i.name)}" ACTION="Create">
-            <NAME.LIST>
+            <NAME.LIST TYPE="String">
               <NAME>${xmlEsc(i.name)}</NAME>
               <NAME>${xmlEsc(i.code)}</NAME>
             </NAME.LIST>
@@ -12049,41 +12246,59 @@ Info: ${ex.url}`);
             <BASEUNITS>Nos</BASEUNITS>
             <GSTAPPLICABLE>&#4; Applicable</GSTAPPLICABLE>
             <GSTTYPEOFSUPPLY>Goods</GSTTYPEOFSUPPLY>
-            <HSNCODE>${xmlEsc(i.hsn || '')}</HSNCODE>
-            <REORDERLEVEL>${Number(i.reorder) || 0} Nos</REORDERLEVEL>
+            <REORDERBASE>${reorder} Nos</REORDERBASE>
+            <REORDERLEVEL>${reorder} Nos</REORDERLEVEL>
             <OPENINGBALANCE>${qty} Nos</OPENINGBALANCE>
             <OPENINGRATE>${cost.toFixed(2)}/Nos</OPENINGRATE>
             <OPENINGVALUE>-${val}</OPENINGVALUE>
-            <NARRATION>SKU:${xmlEsc(i.code)} | DealerRate:${Number(i.rate) || 0} | Cost:${cost} | GST:${gst}%</NARRATION>
+            <NARRATION>SKU:${xmlEsc(i.code)} | DealerRate:${sellRate} | Cost:${cost} | GST:${gst}%${hsn ? ' | HSN:' + xmlEsc(hsn) : ''}</NARRATION>
+            <HSNDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <HSNCODE>${xmlEsc(hsn)}</HSNCODE>
+              <HSN>${xmlEsc(i.category || i.name)}</HSN>
+              <SRCOFHSNDETAILS>Specify Details Here</SRCOFHSNDETAILS>
+            </HSNDETAILS.LIST>
             <GSTDETAILS.LIST>
-              <APPLICABLEFROM>20240401</APPLICABLEFROM>
-              <HSNCODE>${xmlEsc(i.hsn || '')}</HSNCODE>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <SRCOFGSTDETAILS>Specify Details Here</SRCOFGSTDETAILS>
+              <CALCULATIONTYPE>On Value</CALCULATIONTYPE>
               <TAXABILITY>Taxable</TAXABILITY>
               <STATEWISEDETAILS.LIST>
                 <STATENAME>&#4; Any</STATENAME>
                 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
                 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
                 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${gst.toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>&#4; Not Applicable</GSTRATEVALUATIONTYPE></RATEDETAILS.LIST>
+                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>State Cess</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE></RATEDETAILS.LIST>
               </STATEWISEDETAILS.LIST>
             </GSTDETAILS.LIST>
+            ${cost > 0 ? `<STANDARDCOSTLIST.LIST><DATE>${TALLY_APPLICABLE_DATE}</DATE><RATE>${cost.toFixed(2)}/Nos</RATE></STANDARDCOSTLIST.LIST>` : ''}
+            ${sellRate > 0 ? `<STANDARDPRICELIST.LIST><DATE>${TALLY_APPLICABLE_DATE}</DATE><RATE>${sellRate.toFixed(2)}/Nos</RATE></STANDARDPRICELIST.LIST>` : ''}
+            ${tallyLangBlock(i.name)}
           </STOCKITEM>
         </TALLYMESSAGE>`;
       }).join('\n');
       return `${unitXml}\n${grpXml}\n${itemXml}`;
     }
 
-    function buildTallySalesVouchersXml(ordersList) {
+    function buildTallyVoucherXmlForOrders(ordersList, vchType) {
+      const isOrder = vchType === 'Sales Order';
       return ordersList.map(o => {
         const d = (state.dealers || []).find(x => x.id === o.dealerId || x.name === o.dealerName) || {};
-        const stName = inferTallyState(d.gstin, d.city);
-        const gstCode = String(d.gstin || '').trim().slice(0, 2);
-        const isInterState = gstCode ? (gstCode !== TALLY_COMPANY_STATE_CODE) : (stName !== 'Karnataka');
+        const cleanGst = String(d.gstin || '').trim().toUpperCase();
+        const validGst = TALLY_GSTIN_RE.test(cleanGst) ? cleanGst : '';
+        const stName = inferTallyState(validGst, `${d.city || ''} ${d.district || ''}`);
+        const gstCode = validGst ? validGst.slice(0, 2) : '';
+        const isInterState = gstCode ? (gstCode !== TALLY_COMPANY_STATE_CODE) : (stName !== TALLY_COMPANY_STATE);
+        const gstType = validGst ? 'Regular' : 'Unregistered/Consumer';
         const rows = getOrderLineRows(o);
         let taxableSum = 0, gstSum = 0;
         const invXml = rows.map(r => {
+          const sku = (state.inventory || []).find(s => s.id === r.skuId || s.name === r.name) || {};
+          const hsn = String(sku.hsn || r.hsn || '').trim().toUpperCase();
           const qty = Math.max(1, Number(r.qty) || 1);
           const rate = Number(r.rate) || 0;
-          const gstPct = Number(r.gst ?? 18);
+          const gstPct = Number(r.gst ?? sku.gstPct ?? 18);
           const taxable = Math.round(rate * qty * 100) / 100;
           const gstAmt = Math.round(taxable * (gstPct / 100) * 100) / 100;
           taxableSum += taxable;
@@ -12095,49 +12310,90 @@ Info: ${ex.url}`);
               <AMOUNT>${taxable.toFixed(2)}</AMOUNT>
               <ACTUALQTY>${qty} Nos</ACTUALQTY>
               <BILLEDQTY>${qty} Nos</BILLEDQTY>
+              ${hsn ? `<GSTHSNNAME>${xmlEsc(hsn)}</GSTHSNNAME>` : ''}
+              <BATCHALLOCATIONS.LIST>
+                <GODOWNNAME>Main Location</GODOWNNAME>
+                <BATCHNAME>Primary Batch</BATCHNAME>
+                ${isOrder ? `<ORDERNO>${xmlEsc(o.id)}</ORDERNO>` : ''}
+                <AMOUNT>${taxable.toFixed(2)}</AMOUNT>
+                <ACTUALQTY>${qty} Nos</ACTUALQTY>
+                <BILLEDQTY>${qty} Nos</BILLEDQTY>
+              </BATCHALLOCATIONS.LIST>
               <ACCOUNTINGALLOCATIONS.LIST>
                 <LEDGERNAME>GST Sales</LEDGERNAME>
                 <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                 <AMOUNT>${taxable.toFixed(2)}</AMOUNT>
               </ACCOUNTINGALLOCATIONS.LIST>
+              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gstPct / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gstPct / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${gstPct.toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
             </ALLINVENTORYENTRIES.LIST>`;
         }).join('\n');
-        const grandTotal = Math.round((taxableSum + gstSum) * 100) / 100;
+        const rawTotal = Math.round((taxableSum + gstSum) * 100) / 100;
+        const grandTotal = Math.round(rawTotal);
+        const roundOff = Math.round((grandTotal - rawTotal) * 100) / 100;
+        const cgstAmt = Math.round((gstSum / 2) * 100) / 100;
+        const sgstAmt = Math.round((gstSum - cgstAmt) * 100) / 100;
         const tDate = toTallyDate(o.date);
         const taxLedgersXml = isInterState
           ? `            <LEDGERENTRIES.LIST><LEDGERNAME>IGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${gstSum.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`
-          : `            <LEDGERENTRIES.LIST><LEDGERNAME>CGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${(gstSum / 2).toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>
-            <LEDGERENTRIES.LIST><LEDGERNAME>SGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${(gstSum - Math.round((gstSum / 2) * 100) / 100).toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`;
+          : `            <LEDGERENTRIES.LIST><LEDGERNAME>CGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${cgstAmt.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>
+            <LEDGERENTRIES.LIST><LEDGERNAME>SGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${sgstAmt.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`;
+        const roundOffXml = Math.abs(roundOff) >= 0.01
+          ? `            <LEDGERENTRIES.LIST><LEDGERNAME>Round Off</LEDGERNAME><ISDEEMEDPOSITIVE>${roundOff < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE><AMOUNT>${roundOff.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>\n`
+          : '';
         const narr = [o.status, o.transporter ? `Transport: ${o.transporter}` : '', o.lr ? `LR: ${o.lr}` : '', o.paymentRef ? `UTR: ${o.paymentRef}` : ''].filter(Boolean).join(' | ');
+        const guidPrefix = isOrder ? 'VCONTROL-SO-' : 'VCONTROL-SAL-';
         return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <VOUCHER VCHTYPE="Sales" ACTION="Create" OBJVIEW="Invoice Voucher View">
+          <VOUCHER VCHTYPE="${xmlEsc(vchType)}" ACTION="Create" OBJVIEW="Invoice Voucher View">
+            <GUID>${guidPrefix}${xmlEsc(o.id)}</GUID>
+            <REMOTEID>${guidPrefix}${xmlEsc(o.id)}</REMOTEID>
             <DATE>${tDate}</DATE>
             <EFFECTIVEDATE>${tDate}</EFFECTIVEDATE>
-            <VOUCHERTYPENAME>Sales</VOUCHERTYPENAME>
+            <VOUCHERTYPENAME>${xmlEsc(vchType)}</VOUCHERTYPENAME>
             <VOUCHERNUMBER>${xmlEsc(o.id)}</VOUCHERNUMBER>
+            ${isOrder ? `<REFERENCE>${xmlEsc(o.id)}</REFERENCE>` : ''}
             <PARTYLEDGERNAME>${xmlEsc(o.dealerName)}</PARTYLEDGERNAME>
             <PARTYNAME>${xmlEsc(o.dealerName)}</PARTYNAME>
-            <PARTYGSTIN>${xmlEsc(d.gstin || '')}</PARTYGSTIN>
+            <BASICBUYERNAME>${xmlEsc(o.dealerName)}</BASICBUYERNAME>
+            <GSTREGISTRATIONTYPE>${gstType}</GSTREGISTRATIONTYPE>
+            ${validGst ? `<PARTYGSTIN>${xmlEsc(validGst)}</PARTYGSTIN><CONSIGNEEGSTIN>${xmlEsc(validGst)}</CONSIGNEEGSTIN>` : ''}
+            <STATENAME>${xmlEsc(stName)}</STATENAME>
+            <CONSIGNEESTATENAME>${xmlEsc(stName)}</CONSIGNEESTATENAME>
+            <COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>
+            <CONSIGNEECOUNTRYNAME>India</CONSIGNEECOUNTRYNAME>
             <PLACEOFSUPPLY>${xmlEsc(stName)}</PLACEOFSUPPLY>
+            <CMPGSTREGISTRATIONTYPE>Regular</CMPGSTREGISTRATIONTYPE>
+            <CMPGSTSTATE>${xmlEsc(TALLY_COMPANY_STATE)}</CMPGSTSTATE>
             <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
             <ISINVOICE>Yes</ISINVOICE>
+            <DIFFACTUALQTY>No</DIFFACTUALQTY>
+            <ISOPTIONAL>No</ISOPTIONAL>
             <NARRATION>${xmlEsc(narr)}</NARRATION>
             <LEDGERENTRIES.LIST>
               <LEDGERNAME>${xmlEsc(o.dealerName)}</LEDGERNAME>
               <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
               <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
               <AMOUNT>-${grandTotal.toFixed(2)}</AMOUNT>
-              <BILLALLOCATIONS.LIST>
+              ${isOrder ? '' : `<BILLALLOCATIONS.LIST>
                 <NAME>${xmlEsc(o.id)}</NAME>
                 <BILLTYPE>New Ref</BILLTYPE>
                 <AMOUNT>-${grandTotal.toFixed(2)}</AMOUNT>
-              </BILLALLOCATIONS.LIST>
+              </BILLALLOCATIONS.LIST>`}
             </LEDGERENTRIES.LIST>
 ${taxLedgersXml}
-${invXml}
+${roundOffXml}${invXml}
           </VOUCHER>
         </TALLYMESSAGE>`;
       }).join('\n');
+    }
+
+    function buildTallySalesVouchersXml(ordersList) {
+      return buildTallyVoucherXmlForOrders(ordersList, 'Sales');
+    }
+
+    function buildTallySalesOrdersXml(ordersList) {
+      return buildTallyVoucherXmlForOrders(ordersList, 'Sales Order');
     }
 
     function setTallyExchangeStatus(msg, isErr) {
@@ -12148,18 +12404,44 @@ ${invXml}
       el.textContent = msg;
     }
 
+    document.getElementById('btnExportTallyBankCoreXml')?.addEventListener('click', () => {
+      const combined = [buildTallyCoreLedgersXml(), buildTallyBankLedgersXml()].join('\n');
+      const xml = wrapTallyEnvelope('All Masters', combined);
+      downloadFile('vcontrol_tally_bank_core_ledgers.xml', xml, 'application/xml');
+      setTallyExchangeStatus('Exported TallyPrime 7.x Core (Sales, CGST/SGST/IGST, Round Off, Expenses), Bank, UPI & Petty Cash ledgers.');
+      showToast('Exported Bank & Core Ledgers XML!');
+    });
+
+    document.getElementById('btnExportTallyEmployeesXml')?.addEventListener('click', () => {
+      const empCount = (state.teamUsers || []).filter(u => u && u.name && u.active !== false).length;
+      const combined = [buildTallyCoreLedgersXml(), buildTallyEmployeeLedgersXml()].join('\n');
+      const xml = wrapTallyEnvelope('All Masters', combined);
+      downloadFile('vcontrol_tally_employees_ledgers.xml', xml, 'application/xml');
+      setTallyExchangeStatus(`Exported ${empCount} employee ledger(s) under V-CONTROL Employees (safe with or without Payroll enabled).`);
+      showToast(`Exported ${empCount} Employee Ledger(s) XML!`);
+    });
+
     document.getElementById('btnExportTallyDealersXml')?.addEventListener('click', () => {
       const xml = wrapTallyEnvelope('All Masters', buildTallyDealerLedgersXml());
       downloadFile('vcontrol_tally_dealers_masters.xml', xml, 'application/xml');
-      setTallyExchangeStatus(`Exported ${(state.dealers || []).length} dealer ledger(s) to TallyPrime XML (Sundry Debtors).`);
+      setTallyExchangeStatus(`Exported ${(state.dealers || []).length} TallyPrime 7.x dealer ledger(s) with LEDMAILINGDETAILS, LEDGSTREGDETAILS & CONTACTDETAILS.`);
       showToast('Exported Dealers XML for TallyPrime!');
     });
 
     document.getElementById('btnExportTallyStockXml')?.addEventListener('click', () => {
       const xml = wrapTallyEnvelope('All Masters', buildTallyStockItemsXml());
       downloadFile('vcontrol_tally_stock_masters.xml', xml, 'application/xml');
-      setTallyExchangeStatus(`Exported ${(state.inventory || []).length} stock item(s) with HSN & GST% to TallyPrime XML.`);
+      setTallyExchangeStatus(`Exported ${(state.inventory || []).length} TallyPrime 7.x stock item(s) with HSNDETAILS, UQC (NOS-NUMBERS) & Standard Price/Cost.`);
       showToast('Exported Stock Items XML for TallyPrime!');
+    });
+
+    document.getElementById('btnExportTallyOrdersXml')?.addEventListener('click', () => {
+      const pending = (state.orders || []).filter(o => o.status === 'Pending');
+      if (!pending.length) return showToast('No pending orders to export as Sales Orders.', 'error');
+      const xml = wrapTallyEnvelope('Vouchers', buildTallySalesOrdersXml(pending));
+      downloadFile('vcontrol_tally_sales_orders.xml', xml, 'application/xml');
+      setTallyExchangeStatus(`Exported ${pending.length} pending order(s) as TallyPrime Sales Order vouchers.`);
+      showToast(`Exported ${pending.length} Sales Order(s) XML!`);
     });
 
     document.getElementById('btnExportTallyVouchersXml')?.addEventListener('click', () => {
@@ -12167,17 +12449,28 @@ ${invXml}
       if (!approved.length) return showToast('No approved/dispatched orders to export as vouchers yet.', 'error');
       const xml = wrapTallyEnvelope('Vouchers', buildTallySalesVouchersXml(approved));
       downloadFile('vcontrol_tally_sales_vouchers.xml', xml, 'application/xml');
-      setTallyExchangeStatus(`Exported ${approved.length} GST Sales voucher(s) (CGST/SGST & IGST) to TallyPrime XML.`);
+      setTallyExchangeStatus(`Exported ${approved.length} balanced GST Sales voucher(s) (CGST/SGST/IGST + Round Off + GUID).`);
       showToast(`Exported ${approved.length} Sales Voucher(s) XML!`);
     });
 
     document.getElementById('btnExportTallyFullXml')?.addEventListener('click', () => {
       const approved = (state.orders || []).filter(o => o.status !== 'Pending');
-      const combined = [buildTallyStockItemsXml(), buildTallyDealerLedgersXml(), approved.length ? buildTallySalesVouchersXml(approved) : ''].filter(Boolean).join('\n');
+      const pending = (state.orders || []).filter(o => o.status === 'Pending');
+      const empCount = (state.teamUsers || []).filter(u => u && u.name && u.active !== false).length;
+      // Strict dependency order so TallyPrime 7.x imports every master & voucher with zero missing-ledger errors!
+      const combined = [
+        buildTallyCoreLedgersXml(),
+        buildTallyBankLedgersXml(),
+        buildTallyEmployeeLedgersXml(),
+        buildTallyStockItemsXml(),
+        buildTallyDealerLedgersXml(),
+        pending.length ? buildTallySalesOrdersXml(pending) : '',
+        approved.length ? buildTallySalesVouchersXml(approved) : ''
+      ].filter(Boolean).join('\n');
       const xml = wrapTallyEnvelope('All Masters', combined);
       downloadFile('vcontrol_tally_full_exchange.xml', xml, 'application/xml');
-      setTallyExchangeStatus(`Full TallyPrime XML ready: ${(state.dealers || []).length} ledgers, ${(state.inventory || []).length} stock items, ${approved.length} vouchers.`);
-      showToast('Exported Full TallyPrime XML Exchange!');
+      setTallyExchangeStatus(`Full TallyPrime 7.x XML ready: Core/Tax + Bank/UPI + ${empCount} employees + ${(state.inventory || []).length} SKUs + ${(state.dealers || []).length} dealers + ${pending.length} orders + ${approved.length} sales vouchers.`);
+      showToast('Exported Full TallyPrime 7.x XML Exchange!');
     });
 
     document.getElementById('btnExportDealersCsv').addEventListener('click', () => {
@@ -12520,20 +12813,63 @@ ${invXml}
         return Array.from(el.getElementsByTagName('*')).filter(n => n.localName && n.localName.toUpperCase() === up);
       };
       const tagText = (el, tag) => (getByTag(el, tag)[0]?.textContent || '').trim();
-      let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, vAdded = 0;
+      const skipLedgerNames = /^(sundry debtors|consumers\s*\/\s*non dealers|gst sales|local sales|inter-?state sales|cgst|sgst|igst|round off|dealer discount|freight|staff salary|ta\/da|petty cash|upi collections|cash|profit\s*&\s*loss|on behalf|inr)/i;
+      let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, vAdded = 0, bUpdated = 0, eUpdated = 0;
 
-      // 1) Import Sundry Debtor Ledgers -> state.dealers
+      // 1) Import Ledgers: Dealers (Sundry Debtors), Bank Accounts, & Employees
       getByTag(doc, 'LEDGER').forEach(el => {
         const name = (el.getAttribute('NAME') || tagText(el, 'NAME')).trim();
-        if (!name) return;
+        if (!name || /^inr$/i.test(name)) return;
         const parent = tagText(el, 'PARENT').toLowerCase();
-        const gstin = tagText(el, 'PARTYGSTIN').toUpperCase();
-        const phone = normPhone10(tagText(el, 'LEDGERMOBILE') || tagText(el, 'LEDGERPHONE'));
+
+        // 1a) Bank Account ledger -> state.settings
+        if (parent.includes('bank account')) {
+          const accNo = tagText(el, 'ACCOUNTNUMBER');
+          const ifsc = tagText(el, 'IFSCODE').toUpperCase();
+          const bName = tagText(el, 'BANKINGCONFIGBANK') || tagText(el, 'BANKNAME');
+          if (!state.settings) state.settings = {};
+          if (accNo || ifsc || bName) {
+            if (accNo) state.settings.bankAccNo = accNo;
+            if (ifsc) state.settings.bankIfsc = ifsc;
+            if (bName) state.settings.bankInfo = bName;
+            bUpdated++;
+          }
+          return;
+        }
+
+        // 1b) Employee ledger -> state.teamUsers
+        if (parent.includes('employee') || /^emp\s*-\s*/i.test(name)) {
+          const empName = name.replace(/^emp\s*-\s*/i, '').trim();
+          const eUser = (state.teamUsers || []).find(u => String(u.name || '').toLowerCase() === empName.toLowerCase());
+          if (eUser) {
+            const cList = getByTag(el, 'CONTACTDETAILS.LIST');
+            const ePhone = normPhone10(tagText(el, 'LEDGERMOBILE') || (cList[0] ? tagText(cList[0], 'PHONENUMBER') : ''));
+            const eEmail = tagText(el, 'EMAIL');
+            if (ePhone) eUser.phone = ePhone;
+            if (eEmail) eUser.email = eEmail;
+            eUpdated++;
+          }
+          return;
+        }
+
+        // Skip core/sales/tax/expense/cash headers
+        if (skipLedgerNames.test(name) || /sales accounts|duties & taxes|indirect expense|cash-in-hand/.test(parent)) return;
+
+        // 1c) Dealer / Sundry Debtor Ledger (supports TallyPrime 3.0–7.2 nested lists + legacy flat tags)
+        const gstRegs = getByTag(el, 'LEDGSTREGDETAILS.LIST');
+        const rawGst = (tagText(el, 'PARTYGSTIN') || (gstRegs[0] ? tagText(gstRegs[0], 'GSTIN') : '')).toUpperCase();
+        const gstin = TALLY_GSTIN_RE.test(rawGst) ? rawGst : '';
+        const contacts = getByTag(el, 'CONTACTDETAILS.LIST');
+        const phone = normPhone10(tagText(el, 'LEDGERMOBILE') || tagText(el, 'LEDGERPHONE') || (contacts[0] ? tagText(contacts[0], 'PHONENUMBER') : ''));
         if (parent && !parent.includes('debtor') && !parent.includes('dealer') && !gstin && !phone) return;
-        const addrNodes = getByTag(el, 'ADDRESS').map(a => a.textContent.trim()).filter(Boolean);
-        const city = tagText(el, 'LEDSTATENAME') || addrNodes[addrNodes.length - 1] || 'Kalaburagi';
-        const pincode = tagText(el, 'PINCODE');
-        const proprietor = tagText(el, 'LEDGERCONTACT');
+        const mailList = getByTag(el, 'LEDMAILINGDETAILS.LIST');
+        const mailEl = mailList[0] || el;
+        const addrNodes = getByTag(mailEl, 'ADDRESS').map(a => a.textContent.trim()).filter(Boolean);
+        const stateName = tagText(mailEl, 'STATE') || tagText(el, 'LEDSTATENAME') || tagText(el, 'PRIORSTATENAME');
+        const pincode = tagText(mailEl, 'PINCODE') || tagText(el, 'PINCODE');
+        const proprietor = tagText(el, 'LEDGERCONTACT') || (contacts[0] ? tagText(contacts[0], 'NAME') : '');
+        const loc = inferDistrictAndTalukFromText(`${name} ${addrNodes.join(' ')} ${stateName}`);
+        const city = stateName || addrNodes[addrNodes.length - 1] || loc.taluk || 'Kalaburagi';
         const limit = Math.abs(parseTallyNumber(tagText(el, 'CREDITLIMIT')));
         const rawBal = parseTallyNumber(tagText(el, 'CLOSINGBALANCE') || tagText(el, 'OPENINGBALANCE'));
         const due = rawBal < 0 ? Math.abs(rawBal) : 0;
@@ -12541,46 +12877,69 @@ ${invXml}
         if (ex) {
           if (gstin) ex.gstin = gstin;
           if (phone) ex.phone = phone;
-          if (proprietor) ex.proprietor = proprietor;
+          if (proprietor && !/primary|secondary|office/i.test(proprietor)) ex.proprietor = proprietor;
           if (addrNodes.length) ex.address = addrNodes.join(', ');
           if (pincode) ex.pincode = pincode;
+          if (loc.district && !ex.district) ex.district = loc.district;
+          if (loc.taluk && !ex.taluk) ex.taluk = loc.taluk;
           if (limit > 0) ex.limit = limit;
           if (rawBal !== 0) ex.due = Math.round(due);
           dUpdated++;
         } else {
           state.dealers.unshift({
             id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
-            name, proprietor, city, address: addrNodes.join(', '), pincode, phone, gstin,
-            transporter: '', assignedTo: 'Suresh', limit: limit || 100000, due: Math.round(due), aging: 0,
-            pin: String(6001 + state.dealers.length), discountPct: 0
+            name, proprietor: /primary|secondary|office/i.test(proprietor) ? '' : proprietor,
+            city, district: loc.district || '', taluk: loc.taluk || '',
+            address: addrNodes.join(', '), pincode, phone, gstin,
+            transporter: '', assignedTo: /andhra|telangana|\bap\b|\btl\b/i.test(`${name} ${stateName}`) ? 'Gnyaneshwar' : 'Suresh',
+            limit: limit || 100000, due: Math.round(due), aging: 0,
+            pin: String(7001 + state.dealers.length), discountPct: 0
           });
           dAdded++;
         }
       });
 
-      // 2) Import Stock Items -> state.inventory
+      // 1d) Optional TallyPrime Payroll <EMPLOYEE> masters
+      getByTag(doc, 'EMPLOYEE').forEach(el => {
+        const empName = (el.getAttribute('NAME') || tagText(el, 'NAME')).trim();
+        if (!empName) return;
+        const eUser = (state.teamUsers || []).find(u => String(u.name || '').toLowerCase() === empName.toLowerCase());
+        if (eUser) {
+          const ph = normPhone10(tagText(el, 'CONTACTNUMBERS') || tagText(el, 'PHONENUMBER'));
+          const em = tagText(el, 'EMAILID') || tagText(el, 'EMAIL');
+          if (ph) eUser.phone = ph;
+          if (em) eUser.email = em;
+          eUpdated++;
+        }
+      });
+
+      // 2) Import Stock Items -> state.inventory (supports TallyPrime 3.0–7.2 HSNDETAILS.LIST + STANDARDPRICELIST.LIST)
       getByTag(doc, 'STOCKITEM').forEach(el => {
         const nameNodes = getByTag(el, 'NAME').map(n => n.textContent.trim()).filter(Boolean);
         const name = (el.getAttribute('NAME') || nameNodes[0] || '').trim();
         if (!name) return;
         const code = (nameNodes[1] || el.getAttribute('CODE') || ('VC-' + Math.random().toString(36).slice(2, 6).toUpperCase())).toUpperCase();
         const category = tagText(el, 'PARENT') || 'General';
-        const hsn = tagText(el, 'HSNCODE').toUpperCase();
+        const hsnList = getByTag(el, 'HSNDETAILS.LIST');
+        const hsn = ((hsnList[0] ? tagText(hsnList[0], 'HSNCODE') : '') || tagText(el, 'HSNCODE')).toUpperCase();
         const stock = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'CLOSINGBALANCE') || tagText(el, 'OPENINGBALANCE')))));
-        const cost = Math.max(0, parseTallyNumber(tagText(el, 'CLOSINGRATE') || tagText(el, 'OPENINGRATE')));
-        const reorder = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'REORDERLEVEL')))));
-        const igstEl = getByTag(el, 'RATEDETAILS.LIST').find(r => tagText(r, 'GSTRATEDUTYHEAD').toLowerCase().includes('integrated'));
+        const stdCost = getByTag(el, 'STANDARDCOSTLIST.LIST')[0];
+        const stdPrice = getByTag(el, 'STANDARDPRICELIST.LIST')[0];
+        const cost = Math.max(0, parseTallyNumber(tagText(el, 'CLOSINGRATE') || tagText(el, 'OPENINGRATE') || (stdCost ? tagText(stdCost, 'RATE') : '')));
+        const reorder = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'REORDERBASE') || tagText(el, 'REORDERLEVEL')))));
+        const igstEl = getByTag(el, 'RATEDETAILS.LIST').find(r => /integrated|igst/i.test(tagText(r, 'GSTRATEDUTYHEAD')));
         const gstPct = igstEl ? parseTallyNumber(tagText(igstEl, 'GSTRATE')) : 18;
         const narr = tagText(el, 'NARRATION');
         const rateMatch = narr.match(/DealerRate:\s*([0-9.]+)/i);
-        const rate = rateMatch ? Number(rateMatch[1]) : Math.round(cost * 1.35);
+        const stdRateVal = stdPrice ? Math.abs(parseTallyNumber(tagText(stdPrice, 'RATE'))) : 0;
+        const rate = rateMatch ? Number(rateMatch[1]) : (stdRateVal || Math.round(cost * 1.35));
         const ex = (state.inventory || []).find(s => s.name.toLowerCase() === name.toLowerCase() || s.code.toLowerCase() === code.toLowerCase());
         if (ex) {
           if (category && category !== 'Primary') ex.category = category;
           if (hsn) ex.hsn = hsn;
           if (stock > 0) ex.stock = stock;
           if (cost > 0) ex.cost = cost;
-          if (rateMatch && rate > 0) ex.rate = rate;
+          if ((rateMatch || stdRateVal > 0) && rate > 0) ex.rate = rate;
           if (reorder > 0) ex.reorder = reorder;
           if (igstEl) ex.gstPct = gstPct;
           sUpdated++;
@@ -12594,11 +12953,12 @@ ${invXml}
         }
       });
 
-      // 3) Import Sales Vouchers -> state.orders
+      // 3) Import Sales Vouchers & Sales Orders -> state.orders
       getByTag(doc, 'VOUCHER').forEach(el => {
         const vType = (el.getAttribute('VCHTYPE') || tagText(el, 'VOUCHERTYPENAME')).toLowerCase();
         if (!vType.includes('sales')) return;
-        const vNo = tagText(el, 'VOUCHERNUMBER') || ('TLY-' + Date.now().toString().slice(-5));
+        const isSalesOrder = vType.includes('order');
+        const vNo = tagText(el, 'VOUCHERNUMBER') || tagText(el, 'REFERENCE') || ('TLY-' + Date.now().toString().slice(-5));
         if ((state.orders || []).some(o => String(o.id).toLowerCase() === vNo.toLowerCase())) return;
         const party = tagText(el, 'PARTYLEDGERNAME') || tagText(el, 'PARTYNAME') || 'Imported Dealer';
         const dObj = (state.dealers || []).find(d => d.name.toLowerCase() === party.toLowerCase());
@@ -12622,7 +12982,7 @@ ${invXml}
           dealerName: party,
           skuId: items[0]?.skuId || '',
           skuName: items.length > 1 ? items.map(x => `${x.skuName} ×${x.qty}`).join(', ') : (items[0]?.skuName || 'Tally Sales Item'),
-          items, qty: totalQty, total: grandTotal, status: 'Delivered',
+          items, qty: totalQty, total: grandTotal, status: isSalesOrder ? 'Pending' : 'Delivered',
           transporter: 'Tally Import', lr: '', cartons: Math.max(1, Math.ceil(totalQty / 5)), creditFlag: false
         });
         vAdded++;
@@ -12690,11 +13050,14 @@ ${invXml}
         }
       }
 
-      const total = dAdded + dUpdated + sAdded + sUpdated + vAdded;
+      const total = dAdded + dUpdated + sAdded + sUpdated + vAdded + bUpdated + eUpdated;
       if (total > 0) {
         saveState();
         renderNavAndMain();
-        const summary = `TallyPrime XML Sync: Dealers (+${dAdded} new, ${dUpdated} upd) · Stock (+${sAdded} new, ${sUpdated} upd) · Sales Vouchers (+${vAdded} new).`;
+        const extra = [];
+        if (bUpdated > 0) extra.push(`Bank (${bUpdated} upd)`);
+        if (eUpdated > 0) extra.push(`Employees (${eUpdated} upd)`);
+        const summary = `TallyPrime XML Sync: Dealers (+${dAdded} new, ${dUpdated} upd) · Stock (+${sAdded} new, ${sUpdated} upd) · Orders/Sales (+${vAdded} new)${extra.length ? ' · ' + extra.join(' · ') : ''}.`;
         setTallyExchangeStatus(summary);
         showToast(summary);
       } else {
