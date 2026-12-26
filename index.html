@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.94" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.94" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.95" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.95" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -1502,7 +1502,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.94</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.95</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1581,7 +1581,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.94</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.95</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -2717,7 +2717,7 @@
                 <th class="py-2 px-2.5">Dealer Firm</th>
                 <th class="py-2 px-2.5">Exec / Group</th>
                 <th class="py-2 px-2.5">Mobile / GSTIN</th>
-                <th class="py-2 px-2.5 text-right">Limit</th>
+                <th class="py-2 px-2.5 text-right">Limit / Due</th>
               </tr>
             </thead>
             <tbody id="tallyPreviewRows" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
@@ -13902,7 +13902,7 @@ ${roundOffXml}${invXml}
               <td class="py-1.5 px-2.5 font-semibold text-white">${esc(it.name)}${it.proprietor ? `<div class="text-[10px] text-slate-400">${esc(it.proprietor)}</div>` : ''}</td>
               <td class="py-1.5 px-2.5 text-slate-300">${esc(it.assignedTo || it.parent || '—')}</td>
               <td class="py-1.5 px-2.5 font-mono text-[10px] text-slate-300">${it.phone ? esc(it.phone) : '<span class="text-rose-400">No Phone</span>'}${hasSharedMob ? ' <span class="px-1 py-0.5 rounded bg-rose-500/25 text-rose-200 font-sans text-[9px] font-bold">SHARED MOB</span>' : ''}${it.gstin ? `<div>${esc(it.gstin)}</div>` : ''}</td>
-              <td class="py-1.5 px-2.5 text-right font-semibold text-amber-300">${it.limit > 0 ? formatINR(it.limit) : '—'}</td>
+              <td class="py-1.5 px-2.5 text-right font-semibold text-amber-300">${it.limit > 0 ? formatINR(it.limit) : (it.balVal === null ? '—' : '')}${it.balVal !== null ? `<div class="text-[10px] ${it.balVal > 0 ? 'text-emerald-300' : 'text-slate-400'}">${it.balKind === 'opening' ? 'Op: ' : 'Due: '}${formatINR(it.balVal)}</div>` : ''}</td>
             </tr>
           `;
         }).join('') + (prioritized.length > 60 ? `<tr><td colspan="5" class="py-2 text-center text-[10px] text-slate-400">Showing first 60 of ${prioritized.length} parsed Sundry Debtors...</td></tr>` : '');
@@ -13974,6 +13974,370 @@ ${roundOffXml}${invXml}
 
     document.getElementById('btnConfirmTallyImport')?.addEventListener('click', applyPendingTallyImport);
 
+    function parseTallyDspReportJson(parsed, fileName) {
+      if (!parsed || typeof parsed !== 'object') return null;
+
+      const normK = (k) => String(k || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const getCI = (obj, names) => {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return undefined;
+        const map = {};
+        Object.keys(obj).forEach(k => { map[normK(k)] = obj[k]; });
+        for (const n of names) {
+          const val = map[normK(n)];
+          if (val !== undefined) return val;
+        }
+        return undefined;
+      };
+      const unwrapText = (v) => {
+        if (v == null) return '';
+        if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+          return String(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/\s+/g, ' ').trim();
+        }
+        if (Array.isArray(v)) {
+          for (const item of v) {
+            if (item && typeof item === 'object' && item.metadata === true) continue;
+            const s = unwrapText(item);
+            if (s) return s;
+          }
+          return '';
+        }
+        if (typeof v === 'object') {
+          if (v.metadata === true) return '';
+          for (const k of ['dspdispname', 'name', '_text', 'value', 'text', 'title', 'billparty']) {
+            const c = getCI(v, [k]);
+            if (c !== undefined) {
+              const s = unwrapText(c);
+              if (s) return s;
+            }
+          }
+        }
+        return '';
+      };
+      const extractSignedNum = (v) => {
+        if (v == null) return null;
+        if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+        if (typeof v === 'object') {
+          if (Array.isArray(v)) {
+            for (const x of v) {
+              if (x && typeof x === 'object' && x.metadata === true) continue;
+              const n = extractSignedNum(x);
+              if (n !== null) return n;
+            }
+            return null;
+          }
+          if (v.metadata === true) return null;
+          const keys = Object.keys(v);
+          for (const k of ['_text', 'value', 'text', 'dspcldramta', 'dspclcramta', 'dspclamta', 'dspopdramta', 'dspopcramta', 'dspopamt', 'dspdramta', 'dspcramta', 'dspclbal', 'billcl']) {
+            const c = getCI(v, [k]);
+            if (c !== undefined) {
+              const n = extractSignedNum(c);
+              if (n !== null) return n;
+            }
+          }
+          if (keys.length === 1) return extractSignedNum(v[keys[0]]);
+          return null;
+        }
+        const s = String(v).replace(/[\x00-\x1F]/g, '').trim();
+        if (!s) return null;
+        const isDr = /\bdr\.?$/i.test(s);
+        const isCr = /\bcr\.?$/i.test(s);
+        const cleaned = s.replace(/,/g, '').replace(/[^0-9.\-]/g, '');
+        if (!cleaned || cleaned === '-' || cleaned === '.') return null;
+        const num = parseFloat(cleaned);
+        if (!Number.isFinite(num)) return null;
+        if (isDr) return -Math.abs(num); // Tally convention: Debit = negative
+        if (isCr) return Math.abs(num);  // Tally convention: Credit = positive
+        return num;
+      };
+      const findKeyDeep = (node, targetKey, depth = 0, seen = new Set()) => {
+        if (!node || typeof node !== 'object' || depth > 5 || seen.has(node)) return undefined;
+        seen.add(node);
+        if (Array.isArray(node)) {
+          for (const it of node) {
+            const hit = findKeyDeep(it, targetKey, depth + 1, seen);
+            if (hit !== undefined) return hit;
+          }
+          return undefined;
+        }
+        const direct = getCI(node, [targetKey]);
+        if (direct !== undefined) return direct;
+        for (const k of Object.keys(node)) {
+          const hit = findKeyDeep(node[k], targetKey, depth + 1, seen);
+          if (hit !== undefined) return hit;
+        }
+        return undefined;
+      };
+      const toArr = (v) => (v == null ? [] : (Array.isArray(v) ? v : [v]));
+      const extractInnerKeys = (node) => {
+        const out = new Set();
+        const walk = (x, d) => {
+          if (!x || typeof x !== 'object' || d > 3 || out.size >= 14) return;
+          if (Array.isArray(x)) { x.slice(0, 5).forEach(it => walk(it, d + 1)); return; }
+          Object.keys(x).forEach(k => { out.add(k); if (out.size < 14) walk(x[k], d + 1); });
+        };
+        walk(node, 0);
+        return Array.from(out);
+      };
+
+      // Check Bills Receivable / Outstanding JSON (<BILLFIXED> -> billfixed)
+      const billRoot = findKeyDeep(parsed, 'billfixed');
+      if (billRoot !== undefined) {
+        const bills = toArr(billRoot).filter(x => x && typeof x === 'object');
+        const billClArr = toArr(findKeyDeep(parsed, 'billcl'));
+        const billOverArr = toArr(findKeyDeep(parsed, 'billoverdue'));
+        const billMap = new Map();
+        bills.forEach((bf, idx) => {
+          const party = unwrapText(getCI(bf, ['billparty', 'partyname', 'name']));
+          if (!party) return;
+          const amt = extractSignedNum(getCI(bf, ['billcl', 'closingbalance', 'amount'])) ?? extractSignedNum(billClArr[idx]);
+          const dueAmt = amt === null ? 0 : Math.round(Math.abs(amt));
+          const daysRaw = extractSignedNum(getCI(bf, ['billoverdue', 'overdue'])) ?? extractSignedNum(billOverArr[idx]);
+          const days = daysRaw ? Math.max(0, Math.round(Math.abs(daysRaw))) : 0;
+          const key = normalizeFirmMatchKey(party) || party.toLowerCase();
+          if (!billMap.has(key)) billMap.set(key, { name: party, due: 0, aging: 0 });
+          const cur = billMap.get(key);
+          cur.due += dueAmt;
+          if (days > cur.aging) cur.aging = days;
+        });
+        if (billMap.size > 0) {
+          const activeItems = [], closedItems = [];
+          billMap.forEach(entry => {
+            const normName = normalizeFirmMatchKey(entry.name);
+            const matched = (state.dealers || []).find(d => d && (String(d.name || '').toLowerCase() === entry.name.toLowerCase() || (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName))) || null;
+            const isClosed = isClosedTallyTag(entry.name);
+            const loc = inferDistrictAndTalukFromText(entry.name);
+            const item = {
+              name: entry.name, proprietor: '', phone: '', allPhones: [], gstin: '', gstRegType: '', pan: '',
+              state: 'Karnataka', address: '', pincode: '', district: loc.district || '', taluk: loc.taluk || '',
+              city: loc.taluk || 'Kalaburagi', parent: 'Bills Receivable', assignedTo: '', limit: 0, creditDays: 0,
+              balVal: entry.due, balKind: 'closing', dealerStatus: isClosed ? 'passive' : 'active',
+              matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '', sharedActiveMobiles: []
+            };
+            if (isClosed) closedItems.push(item); else activeItems.push(item);
+          });
+          return {
+            kind: 'dealers',
+            sourceLabel: fileName,
+            activeItems, closedItems, consumersSkipped: 0, nonDebtorSkipped: 0,
+            hasClosingBalCount: activeItems.length + closedItems.length,
+            hasOpeningBalCount: 0, missingPhoneCount: activeItems.length + closedItems.length,
+            companyEmailCleaned: 0, duplicateActiveMobiles: []
+          };
+        }
+      }
+
+      // Check TallyPrime Display Report JSON (GrpSum.json, StkSum.json, TrialBal.json -> dspaccbody)
+      const dspBody = findKeyDeep(parsed, 'dspaccbody');
+      if (dspBody === undefined) return null;
+
+      const rawRows = [];
+      const pushRow = (nameNode, infoNode, stkNode, parentGroup) => {
+        const name = unwrapText(nameNode);
+        if (!name) return;
+        rawRows.push({ name, info: infoNode || null, stk: stkNode || null, parent: parentGroup || '' });
+      };
+
+      const walkDspContainer = (container, parentGroup = '', depth = 0) => {
+        if (!container || typeof container !== 'object' || depth > 8) return;
+        if (Array.isArray(container)) {
+          let pendingName = null;
+          for (const el of container) {
+            if (!el || typeof el !== 'object') continue;
+            const nNode = getCI(el, ['dspaccname', 'dspdispname', 'name']);
+            const iNode = getCI(el, ['dspaccinfo', 'dspclinfo', 'dspaccamt']);
+            const sNode = getCI(el, ['dspstkinfo', 'dspstkcl']);
+            const subNode = getCI(el, ['dspaccbody', 'children', 'subentries', 'dspexpl', 'details']);
+            if (nNode !== undefined && (iNode !== undefined || sNode !== undefined)) {
+              pushRow(nNode, iNode || el, sNode, parentGroup);
+              if (subNode !== undefined) walkDspContainer(subNode, unwrapText(nNode) || parentGroup, depth + 1);
+              pendingName = null;
+            } else if (nNode !== undefined) {
+              // Interleaved pair: { dspaccname } followed by { dspaccinfo } or nested children
+              const curName = unwrapText(nNode);
+              if (pendingName) pushRow(pendingName, null, null, parentGroup);
+              if (subNode !== undefined) {
+                walkDspContainer(subNode, curName || parentGroup, depth + 1);
+                pendingName = null;
+              } else if (getCI(el, ['dspcldramta', 'dspcldramt', 'dspclcramta', 'dspclcramt', 'dspclamta', 'dspclamt', 'dspclqty', 'closingbalance', 'amount']) !== undefined) {
+                pushRow(nNode, el, getCI(el, ['dspclqty']) !== undefined ? el : null, parentGroup);
+                pendingName = null;
+              } else {
+                pendingName = nNode;
+              }
+            } else if ((iNode !== undefined || sNode !== undefined) && pendingName) {
+              pushRow(pendingName, iNode, sNode, parentGroup);
+              pendingName = null;
+            } else if (subNode !== undefined) {
+              walkDspContainer(subNode, parentGroup, depth + 1);
+            }
+          }
+          if (pendingName) pushRow(pendingName, null, null, parentGroup);
+          return;
+        }
+
+        // Object container: parallel arrays (dspaccname[] + dspaccinfo[] / dspstkinfo[]) OR single row object
+        const namePart = getCI(container, ['dspaccname', 'dspdispname']);
+        const infoPart = getCI(container, ['dspaccinfo', 'dspclinfo', 'dspaccamt']);
+        const stkPart = getCI(container, ['dspstkinfo', 'dspstkcl']);
+        const nestedPart = getCI(container, ['dspaccbody', 'children', 'subentries', 'dspexpl', 'details']);
+
+        if (Array.isArray(namePart)) {
+          const infoArr = toArr(infoPart);
+          const stkArr = toArr(stkPart);
+          namePart.forEach((nEl, idx) => {
+            pushRow(nEl, infoArr[idx] || null, stkArr[idx] || null, parentGroup);
+          });
+        } else if (namePart !== undefined) {
+          pushRow(namePart, infoPart || container, stkPart, parentGroup);
+        }
+        if (nestedPart !== undefined) {
+          walkDspContainer(nestedPart, namePart ? (unwrapText(namePart) || parentGroup) : parentGroup, depth + 1);
+        }
+        // Fallback: object wrapping named sub-arrays (e.g. { row: [...] })
+        if (namePart === undefined && nestedPart === undefined) {
+          Object.keys(container).forEach(k => {
+            const v = container[k];
+            if (v && typeof v === 'object') walkDspContainer(v, parentGroup, depth + 1);
+          });
+        }
+      };
+
+      walkDspContainer(dspBody, '', 0);
+
+      if (!rawRows.length) {
+        return {
+          kind: 'unrecognized_dsp',
+          innerKeys: extractInnerKeys(dspBody)
+        };
+      }
+
+      // Detect Stock Summary JSON (StkSum.json -> dspstkinfo / dspstkcl / dspclqty)
+      const hasStockData = rawRows.some(r => r.stk && (getCI(r.stk, ['dspstkcl', 'dspclqty', 'dspclrate']) !== undefined || findKeyDeep(r.stk, 'dspclqty') !== undefined));
+      if (hasStockData) {
+        let sAdded = 0, sUpdated = 0;
+        rawRows.forEach(r => {
+          if (/^(total|grand\s*total|sub\s*total|primary)$/i.test(r.name)) return;
+          const clNode = (r.stk && (getCI(r.stk, ['dspstkcl']) || r.stk)) || {};
+          const qtyRaw = findKeyDeep(clNode, 'dspclqty');
+          const rateRaw = findKeyDeep(clNode, 'dspclrate');
+          const qty = qtyRaw !== undefined ? Math.max(0, Math.round(Math.abs(extractSignedNum(qtyRaw) || 0))) : 0;
+          const rate = rateRaw !== undefined ? Math.max(0, Math.abs(extractSignedNum(rateRaw) || 0)) : 0;
+          const ex = (state.inventory || []).find(s => s && String(s.name || '').toLowerCase() === r.name.toLowerCase());
+          if (ex) {
+            ex.stock = qty;
+            if (rate > 0) ex.cost = rate;
+            sUpdated++;
+          } else {
+            state.inventory.push({
+              id: 's' + Date.now() + Math.random().toString(36).slice(2, 5),
+              code: 'VC-' + Math.floor(100 + Math.random() * 900),
+              name: r.name, category: 'General', hsn: '', cost: rate,
+              rate: Math.round(rate * 1.35), gstPct: 18, stock: qty, reorder: 10
+            });
+            sAdded++;
+          }
+        });
+        return { kind: 'stock', sAdded, sUpdated };
+      }
+
+      // Accounting Group Summary JSON (GrpSum.json / TrialBal.json)
+      const TOTAL_ROW_RE = /^(total|grand\s*total|sub\s*total|less\s*:|add\s*:|closing\s*stock|opening\s*stock|profit\s*&\s*loss)/i;
+      const CONSUMER_GROUP_RE = /\b(consumers?\s*\/?\s*non\s*dealers?|walk[-\s]*in|retail\s+cash)\b/i;
+      const NON_DEALER_RE = /^(sundry debtors|sundry creditors|current assets|current liabilities|capital account|fixed assets|loans|investments|branch\s*\/?\s*divisions|suspense|duties\s*&\s*taxes|sales accounts|purchase accounts|direct (income|expense)|indirect (income|expense)|bank accounts?|cash[-\s]*in[-\s]*hand|petty cash|upi collections|cgst|sgst|igst|cess|state cess|round off|dealer discount|freight|staff salary|salary|rent|petrol|conveyance|ta\/da|on behalf\s*\/?\s*through third party)/i;
+      const SUBGROUP_LABEL_RE = /^(emp\.?\s+|team\s+|zone\s+|region\s+|area\s+|state\s+|rj$|rchowgle$|(ka|ap|mh|ts|tn|ga)\s*(dealers?|debtors?|group)?$)/i;
+
+      const activeItems = [];
+      const closedItems = [];
+      const groupOnlyNames = [];
+      let consumersSkipped = 0, nonDebtorSkipped = 0, hasClosingBalCount = 0, hasOpeningBalCount = 0;
+
+      // Avoid double-counting parent rows when child rows share the same parentGroup
+      const usedParents = new Set(rawRows.map(r => r.parent.toLowerCase()).filter(Boolean));
+
+      rawRows.forEach(r => {
+        const name = r.name;
+        if (!name || TOTAL_ROW_RE.test(name)) return;
+        if (usedParents.has(name.toLowerCase())) { groupOnlyNames.push(name); return; }
+        if (CONSUMER_GROUP_RE.test(name) || CONSUMER_GROUP_RE.test(r.parent)) { consumersSkipped++; return; }
+        if (NON_DEALER_RE.test(name)) { nonDebtorSkipped++; return; }
+
+        const info = r.info || {};
+        const clDr = extractSignedNum(getCI(info, ['dspcldramta', 'dspcldramt', 'dspcldr', 'cldramt']));
+        const clCr = extractSignedNum(getCI(info, ['dspclcramta', 'dspclcramt', 'dspclcr', 'clcramt']));
+        const clNet = extractSignedNum(getCI(info, ['dspclamta', 'dspclamt', 'dspclbal', 'closingbalance', 'amount']));
+        const opDr = extractSignedNum(getCI(info, ['dspopdramta', 'dspopdramt']));
+        const opCr = extractSignedNum(getCI(info, ['dspopcramta', 'dspopcramt']));
+        const opNet = extractSignedNum(getCI(info, ['dspopamt', 'dspopamta', 'openingbalance']));
+
+        let balVal = null, balKind = '';
+        if (clDr !== null || clCr !== null) {
+          const drAbs = clDr !== null ? Math.abs(clDr) : 0;
+          const crAbs = clCr !== null ? Math.abs(clCr) : 0;
+          balVal = drAbs > crAbs ? Math.round(drAbs - crAbs) : 0;
+          balKind = 'closing';
+          hasClosingBalCount++;
+        } else if (clNet !== null) {
+          // Negative = Debit (receivable due in Tally), Positive/Cr = advance/settled
+          balVal = clNet < 0 ? Math.round(Math.abs(clNet)) : 0;
+          balKind = 'closing';
+          hasClosingBalCount++;
+        } else if (opDr !== null || opCr !== null) {
+          const drAbs = opDr !== null ? Math.abs(opDr) : 0;
+          const crAbs = opCr !== null ? Math.abs(opCr) : 0;
+          balVal = drAbs > crAbs ? Math.round(drAbs - crAbs) : 0;
+          balKind = 'opening';
+          hasOpeningBalCount++;
+        } else if (opNet !== null) {
+          balVal = opNet < 0 ? Math.round(Math.abs(opNet)) : 0;
+          balKind = 'opening';
+          hasOpeningBalCount++;
+        }
+
+        const normName = normalizeFirmMatchKey(name);
+        const matched = (state.dealers || []).find(d => d && (String(d.name || '').toLowerCase() === name.toLowerCase() || (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName))) || null;
+
+        // If unmatched and looks like an exec/zone subgroup (from Condensed Group Summary), track as group-only!
+        if (!matched && SUBGROUP_LABEL_RE.test(name)) {
+          groupOnlyNames.push(name);
+          return;
+        }
+
+        const isClosed = isClosedTallyTag(name) || isClosedTallyTag(r.parent);
+        const loc = inferDistrictAndTalukFromText(`${name} ${r.parent}`);
+        const stCode = loc.district ? getStateCodeFromDist(loc.district) : 'KA';
+        const city = loc.taluk ? `${loc.taluk}, ${stCode}` : 'Kalaburagi';
+        const assignedTo = mapTallyParentToExec(r.parent);
+
+        const item = {
+          name, proprietor: '', phone: '', allPhones: [], gstin: '', gstRegType: '', pan: '',
+          state: stCode === 'MH' ? 'Maharashtra' : stCode === 'AP' ? 'Andhra Pradesh' : stCode === 'TS' ? 'Telangana' : 'Karnataka',
+          address: '', pincode: '', district: loc.district || '', taluk: loc.taluk || '', city,
+          parent: r.parent || 'Group Summary', assignedTo, limit: 0, creditDays: 0,
+          balVal, balKind, dealerStatus: isClosed ? 'passive' : 'active',
+          matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '',
+          sharedActiveMobiles: []
+        };
+        if (isClosed) closedItems.push(item);
+        else activeItems.push(item);
+      });
+
+      if (activeItems.length === 0 && closedItems.length === 0 && groupOnlyNames.length > 0) {
+        return { kind: 'group_only', groupOnlyNames, consumersSkipped, nonDebtorSkipped };
+      }
+      if (activeItems.length === 0 && closedItems.length === 0) {
+        return { kind: 'empty_dsp', consumersSkipped, nonDebtorSkipped, innerKeys: extractInnerKeys(dspBody) };
+      }
+
+      return {
+        kind: 'dealers',
+        sourceLabel: fileName,
+        activeItems, closedItems, consumersSkipped, nonDebtorSkipped,
+        hasClosingBalCount, hasOpeningBalCount,
+        missingPhoneCount: activeItems.length + closedItems.length,
+        companyEmailCleaned: 0, duplicateActiveMobiles: []
+      };
+    }
+
     function importSmartJson(parsed, fileName) {
       if (!parsed || typeof parsed !== 'object') {
         setTallyExchangeStatus(`"${fileName}" JSON is empty or not an object/array.`, true);
@@ -14035,6 +14399,37 @@ ${roundOffXml}${invXml}
         }
         openTallyImportPreview(masterReport);
         return;
+      }
+
+      // 1c) TallyPrime Display Report JSON (GrpSum.json, StkSum.json, TrialBal.json, OutStd/billfixed)
+      const dspReport = parseTallyDspReportJson(parsed, fileName);
+      if (dspReport) {
+        if (dspReport.kind === 'stock') {
+          saveState(); renderNavAndMain();
+          const msg = `TallyPrime Stock Report (${fileName}): +${dspReport.sAdded} new, ${dspReport.sUpdated} updated.`;
+          setTallyExchangeStatus(msg); showToast(msg);
+          return;
+        }
+        if (dspReport.kind === 'dealers') {
+          if (session.role !== 'owner') {
+            setTallyExchangeStatus('Only Director can import TallyPrime Group Summary / Outstanding balances.', true);
+            return showToast('Only Director can import Tally Group Summary JSON.', 'error');
+          }
+          openTallyImportPreview(dspReport);
+          return;
+        }
+        if (dspReport.kind === 'group_only') {
+          const preview = dspReport.groupOnlyNames.slice(0, 6).join(', ');
+          const msg = `"${fileName}" only contains condensed group totals (${preview}${dspReport.groupOnlyNames.length > 6 ? ', …' : ''}). In TallyPrime, press Alt+F5 (Detailed) before exporting Group Summary JSON, or export Master.json / Sundry Debtors XML.`;
+          setTallyExchangeStatus(msg, true);
+          return showToast('Export Group Summary in Detailed (Alt+F5) mode.', 'error');
+        }
+        if (dspReport.kind === 'unrecognized_dsp' || dspReport.kind === 'empty_dsp') {
+          const kHint = dspReport.innerKeys && dspReport.innerKeys.length ? ` Inner keys found: [${dspReport.innerKeys.join(', ')}].` : '';
+          const msg = `"${fileName}" is a TallyPrime report JSON (dspaccbody), but no individual Dealer/SKU rows were matched.${kHint} Tip: Press Alt+F5 (Detailed) in TallyPrime before exporting, or export Master.json / XML.`;
+          setTallyExchangeStatus(msg, true);
+          return showToast('No individual rows found in report — see status box.', 'error');
+        }
       }
 
       // 2) Detect TallyPrime JSON structure (tallymessage / ledger / stockitem / voucher)
