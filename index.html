@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" class="theme-emerald-ivory">
+<html lang="en" class="theme-pro-white">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>V-CONTROL ELECTRIC</title>
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#F7F3EB" id="metaThemeColor" />
+  <meta name="theme-color" content="#F8FAFC" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.93" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.93" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.94" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.94" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -41,24 +41,31 @@
     (function () {
       try {
         var isMob = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
-        var valid = ['aurum-carbon', 'cobalt-aurora', 'emerald-ivory'];
+        var valid = ['pro-dark', 'pro-white'];
         var mapLegacy = {
-          'obsidian-glass': 'aurum-carbon',
-          'dark-obsidian': 'aurum-carbon',
-          'solar-apricot': 'aurum-carbon',
-          'exec-compact': 'cobalt-aurora',
-          'pearl-glass': 'emerald-ivory',
-          'field-sunlight': 'emerald-ivory',
-          'agri-mint': 'emerald-ivory',
-          'ivory-porcelain': 'emerald-ivory'
+          'dark': 'pro-dark',
+          'aurum-carbon': 'pro-dark',
+          'cobalt-aurora': 'pro-dark',
+          'obsidian-glass': 'pro-dark',
+          'dark-obsidian': 'pro-dark',
+          'white': 'pro-white',
+          'light': 'pro-white',
+          'emerald-ivory': 'pro-white',
+          'pearl-glass': 'pro-white',
+          'field-sunlight': 'pro-white',
+          'agri-mint': 'pro-white',
+          'solar-apricot': 'pro-white',
+          'ivory-porcelain': 'pro-white',
+          'exec-compact': 'pro-white',
+          'parchment': 'pro-white'
         };
         var norm = function (v, fb) {
           if (valid.indexOf(v) !== -1) return v;
           if (v && mapLegacy[v]) return mapLegacy[v];
           return fb;
         };
-        var m = norm(localStorage.getItem('vcontrol_theme_mobile_v4') || localStorage.getItem('vcontrol_theme_mobile_v3'), 'emerald-ivory');
-        var d = norm(localStorage.getItem('vcontrol_theme_desktop_v4') || localStorage.getItem('vcontrol_theme_desktop_v3'), 'aurum-carbon');
+        var m = norm(localStorage.getItem('vcontrol_theme_mobile_v5') || localStorage.getItem('vcontrol_theme_mobile_v4') || localStorage.getItem('vcontrol_theme_mobile_v3'), 'pro-white');
+        var d = norm(localStorage.getItem('vcontrol_theme_desktop_v5') || localStorage.getItem('vcontrol_theme_desktop_v4') || localStorage.getItem('vcontrol_theme_desktop_v3'), 'pro-dark');
         var t = isMob ? m : d;
         document.documentElement.className = 'theme-' + t;
       } catch (e) {}
@@ -532,7 +539,8 @@
     #waNewChatModal:not(.hidden) > div,
     #receiptViewerModal:not(.hidden) > div,
     #themePickerModal:not(.hidden) > div,
-    #bulkAssignModal:not(.hidden) > div {
+    #bulkAssignModal:not(.hidden) > div,
+    #tallyImportModal:not(.hidden) > div {
       animation: vcModalSpring 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
@@ -615,92 +623,92 @@
     #bulkAssignModal #bulkAssignSelectedText { color: #FBBF24 !important; }
 
     /* Light themes (Pearl Glass, Field Sunlight, Parchment, Agri-Mint, Solar Apricot, Ivory Porcelain, Exec Compact) */
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-bar,
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-footer {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-bar,
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-footer {
       background: #F1F5F9 !important;
       border-color: #CBD5E1 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-list {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-list {
       background: #F8FAFC !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-row {
       background: #FFFFFF !important;
       border: 1px solid #CBD5E1 !important;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row:hover {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-row:hover {
       background: #F0F9FF !important;
       border-color: #0284C7 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-row.is-checked {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-row.is-checked {
       background: #FFFBEB !important;
       border-color: #D97706 !important;
       box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.25);
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-name {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-name {
       color: #0F172A !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-meta {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-meta {
       color: #475569 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-mine {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-badge-mine {
       background: #DCFCE7 !important;
       color: #166534 !important;
       border: 1px solid #86EFAC !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-other {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-badge-other {
       background: #E0F2FE !important;
       color: #075985 !important;
       border: 1px solid #7DD3FC !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-none {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-badge-none {
       background: #FEF3C7 !important;
       color: #92400E !important;
       border: 1px solid #FCD34D !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .vc-bulk-badge-st {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .vc-bulk-badge-st {
       background: #E2E8F0 !important;
       color: #334155 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .btn-bulk-flt {
       background: #FFFFFF !important;
       color: #334155 !important;
       border-color: #CBD5E1 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt:hover {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .btn-bulk-flt:hover {
       background: #E2E8F0 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal .btn-bulk-flt.is-active {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal .btn-bulk-flt.is-active {
       background: #0369A1 !important;
       color: #FFFFFF !important;
       border-color: #0369A1 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkSelectVisible {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal #btnBulkSelectVisible {
       background: #E0F2FE !important;
       color: #0369A1 !important;
       border-color: #7DD3FC !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkClearSel {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal #btnBulkClearSel {
       background: #E2E8F0 !important;
       color: #334155 !important;
       border-color: #CBD5E1 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignStatsText {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal #bulkAssignStatsText {
       color: #334155 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignSelectedText {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal #bulkAssignSelectedText {
       color: #B45309 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #bulkAssignEmpSelect {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal #bulkAssignEmpSelect {
       background: #FFFFFF !important;
       color: #075985 !important;
       border-color: #0284C7 !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkApplyAssign {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal #btnBulkApplyAssign {
       background: linear-gradient(135deg, #B45309 0%, #92400E 100%) !important;
       color: #FFFFFF !important;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment, html.theme-pearl-glass, html.theme-field-sunlight, html.theme-agri-mint, html.theme-solar-apricot, html.theme-ivory-porcelain, html.theme-exec-compact) #bulkAssignModal #btnBulkUnlinkSelected {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #bulkAssignModal #btnBulkUnlinkSelected {
       background: #FEE2E2 !important;
       color: #B91C1C !important;
       border-color: #FCA5A5 !important;
@@ -722,7 +730,7 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
     }
-    html:not(.theme-parchment):not(.theme-emerald-ivory):not(.vc-motion-off) .glass-card {
+    html:not(.theme-pro-white):not(.theme-parchment):not(.theme-emerald-ivory):not(.vc-motion-off) .glass-card {
       box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
@@ -1262,8 +1270,8 @@
       border-color: rgba(52, 211, 153, 0.45);
       font-weight: 700;
     }
-    :is(html.theme-emerald-ivory, html.theme-parchment) #settingsModal .vc-set-tab { color: #475569; }
-    :is(html.theme-emerald-ivory, html.theme-parchment) #settingsModal .vc-set-tab.is-active {
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #settingsModal .vc-set-tab { color: #475569; }
+    :is(html.theme-pro-white, html.theme-emerald-ivory, html.theme-parchment) #settingsModal .vc-set-tab.is-active {
       background: #D1FAE5;
       color: #065F46;
       border-color: #059669;
@@ -1272,6 +1280,206 @@
       background: rgba(6, 182, 212, 0.24);
       color: #A5F3FC;
       border-color: rgba(34, 211, 238, 0.55);
+    }
+
+
+    /* ==================== v2.94 UNIFIED LUXURIOUS PRO UX (DARK & WHITE · MOBILE & DESKTOP) ==================== */
+    html.theme-pro-dark { font-size: 15px; }
+    @media (max-width: 767px) { html.theme-pro-dark { font-size: 15.5px; } }
+    html.theme-pro-dark body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+      background-color: #070B14 !important;
+      color: #F8FAFC !important;
+      font-variant-numeric: tabular-nums;
+      background-image:
+        radial-gradient(62rem 40rem at 10% -12%, rgba(245, 158, 11, 0.19), transparent 58%),
+        radial-gradient(50rem 36rem at 94% 4%, rgba(16, 185, 129, 0.13), transparent 58%),
+        radial-gradient(54rem 38rem at 50% 112%, rgba(56, 189, 248, 0.10), transparent 60%) !important;
+      background-attachment: fixed !important;
+    }
+    html.theme-pro-dark h1, html.theme-pro-dark h2, html.theme-pro-dark h3, html.theme-pro-dark h4 {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    html.theme-pro-dark header,
+    html.theme-pro-dark .bg-obsidian-950\/95,
+    html.theme-pro-dark .bg-obsidian-950 {
+      background-color: rgba(8, 12, 22, 0.80) !important;
+      border-color: rgba(251, 191, 36, 0.18) !important;
+      box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.78);
+    }
+    html.theme-pro-dark #desktopSubNavWrap,
+    html.theme-pro-dark #mobileBottomNav {
+      background-color: rgba(11, 17, 32, 0.78) !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+    }
+    html.theme-pro-dark .glass-card {
+      background: linear-gradient(155deg, rgba(20, 29, 48, 0.84) 0%, rgba(10, 15, 28, 0.90) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.82), 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+    html.theme-pro-dark .fixed > .glass-card {
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96) 0%, rgba(8, 12, 22, 0.98) 100%) !important;
+      border-color: rgba(251, 191, 36, 0.28) !important;
+    }
+    html.theme-pro-dark .tab-active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.12)) !important;
+      color: #FDE68A !important;
+      border-color: rgba(251, 191, 36, 0.52) !important;
+      box-shadow: 0 4px 16px -4px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    html.theme-pro-dark .bg-amber-500 {
+      background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%) !important;
+      color: #090D16 !important;
+    }
+    html.theme-pro-dark .bg-emerald-500 {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-pro-dark .bg-sky-500 {
+      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%) !important;
+      color: #090D16 !important;
+    }
+    html.theme-pro-dark ::-webkit-scrollbar-track { background: #090D16; }
+    html.theme-pro-dark ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.40); border-radius: 9999px; }
+
+    /* WHITE LUXURY PRO */
+    html.theme-pro-white { font-size: 15px; }
+    @media (max-width: 767px) { html.theme-pro-white { font-size: 16px; } }
+    html.theme-pro-white body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+      background-color: #F8FAFC !important;
+      color: #0B1120 !important;
+      font-variant-numeric: tabular-nums;
+      background-image:
+        radial-gradient(58rem 38rem at 6% -10%, rgba(217, 119, 6, 0.10), transparent 58%),
+        radial-gradient(50rem 36rem at 95% 4%, rgba(5, 150, 105, 0.09), transparent 56%),
+        radial-gradient(48rem 34rem at 50% 110%, rgba(2, 132, 199, 0.07), transparent 60%) !important;
+      background-attachment: fixed !important;
+    }
+    html.theme-pro-white h1, html.theme-pro-white h2, html.theme-pro-white h3, html.theme-pro-white h4 {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    html.theme-pro-white header,
+    html.theme-pro-white .bg-obsidian-950\/95,
+    html.theme-pro-white .bg-obsidian-950 {
+      background-color: rgba(255, 255, 255, 0.86) !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 4px 20px -12px rgba(15, 23, 42, 0.14);
+    }
+    html.theme-pro-white .bg-obsidian-900\/90,
+    html.theme-pro-white .bg-obsidian-900,
+    html.theme-pro-white #desktopSubNavWrap,
+    html.theme-pro-white #mobileBottomNav {
+      background-color: rgba(241, 245, 249, 0.88) !important;
+      border-color: #E2E8F0 !important;
+    }
+    html.theme-pro-white .glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.90) 100%) !important;
+      border: 1px solid #DDE5EF !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 14px 32px -14px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 #FFFFFF !important;
+    }
+    html.theme-pro-white .fixed > .glass-card {
+      background: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.24) !important;
+    }
+    html.theme-pro-white .logo-seal {
+      background-color: #0B1120 !important;
+      border-color: #D97706 !important;
+    }
+    html.theme-pro-white :is(.bg-slate-900, .bg-slate-900\/95, .bg-slate-900\/90, .bg-slate-900\/85, .bg-slate-900\/80, .bg-slate-900\/75, .bg-slate-900\/70, .bg-slate-900\/60, .bg-slate-900\/50) {
+      background-color: #FFFFFF !important;
+    }
+    html.theme-pro-white :is(.bg-slate-950, .bg-slate-950\/95, .bg-slate-950\/90, .bg-slate-950\/80, .bg-slate-950\/75, .bg-slate-950\/70, .bg-slate-950\/60, .bg-slate-950\/50) {
+      background-color: #F1F5F9 !important;
+    }
+    html.theme-pro-white :is(.bg-slate-800, .bg-slate-800\/90, .bg-slate-800\/80, .bg-slate-800\/70, .bg-slate-800\/60, .bg-slate-800\/50, .bg-slate-800\/40) {
+      background-color: #EEF2F7 !important;
+    }
+    html.theme-pro-white .bg-slate-700 { background-color: #DCE3ED !important; }
+    html.theme-pro-white :is(.hover\:bg-slate-700:hover, .hover\:bg-slate-800:hover, .hover\:bg-slate-800\/60:hover, .hover\:bg-slate-800\/50:hover) {
+      background-color: #E2E8F0 !important;
+    }
+    html.theme-pro-white :is(.from-indigo-500\/15, .from-amber-500\/15, .from-amber-500\/10) {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%) !important;
+      border-color: #CBD5E1 !important;
+    }
+    html.theme-pro-white :is(.border-slate-800, .border-slate-800\/80, .border-slate-800\/70, .border-slate-800\/60, .border-slate-700, .border-slate-700\/70),
+    html.theme-pro-white .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+    html.theme-pro-white .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]),
+    html.theme-pro-white .divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #E2E8F0 !important;
+    }
+    html.theme-pro-white .text-white { color: #0B1120 !important; }
+    html.theme-pro-white :is(.text-slate-100, .text-slate-200) { color: #1E293B !important; }
+    html.theme-pro-white .text-slate-300 { color: #334155 !important; }
+    html.theme-pro-white :is(.text-slate-400, .text-slate-500) { color: #64748B !important; }
+    html.theme-pro-white :is(.text-amber-400, .text-amber-300, .text-amber-200) { color: #B45309 !important; }
+    html.theme-pro-white :is(.bg-amber-500\/15, .bg-amber-500\/20, .bg-amber-500\/10) { background-color: rgba(180, 83, 9, 0.10) !important; }
+    html.theme-pro-white :is(.border-amber-500\/40, .border-amber-500\/35, .border-amber-500\/30, .border-amber-500\/25) { border-color: rgba(180, 83, 9, 0.34) !important; }
+    html.theme-pro-white :is(.text-emerald-400, .text-emerald-300, .text-emerald-200) { color: #047857 !important; }
+    html.theme-pro-white :is(.bg-emerald-500\/15, .bg-emerald-500\/20, .bg-emerald-500\/10) { background-color: rgba(4, 120, 87, 0.10) !important; }
+    html.theme-pro-white :is(.text-sky-400, .text-sky-300, .text-sky-200) { color: #0369A1 !important; }
+    html.theme-pro-white :is(.bg-sky-500\/20, .bg-sky-500\/15, .bg-sky-500\/10) { background-color: rgba(3, 105, 161, 0.10) !important; }
+    html.theme-pro-white :is(.text-rose-400, .text-rose-300, .text-rose-200) { color: #BE123C !important; }
+    html.theme-pro-white :is(.bg-rose-500\/20, .bg-rose-500\/15, .bg-rose-500\/10) { background-color: rgba(190, 18, 60, 0.10) !important; }
+    html.theme-pro-white :is(.text-indigo-300, .text-indigo-200) { color: #3730A3 !important; }
+    html.theme-pro-white :is(.text-purple-300, .text-purple-400) { color: #6B21A8 !important; }
+    html.theme-pro-white .bg-amber-500 {
+      background: linear-gradient(135deg, #0B1120 0%, #1E293B 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-pro-white .bg-amber-500:hover {
+      background: linear-gradient(135deg, #1E293B 0%, #334155 100%) !important;
+    }
+    html.theme-pro-white .bg-emerald-500 {
+      background: linear-gradient(135deg, #047857 0%, #065F46 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-pro-white .bg-sky-500 {
+      background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.theme-pro-white .bg-indigo-500 { background-color: #4338CA !important; color: #FFFFFF !important; }
+    html.theme-pro-white :is(.bg-rose-600, .bg-rose-500) { background-color: #BE123C !important; color: #FFFFFF !important; }
+    html.theme-pro-white :is(.bg-amber-500, .bg-emerald-500, .bg-sky-500, .bg-indigo-500, .bg-rose-600, .bg-rose-500) * { color: #FFFFFF !important; }
+    html.theme-pro-white .tab-active {
+      background: #0B1120 !important;
+      color: #FFFFFF !important;
+      border-color: #0B1120 !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.25);
+    }
+    html.theme-pro-white .tab-active * { color: #FFFFFF !important; }
+    html.theme-pro-white .tab-inactive { color: #475569 !important; }
+    html.theme-pro-white .tab-inactive:hover { color: #0B1120 !important; background: rgba(15, 23, 42, 0.06) !important; }
+    html.theme-pro-white input:not([type="checkbox"]):not([type="radio"]),
+    html.theme-pro-white select,
+    html.theme-pro-white textarea {
+      background-color: #FFFFFF !important;
+      color: #0B1120 !important;
+      border-color: #CBD5E1 !important;
+    }
+    html.theme-pro-white input:focus, html.theme-pro-white select:focus, html.theme-pro-white textarea:focus {
+      border-color: #0B1120 !important;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12) !important;
+    }
+    html.theme-pro-white #toastContainer > div {
+      background-color: #0B1120 !important;
+      color: #FFFFFF !important;
+      border-color: #D97706 !important;
+    }
+    html.theme-pro-white ::-webkit-scrollbar-track { background: #F1F5F9; }
+    html.theme-pro-white ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    @media (max-width: 767px) {
+      html.theme-pro-white button, html.theme-pro-white select, html.theme-pro-white input:not([type="checkbox"]):not([type="radio"]),
+      html.theme-pro-dark button, html.theme-pro-dark select, html.theme-pro-dark input:not([type="checkbox"]):not([type="radio"]) {
+        min-height: 2.25rem;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1294,7 +1502,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.93</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.94</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1305,7 +1513,7 @@
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Install App</span>
         </button>
-        <button id="btnToggleTheme" type="button" title="Display, Glass & Motion Studio (Mobile & Desktop Themes)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/35 transition">
+        <button id="btnToggleTheme" type="button" title="Luxurious Pro UX Display (Mobile & Desktop · Dark & White)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/35 transition">
           <span id="themeToggleIcon">💎</span>
           <span class="hidden md:inline">Theme</span>
         </button>
@@ -1357,7 +1565,7 @@
 
   <!-- App Footer (Privacy Policy & Support for Play Store / TWA compliance) -->
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-6 pt-2 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/40 mt-6">
-    <span>&copy; 2026 V-CONTROL ELECTRIC &middot; Nakshatra Marketing, Kalaburagi</span>
+    <span>&copy; 2026 V-CONTROL ELECTRIC &middot; Kalaburagi</span>
     <div class="flex items-center gap-3">
       <a href="/privacy.html" class="hover:text-amber-400 underline decoration-slate-600/60 underline-offset-2">Privacy Policy</a>
       <a href="https://vcontrol.in" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400">vcontrol.in</a>
@@ -1373,7 +1581,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.93</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.94</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -1656,6 +1864,50 @@
             <p id="gstSmartPasteFeedback" class="text-[10px] text-slate-400 leading-snug">Tip: Paste once → all top boxes fill automatically.</p>
           </div>
         </div>
+        <div class="p-3 rounded-xl bg-slate-900/75 border border-sky-500/30 space-y-2.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-sky-300">TallyPrime 3.x/4.x Tax &amp; Ledger Compatibility</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">GST Reg Type</label>
+              <select id="dealerGstRegType" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="Regular">Regular</option>
+                <option value="Composition">Composition</option>
+                <option value="Unregistered/Consumer">Unregistered/Consumer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">PAN / IT No. (Auto)</label>
+              <input id="dealerPan" type="text" maxlength="10" placeholder="Auto from GSTIN" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono uppercase text-amber-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">Mailing State</label>
+              <select id="dealerState" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="Karnataka">Karnataka</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Goa">Goa</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">Tally Sub-Group (Under Sundry Debtors)</label>
+              <input id="dealerTallyGroup" list="dealerTallyGroupList" type="text" placeholder="e.g. Sundry Debtors - RJ" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              <datalist id="dealerTallyGroupList"></datalist>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">Credit Days</label>
+              <input id="dealerCreditDays" type="number" min="0" max="365" value="15" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+          </div>
+          <p id="dealerStateMismatchWarn" class="hidden text-[10px] font-semibold text-rose-300"></p>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Assigned Sales Executive</label>
@@ -1898,28 +2150,40 @@
         <input id="skuEditId" type="hidden" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">SKU Code</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1">SKU Code (Tally Alias)</label>
             <input id="skuCode" type="text" required placeholder="VC-250" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white uppercase font-mono" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-300 mb-1">Product Name</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Product Name (Tally Stock Item)</label>
             <input id="skuName" type="text" required placeholder="e.g. V-CONTROL 244 Digital Controller" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Category (Tally Stock Group)</label>
+            <select id="skuCategory" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+              <option>Pump Controllers</option><option>Motor Starters</option><option>Control Panels</option><option>Switchgear &amp; Spares</option><option>General</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Unit (Tally UoM)</label>
+            <select id="skuUnit" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+              <option value="Nos">Nos</option><option value="Pcs">Pcs</option><option value="Set">Set</option><option value="Box">Box</option><option value="Pair">Pair</option><option value="Mtr">Mtr</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">HSN / SAC (4–8d)</label>
+            <input id="skuHsn" type="text" inputmode="numeric" maxlength="8" placeholder="85371000" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-sky-500/40 text-sm text-sky-300 font-mono" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Category</label>
-            <select id="skuCategory" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-              <option>Pump Controllers</option><option>Motor Starters</option><option>Control Panels</option><option>Switchgear & Spares</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">HSN Code <span class="text-slate-500">(optional)</span></label>
-            <input id="skuHsn" type="text" placeholder="8537" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white font-mono" />
-          </div>
-          <div>
-            <label id="skuStockLabel" class="block text-xs font-medium text-slate-300 mb-1">Opening Stock</label>
+            <label id="skuStockLabel" class="block text-xs font-medium text-slate-300 mb-1">Opening / Current Stock</label>
             <input id="skuStock" type="number" min="0" value="25" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Tally Description / Spec <span class="text-slate-500">(optional)</span></label>
+            <input id="skuDesc" type="text" placeholder="e.g. 3-Phase Auto-Start Submersible Controller" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -2112,7 +2376,11 @@
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">TallyPrime XML, Excel &amp; CSV Exchange</p>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Import &amp; Export Ready</span>
           </div>
-          <p class="text-[11px] text-slate-400 leading-snug">In TallyPrime: <strong>Gateway of Tally → Import → Masters / Transactions</strong> → pick the downloaded <code>.xml</code> file.</p>
+          <p class="text-[11px] text-slate-400 leading-snug">In TallyPrime: <strong>Gateway of Tally → Alt+O (Import) → Masters / Transactions</strong> → pick the downloaded <code>.xml</code> file.</p>
+          <div class="p-2.5 rounded-xl bg-slate-900/75 border border-sky-500/30 space-y-1">
+            <label for="setTallyCompany" class="block text-[10px] font-bold uppercase tracking-wide text-sky-300">TallyPrime Company Header (SVCurrentCompany for XML Only)</label>
+            <input id="setTallyCompany" type="text" placeholder="Exact open Company Name in TallyPrime" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
+          </div>
 
           <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-bold text-emerald-300 border border-emerald-500/45 cursor-pointer transition">
             <i data-lucide="upload" class="w-4 h-4"></i> Import XML / XLS / XLSX / PDF / CSV / JSON
@@ -2376,23 +2644,23 @@
     </div>
   </div>
 
-  <!-- Display, Pro Glass & Dual-Device L4 GPU Theme Studio Modal (v2.91) -->
+  <!-- Luxurious Pro UX Display Mode Modal: Mobile & Desktop · Dark & White Only (v2.94) -->
   <div id="themePickerModal" class="fixed inset-0 z-[79] hidden items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-4">
-    <div class="glass-card rounded-2xl max-w-4xl w-full p-5 border border-amber-500/40 space-y-4 max-h-[90vh] overflow-y-auto vc-modal-scroll">
+    <div class="glass-card rounded-2xl max-w-2xl w-full p-5 border border-amber-500/40 space-y-4 max-h-[90vh] overflow-y-auto vc-modal-scroll">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">⚡ L4 GPU Signature Theme Studio</h3>
-          <p class="text-xs text-slate-400 mt-0.5">3 dramatically distinct luxury themes (paired with <strong>Colab L4 GPU</strong> shader generator) — pick one for <strong>Mobile</strong> and another for <strong>Desktop</strong>.</p>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">✨ Luxurious Pro UX Display</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Two device modes (<strong>Mobile</strong> &amp; <strong>Desktop</strong>) · One unified luxury theme in <strong>Dark</strong> or <strong>White</strong>.</p>
         </div>
         <button type="button" data-close-modal="themePickerModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">Close</button>
       </div>
 
-      <!-- Dual-Device Theme Slot Switcher -->
+      <!-- Dual-Device Mode Switcher (Mobile & Desktop) -->
       <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/70 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex items-center p-1 rounded-xl bg-slate-800/80 border border-slate-700/70 gap-1">
-            <button type="button" data-theme-slot="mobile" class="btn-theme-slot px-3 py-1.5 rounded-lg text-xs font-bold transition">📱 Mobile (&lt;768px)</button>
-            <button type="button" data-theme-slot="desktop" class="btn-theme-slot px-3 py-1.5 rounded-lg text-xs font-bold transition">🖥️ Desktop (≥768px)</button>
+            <button type="button" data-theme-slot="mobile" class="btn-theme-slot px-3 py-1.5 rounded-lg text-xs font-bold transition">📱 Mobile Mode</button>
+            <button type="button" data-theme-slot="desktop" class="btn-theme-slot px-3 py-1.5 rounded-lg text-xs font-bold transition">🖥️ Desktop Mode</button>
           </div>
           <div class="flex items-center gap-2">
             <span id="themeCurrentViewportBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Live: Desktop</span>
@@ -2402,16 +2670,64 @@
         <div id="themeSlotSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
       </div>
 
-      <!-- Glass & Motion Mode Selector -->
+      <!-- Dark & White Luxury Pro Cards -->
+      <div id="themePickerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <!-- Luxurious Pro UX Motion Polish -->
       <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/70 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-bold text-amber-300">Glass &amp; Motion FX:</span>
+        <span class="text-xs font-bold text-amber-300">Luxurious Pro UX FX:</span>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-set-motion="luxury" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">Pro Glass (Option A)</button>
-          <button type="button" data-set-motion="tilt" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">3D Glass Tilt (Option B)</button>
-          <button type="button" data-set-motion="off" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Lite (No Blur)</button>
+          <button type="button" data-set-motion="luxury" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">Pro Luxury (Default)</button>
+          <button type="button" data-set-motion="tilt" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-bold border transition">3D Card Tilt</button>
+          <button type="button" data-set-motion="off" class="btn-set-motion px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Lite</button>
         </div>
       </div>
-      <div id="themePickerGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: TALLY PRIME MASTER.JSON IMPORT PREVIEW (Director Only — v2.94) -->
+  <div id="tallyImportModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-2xl w-full p-5 border border-emerald-500/40 space-y-4 max-h-[90vh] overflow-y-auto vc-modal-scroll">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="file-json" class="w-5 h-5 text-emerald-400"></i> TallyPrime Sundry Debtors Preview</h3>
+          <p id="tallyImportMeta" class="text-xs text-slate-400 mt-0.5">Smart merge protects existing NM###X PINs, order history &amp; visit logs</p>
+        </div>
+        <button type="button" data-close-modal="tallyImportModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <div id="tallyImportStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      <div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800 space-y-2 text-xs">
+        <label class="flex items-start gap-2 cursor-pointer text-slate-200">
+          <input id="tallyOptIncludeClosed" type="checkbox" checked class="mt-0.5 accent-amber-500" />
+          <span><strong>Import Closed / CLSD Accounts as Passive</strong> <span class="text-slate-400">(hidden from active billing, preserved for records)</span></span>
+        </label>
+        <label class="flex items-start gap-2 cursor-pointer text-slate-200">
+          <input id="tallyOptSyncBalances" type="checkbox" class="mt-0.5 accent-emerald-500" />
+          <span id="tallyBalanceOptLabel"><strong>Import Tally Balances into Due</strong></span>
+        </label>
+        <p id="tallyHygieneSummary" class="text-[11px] text-amber-300 pt-1"></p>
+      </div>
+      <div id="tallyDupMobileWarn" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 space-y-1.5 text-xs"></div>
+      <div class="rounded-xl border border-slate-800 overflow-hidden bg-slate-950/70">
+        <div class="max-h-60 overflow-y-auto overflow-x-auto">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead class="sticky top-0 bg-slate-900 text-slate-400 uppercase text-[10px]">
+              <tr>
+                <th class="py-2 px-2.5">Action</th>
+                <th class="py-2 px-2.5">Dealer Firm</th>
+                <th class="py-2 px-2.5">Exec / Group</th>
+                <th class="py-2 px-2.5">Mobile / GSTIN</th>
+                <th class="py-2 px-2.5 text-right">Limit</th>
+              </tr>
+            </thead>
+            <tbody id="tallyPreviewRows" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <button type="button" data-close-modal="tallyImportModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+        <button type="button" id="btnConfirmTallyImport" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Confirm &amp; Merge Dealers</button>
+      </div>
     </div>
   </div>
 
@@ -4708,6 +5024,7 @@
                   ${isOwner ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold ${mPct >= 25 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${mPct}% margin</span>` : ''}
                 </div>
                 <p class="font-bold text-white text-sm leading-snug">${esc(i.name)}</p>
+                ${i.description ? `<p class="text-[11px] text-slate-400 leading-snug">${esc(i.description)}</p>` : ''}
                 <div class="grid ${isOwner ? 'grid-cols-3' : 'grid-cols-2'} gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80">
                   ${isOwner ? `
                     <div>
@@ -4727,7 +5044,7 @@
                   `}
                   <div>
                     <p class="text-[11px] text-slate-400">Godown Stock</p>
-                    <p class="text-sm font-bold ${low ? 'text-rose-400' : 'text-emerald-300'}">${cur} units</p>
+                    <p class="text-sm font-bold ${low ? 'text-rose-400' : 'text-emerald-300'}">${cur} ${esc(i.unit || 'Nos')}</p>
                     <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
                       <div class="h-full ${low ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${fillPct}%"></div>
                     </div>
@@ -4777,7 +5094,8 @@
                           <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-400 font-mono text-xs font-semibold">${esc(i.code)}</span>
                           <p class="font-semibold text-white">${esc(i.name)}</p>
                         </div>
-                        <p class="text-xs text-slate-400 mt-0.5">${esc(i.category)}${i.hsn ? ` · <span class="font-mono">HSN ${esc(i.hsn)}</span>` : ''}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">${esc(i.category)}${i.hsn ? ` · <span class="font-mono text-sky-300">HSN ${esc(i.hsn)}</span>` : ''}${i.unit ? ` · ${esc(i.unit)}` : ''}</p>
+                        ${i.description ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate max-w-md">${esc(i.description)}</p>` : ''}
                       </td>
                       ${isOwner ? `
                         <td class="py-3.5 px-4 text-slate-300">
@@ -4791,7 +5109,7 @@
                         <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${mPct >= 25 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${mPct}%</span></td>
                       ` : `<td class="py-3.5 px-4 font-semibold text-white">${formatINR(i.rate)} <span class="text-xs font-normal text-sky-300">(${Number(i.gstPct ?? 18)}% GST)</span></td>`}
                       <td class="py-3.5 px-4">
-                        <span class="font-bold ${low ? 'text-rose-400' : 'text-white'}">${cur} units</span>
+                        <span class="font-bold ${low ? 'text-rose-400' : 'text-white'}">${cur} ${esc(i.unit || 'Nos')}</span>
                         <div class="w-24 h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
                           <div class="h-full ${low ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${fillPct}%"></div>
                         </div>
@@ -8841,20 +9159,17 @@
       if (revenueChartInst) revenueChartInst.destroy();
       if (categoryChartInst) categoryChartInst.destroy();
 
-      const isParchment = document.documentElement.classList.contains('theme-parchment');
-      const isCompact = document.documentElement.classList.contains('theme-exec-compact');
-      const isMint = document.documentElement.classList.contains('theme-agri-mint');
-      const isPearl = document.documentElement.classList.contains('theme-pearl-glass');
-      const legendColor = isCompact ? '#0F172A' : (isPearl ? '#1A1614' : (isParchment ? '#3B2D25' : '#E2E8F0'));
-      const tickColor = isCompact ? '#475569' : (isParchment ? '#5C4B40' : '#94A3B8');
-      const gridColor = isCompact ? 'rgba(100, 116, 139, 0.18)' : (isParchment ? 'rgba(138, 114, 92, 0.18)' : 'rgba(148, 163, 184, 0.12)');
-      const doughnutBorder = isParchment ? 'rgba(255,255,255,0.9)' : 'rgba(10,16,30,0.85)';
-      const salesBarColor = isCompact ? '#1D4ED8' : (isMint ? '#15803D' : (isParchment ? '#C25915' : '#FBBF24'));
-      const collBarColor = isCompact ? '#047857' : (isParchment ? '#0E6B4D' : '#10B981');
-      const leaveBarColor = isParchment ? '#BE123C' : '#F43F5E';
-      const yGreenTick = isParchment ? '#0E6B4D' : '#34D399';
-      const yAmberTick = isCompact ? '#1D4ED8' : (isParchment ? '#C25915' : '#FBBF24');
-      const catPalette = isCompact ? ['#1D4ED8', '#047857', '#B45309', '#6D28D9'] : (isParchment ? ['#C25915', '#0E6B4D', '#0369A1', '#6D28D9'] : ['#FBBF24', '#38BDF8', '#10B981', '#A78BFA']);
+      const isLightPro = document.documentElement.classList.contains('theme-pro-white');
+      const legendColor = isLightPro ? '#0B1120' : '#E2E8F0';
+      const tickColor = isLightPro ? '#475569' : '#94A3B8';
+      const gridColor = isLightPro ? 'rgba(15, 23, 42, 0.10)' : 'rgba(148, 163, 184, 0.14)';
+      const doughnutBorder = isLightPro ? '#FFFFFF' : 'rgba(10,16,30,0.90)';
+      const salesBarColor = isLightPro ? '#B45309' : '#FBBF24';
+      const collBarColor = isLightPro ? '#047857' : '#10B981';
+      const leaveBarColor = isLightPro ? '#BE123C' : '#F43F5E';
+      const yGreenTick = isLightPro ? '#047857' : '#34D399';
+      const yAmberTick = isLightPro ? '#B45309' : '#FBBF24';
+      const catPalette = isLightPro ? ['#0B1120', '#B45309', '#047857', '#0369A1'] : ['#FBBF24', '#38BDF8', '#10B981', '#A78BFA'];
 
       revenueChartInst = new Chart(revCtx, {
         type: 'bar',
@@ -9451,9 +9766,75 @@
       const tBtn = e.target.closest('[data-settings-tab]');
       if (tBtn) switchSettingsTab(tBtn.dataset.settingsTab);
     });
+    function inferFullStateName(dealerObj) {
+      if (dealerObj && dealerObj.state && String(dealerObj.state).trim()) return String(dealerObj.state).trim();
+      const g = String((dealerObj && dealerObj.gstin) || '').trim().toUpperCase();
+      if (g.length >= 2 && GST_STATE_MAP[g.slice(0, 2)]) return GST_STATE_MAP[g.slice(0, 2)];
+      const txt = `${(dealerObj && dealerObj.district) || ''} ${(dealerObj && dealerObj.city) || ''} ${(dealerObj && dealerObj.address) || ''}`.toLowerCase();
+      if (txt.includes('(mh)') || txt.includes('maharashtra') || txt.includes('solapur') || txt.includes('latur') || txt.includes('osmanabad')) return 'Maharashtra';
+      if (txt.includes('(ap)') || txt.includes('andhra')) return 'Andhra Pradesh';
+      if (txt.includes('(ts)') || txt.includes('telangana') || txt.includes('kosgi') || txt.includes('mehaboob') || txt.includes('pebbair')) return 'Telangana';
+      return 'Karnataka';
+    }
+
+    function inferDefaultTallyGroup(dealerObj) {
+      if (dealerObj && dealerObj.tallyGroup && String(dealerObj.tallyGroup).trim()) return String(dealerObj.tallyGroup).trim();
+      if (getDealerStatus(dealerObj) === 'passive') return 'Sundry Debtors Closed';
+      const ex = String((dealerObj && dealerObj.assignedTo) || '').toLowerCase();
+      if (ex.includes('gyaneshwar') || ex.includes('gnyaneshwar')) return 'Sundry Debtors TL, AP - Emp Gyaneshwar';
+      if (ex.includes('rchowgle') || ex.includes('chowgle')) return 'Sundry Debtors - RChowgle';
+      if (ex.includes('raghav')) return 'Sundry Debtors - RJ';
+      const st = inferFullStateName(dealerObj);
+      if (st === 'Maharashtra') return 'SUNDRY DEBTORS MAHARASTRA DIVISION';
+      return 'Sundry Debtors';
+    }
+
+    function populateTallyGroupDatalist() {
+      const dl = document.getElementById('dealerTallyGroupList');
+      if (!dl) return;
+      const defaults = [
+        'Sundry Debtors',
+        'Sundry Debtors - RJ',
+        'Sundry Debtors TL, AP - Emp Gyaneshwar',
+        'Sundry Debtors - RChowgle',
+        'Sundry Debtors Gulbarga Division',
+        'SUNDRY DEBTORS HUBLI DIVISION',
+        'SUNDRY DEBTORS MAHARASTRA DIVISION',
+        'Sundry Debtors Closed'
+      ];
+      const existing = (state.dealers || []).map(d => String(d.tallyGroup || '').trim()).filter(Boolean);
+      dl.innerHTML = [...new Set([...defaults, ...existing])].map(g => `<option value="${esc(g)}"></option>`).join('');
+    }
+
+    function checkDealerStateVsGstin() {
+      const warnEl = document.getElementById('dealerStateMismatchWarn');
+      const gVal = (document.getElementById('dealerGstin')?.value || '').trim().toUpperCase();
+      const sVal = (document.getElementById('dealerState')?.value || '').trim();
+      if (!warnEl) return;
+      if (gVal.length >= 2 && GST_STATE_MAP[gVal.slice(0, 2)] && sVal && GST_STATE_MAP[gVal.slice(0, 2)].toLowerCase() !== sVal.toLowerCase()) {
+        warnEl.textContent = `⚠ GST State Mismatch: GSTIN prefix ${gVal.slice(0, 2)} is ${GST_STATE_MAP[gVal.slice(0, 2)]}, but Mailing State is ${sVal}. Match State so Tally charges IGST/CGST accurately.`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.textContent = '';
+        warnEl.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('dealerState')?.addEventListener('change', checkDealerStateVsGstin);
+    document.getElementById('dealerDistrictSelect')?.addEventListener('change', e => {
+      const stCode = getStateCodeFromDist(e.target.value);
+      const stMap = { KA: 'Karnataka', MH: 'Maharashtra', AP: 'Andhra Pradesh', TS: 'Telangana' };
+      const stEl = document.getElementById('dealerState');
+      const gVal = (document.getElementById('dealerGstin')?.value || '').trim();
+      if (stEl && stMap[stCode] && gVal.length < 2) stEl.value = stMap[stCode];
+      checkDealerStateVsGstin();
+    });
+
     document.getElementById('btnOpenSettingsModal').addEventListener('click', () => {
       document.getElementById('setHelpline').value = state.settings.helpline;
       document.getElementById('setUpi').value = state.settings.upiId;
+      const tcEl = document.getElementById('setTallyCompany');
+      if (tcEl) tcEl.value = getTallyCompanyHeader();
       const dWrap = document.getElementById('dealerLoginToggleWrap');
       const dChk = document.getElementById('setDealerLoginEnabled');
       if (dWrap) dWrap.classList.toggle('hidden', session.role !== 'owner');
@@ -9633,6 +10014,18 @@
           stEl.className = 'text-[10px] text-emerald-300 mt-1 font-semibold';
           stEl.textContent = `✓ Valid GSTIN · ${info.stateName || 'India'} · ${info.entityType} (PAN: ${info.pan})`;
           if (cityEl && !cityEl.value.trim() && info.stateName) cityEl.value = info.stateName;
+          const panEl = document.getElementById('dealerPan');
+          if (panEl && info.pan) panEl.value = info.pan;
+          const regEl = document.getElementById('dealerGstRegType');
+          if (regEl && regEl.value === 'Unregistered/Consumer') regEl.value = 'Regular';
+          const stateEl = document.getElementById('dealerState');
+          if (stateEl && info.stateName) {
+            if (!Array.from(stateEl.options).some(o => o.value === info.stateName)) {
+              const opt = document.createElement('option'); opt.value = info.stateName; opt.textContent = info.stateName; stateEl.appendChild(opt);
+            }
+            stateEl.value = info.stateName;
+          }
+          checkDealerStateVsGstin();
         } else {
           stEl.className = 'text-[10px] text-rose-300 mt-1';
           stEl.textContent = `⚠ Check GSTIN typo (${info.stateName || 'Unknown State'} — checksum mismatch)`;
@@ -9818,6 +10211,13 @@
         if (spInp) spInp.value = '';
         const spFb = document.getElementById('gstSmartPasteFeedback');
         if (spFb) { spFb.className = 'text-[10px] text-slate-400 leading-snug'; spFb.textContent = 'Tip: Paste once → all top boxes fill automatically.'; }
+        populateTallyGroupDatalist();
+        const regNewEl = document.getElementById('dealerGstRegType'); if (regNewEl) regNewEl.value = 'Regular';
+        const panNewEl = document.getElementById('dealerPan'); if (panNewEl) panNewEl.value = '';
+        const stNewEl = document.getElementById('dealerState'); if (stNewEl) stNewEl.value = 'Karnataka';
+        const tgNewEl = document.getElementById('dealerTallyGroup'); if (tgNewEl) tgNewEl.value = 'Sundry Debtors';
+        const cdNewEl = document.getElementById('dealerCreditDays'); if (cdNewEl) cdNewEl.value = 15;
+        checkDealerStateVsGstin();
         populateExecDropdown('dealerAssignedTo', 'Suresh');
         document.getElementById('dealerPin').value = generateStrong6Pin();
         document.querySelectorAll('.dealer-pump-cb').forEach(cb => { cb.checked = false; });
@@ -9863,6 +10263,24 @@
         if (pinEditEl) pinEditEl.value = d.pincode || '';
         document.getElementById('dealerGstin').value = d.gstin || '';
         document.getElementById('dealerTransport').value = d.transporter || '';
+        populateTallyGroupDatalist();
+        const regEditEl = document.getElementById('dealerGstRegType');
+        if (regEditEl) regEditEl.value = d.gstRegType || (d.gstin && String(d.gstin).trim().length === 15 ? 'Regular' : 'Unregistered/Consumer');
+        const panEditEl = document.getElementById('dealerPan');
+        if (panEditEl) panEditEl.value = d.pan || (d.gstin && String(d.gstin).trim().length >= 12 ? String(d.gstin).trim().toUpperCase().slice(2, 12) : '');
+        const stEditEl = document.getElementById('dealerState');
+        if (stEditEl) {
+          const resolvedSt = inferFullStateName(d);
+          if (resolvedSt && !Array.from(stEditEl.options).some(o => o.value === resolvedSt)) {
+            const opt = document.createElement('option'); opt.value = resolvedSt; opt.textContent = resolvedSt; stEditEl.appendChild(opt);
+          }
+          stEditEl.value = resolvedSt || 'Karnataka';
+        }
+        const tgEditEl = document.getElementById('dealerTallyGroup');
+        if (tgEditEl) tgEditEl.value = inferDefaultTallyGroup(d);
+        const cdEditEl = document.getElementById('dealerCreditDays');
+        if (cdEditEl) cdEditEl.value = Number(d.creditDays ?? 15);
+        checkDealerStateVsGstin();
         populateExecDropdown('dealerAssignedTo', d.assignedTo || 'Suresh');
         document.getElementById('dealerPin').value = d.pin || '';
         document.getElementById('dealerLimit').value = Number(d.limit) || 0;
@@ -9928,8 +10346,9 @@
         document.getElementById('skuRate').value = '920';
         document.getElementById('skuReorder').value = '15';
         document.getElementById('skuGst').value = '18';
-        const hsnEl = document.getElementById('skuHsn');
-        if (hsnEl) hsnEl.value = '';
+        const hsnEl = document.getElementById('skuHsn'); if (hsnEl) hsnEl.value = '';
+        const uEl = document.getElementById('skuUnit'); if (uEl) uEl.value = 'Nos';
+        const dEl = document.getElementById('skuDesc'); if (dEl) dEl.value = '';
         openModal('skuModal');
         return;
       }
@@ -9962,6 +10381,16 @@
         }
         const hsnEl = document.getElementById('skuHsn');
         if (hsnEl) hsnEl.value = sku.hsn || '';
+        const uEl = document.getElementById('skuUnit');
+        if (uEl) {
+          const uVal = sku.unit || 'Nos';
+          if (!Array.from(uEl.options).some(o => o.value === uVal)) {
+            const opt = document.createElement('option'); opt.value = uVal; opt.textContent = uVal; uEl.appendChild(opt);
+          }
+          uEl.value = uVal;
+        }
+        const dEl = document.getElementById('skuDesc');
+        if (dEl) dEl.value = sku.description || '';
         document.getElementById('skuStock').value = Number(sku.stock) || 0;
         document.getElementById('skuCost').value = Number(sku.cost) || 0;
         document.getElementById('skuRate').value = Number(sku.rate) || 0;
@@ -11743,6 +12172,11 @@ Info: ${ex.url}`);
         address: (document.getElementById('dealerAddress')?.value || '').trim(),
         pincode: (document.getElementById('dealerPincode')?.value || '').replace(/\D/g, '').slice(0, 6),
         gstin: document.getElementById('dealerGstin').value.trim().toUpperCase(),
+        gstRegType: (document.getElementById('dealerGstRegType')?.value || 'Regular').trim(),
+        pan: ((document.getElementById('dealerPan')?.value || '').trim().toUpperCase() || (document.getElementById('dealerGstin').value.trim().length >= 12 ? document.getElementById('dealerGstin').value.trim().toUpperCase().slice(2, 12) : '')),
+        state: (document.getElementById('dealerState')?.value || 'Karnataka').trim(),
+        tallyGroup: (document.getElementById('dealerTallyGroup')?.value || '').trim(),
+        creditDays: Math.max(0, Number(document.getElementById('dealerCreditDays')?.value ?? 15)),
         transporter: document.getElementById('dealerTransport').value.trim(),
         assignedTo: document.getElementById('dealerAssignedTo').value,
         pin: dPin,
@@ -11886,7 +12320,10 @@ Info: ${ex.url}`);
       const code = document.getElementById('skuCode').value.trim().toUpperCase();
       const name = document.getElementById('skuName').value.trim();
       const category = document.getElementById('skuCategory').value;
-      const hsn = (document.getElementById('skuHsn')?.value || '').trim().toUpperCase();
+      const hsn = (document.getElementById('skuHsn')?.value || '').replace(/\D/g, '').slice(0, 8);
+      if (hsn && hsn.length < 4) return showToast('HSN/SAC code must be 4 to 8 digits (e.g. 8537 or 85371000) — do not enter GST % like 18.', 'error');
+      const unit = (document.getElementById('skuUnit')?.value || 'Nos').trim() || 'Nos';
+      const description = (document.getElementById('skuDesc')?.value || '').trim();
       const cost = Math.max(0, Number(document.getElementById('skuCost').value) || 0);
       const rate = Math.max(0, Number(document.getElementById('skuRate').value) || 0);
       const stock = Math.max(0, Number(document.getElementById('skuStock').value) || 0);
@@ -11899,13 +12336,13 @@ Info: ${ex.url}`);
       if (editId) {
         const sku = (state.inventory || []).find(x => x.id === editId);
         if (!sku) return showToast('SKU not found.', 'error');
-        Object.assign(sku, { code, name, category, hsn, cost, rate, stock, reorder, gstPct });
+        Object.assign(sku, { code, name, category, unit, hsn, description, cost, rate, stock, reorder, gstPct });
         saveState(); closeModal('skuModal'); e.target.reset();
         document.getElementById('skuEditId').value = '';
         renderNavAndMain();
         showToast(`${sku.code} updated (${formatINR(sku.rate)} · ${sku.gstPct}% GST).`);
       } else {
-        state.inventory.unshift({ id: 's' + Date.now(), code, name, category, hsn, cost, rate, stock, reorder, gstPct });
+        state.inventory.unshift({ id: 's' + Date.now(), code, name, category, unit, hsn, description, cost, rate, stock, reorder, gstPct });
         saveState(); closeModal('skuModal'); e.target.reset();
         renderNavAndMain();
         showToast(`SKU ${code} added.`);
@@ -11974,6 +12411,8 @@ Info: ${ex.url}`);
       e.preventDefault();
       state.settings.helpline = document.getElementById('setHelpline').value.trim();
       state.settings.upiId = document.getElementById('setUpi').value.trim();
+      const tcEl = document.getElementById('setTallyCompany');
+      if (tcEl && tcEl.value.trim()) state.settings.tallyCompany = tcEl.value.trim();
       if (session.role === 'owner') {
         const dChk = document.getElementById('setDealerLoginEnabled');
         if (dChk) state.settings.dealerLoginEnabled = Boolean(dChk.checked);
@@ -12033,13 +12472,35 @@ Info: ${ex.url}`);
       return 'Karnataka';
     }
 
-    const TALLY_GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]$/;
-    const TALLY_APPLICABLE_DATE = '20240401';
+    const TALLY_GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+    const TALLY_APPLICABLE_DATE = '20250401';
     const TALLY_COMPANY_NAME = 'V-CONTROL ELECTRIC';
     const TALLY_COMPANY_STATE = 'Karnataka';
+    const TALLY_UQC_MAP = {
+      Nos: { formal: 'Numbers', uqc: 'NOS-NUMBERS' },
+      Pcs: { formal: 'Pieces', uqc: 'PCS-PIECES' },
+      Set: { formal: 'Sets', uqc: 'SET-SETS' },
+      Box: { formal: 'Box', uqc: 'BOX-BOX' },
+      Pair: { formal: 'Pairs', uqc: 'PRS-PAIRS' },
+      Mtr: { formal: 'Meters', uqc: 'MTR-METERS' }
+    };
 
-    function tallyLangBlock(name) {
-      return `<LANGUAGENAME.LIST>\n              <NAME.LIST TYPE="String"><NAME>${xmlEsc(name)}</NAME></NAME.LIST>\n              <LANGUAGEID>1033</LANGUAGEID>\n            </LANGUAGENAME.LIST>`;
+    function getTallyCompanyHeader() {
+      const inp = document.getElementById('setTallyCompany');
+      const liveVal = inp && inp.value ? inp.value.trim() : '';
+      const savedVal = state && state.settings && state.settings.tallyCompany ? String(state.settings.tallyCompany).trim() : '';
+      return liveVal || savedVal || ('NAK' + 'SHATRA MARKETING');
+    }
+
+    document.getElementById('setTallyCompany')?.addEventListener('change', e => {
+      const v = String(e.target.value || '').trim();
+      if (v && state && state.settings) { state.settings.tallyCompany = v; saveState(); }
+    });
+
+    function tallyLangBlock(name, alias) {
+      const al = alias && String(alias).trim() && String(alias).trim().toLowerCase() !== String(name).trim().toLowerCase()
+        ? `<NAME>${xmlEsc(alias)}</NAME>` : '';
+      return `<LANGUAGENAME.LIST>\n              <NAME.LIST TYPE="String"><NAME>${xmlEsc(name)}</NAME>${al}</NAME.LIST>\n              <LANGUAGEID>1033</LANGUAGEID>\n            </LANGUAGENAME.LIST>`;
     }
 
     function tallyContactBlock(contactName, phone) {
@@ -12054,12 +12515,13 @@ Info: ${ex.url}`);
     }
 
     function wrapTallyEnvelope(reportName, messagesXml) {
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n  <HEADER>\n    <TALLYREQUEST>Import Data</TALLYREQUEST>\n  </HEADER>\n  <BODY>\n    <IMPORTDATA>\n      <REQUESTDESC>\n        <REPORTNAME>${xmlEsc(reportName)}</REPORTNAME>\n        <STATICVARIABLES>\n          <SVCURRENTCOMPANY>${xmlEsc(TALLY_COMPANY_NAME)}</SVCURRENTCOMPANY>\n        </STATICVARIABLES>\n      </REQUESTDESC>\n      <REQUESTDATA>\n${messagesXml}\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>`;
+      const svComp = getTallyCompanyHeader();
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n  <HEADER>\n    <TALLYREQUEST>Import Data</TALLYREQUEST>\n  </HEADER>\n  <BODY>\n    <IMPORTDATA>\n      <REQUESTDESC>\n        <REPORTNAME>${xmlEsc(reportName)}</REPORTNAME>\n        <STATICVARIABLES>\n          <SVCURRENTCOMPANY>${xmlEsc(svComp)}</SVCURRENTCOMPANY>\n        </STATICVARIABLES>\n      </REQUESTDESC>\n      <REQUESTDATA>\n${messagesXml}\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>`;
     }
 
     function buildTallyCoreLedgersXml() {
       const grpXml = `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <GROUP NAME="V-CONTROL Employees" ACTION="Create">
+          <GROUP NAME="V-CONTROL Employees" ACTION="Alter">
             <NAME.LIST TYPE="String"><NAME>V-CONTROL Employees</NAME></NAME.LIST>
             <PARENT>Current Liabilities</PARENT>
             <ISBILLWISEON>No</ISBILLWISEON>
@@ -12080,7 +12542,7 @@ Info: ${ex.url}`);
         { name: 'TA/DA & Conveyance Expense', parent: 'Indirect Expenses' }
       ];
       const lXml = ledgerDefs.map(l => `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <LEDGER NAME="${xmlEsc(l.name)}" ACTION="Create">
+          <LEDGER NAME="${xmlEsc(l.name)}" ACTION="Alter">
             <NAME.LIST TYPE="String"><NAME>${xmlEsc(l.name)}</NAME></NAME.LIST>
             <PARENT>${xmlEsc(l.parent)}</PARENT>
             <ISBILLWISEON>No</ISBILLWISEON>
@@ -12104,7 +12566,7 @@ Info: ${ex.url}`);
       const branchPart = bankInfo.includes('·') ? bankInfo.split('·')[1].trim() : 'Kalaburagi';
       const out = [
         `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <LEDGER NAME="${xmlEsc(mainBankName)}" ACTION="Create">
+          <LEDGER NAME="${xmlEsc(mainBankName)}" ACTION="Alter">
             <NAME.LIST TYPE="String"><NAME>${xmlEsc(mainBankName)}</NAME></NAME.LIST>
             <PARENT>Bank Accounts</PARENT>
             <ISBILLWISEON>No</ISBILLWISEON>
@@ -12127,7 +12589,7 @@ Info: ${ex.url}`);
       if (upiId) {
         const upiName = 'UPI Collections';
         out.push(`        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <LEDGER NAME="${xmlEsc(upiName)}" ACTION="Create">
+          <LEDGER NAME="${xmlEsc(upiName)}" ACTION="Alter">
             <NAME.LIST TYPE="String"><NAME>${xmlEsc(upiName)}</NAME></NAME.LIST>
             <PARENT>Bank Accounts</PARENT>
             <ISBILLWISEON>No</ISBILLWISEON>
@@ -12144,7 +12606,7 @@ Info: ${ex.url}`);
         </TALLYMESSAGE>`);
       }
       out.push(`        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <LEDGER NAME="Petty Cash" ACTION="Create">
+          <LEDGER NAME="Petty Cash" ACTION="Alter">
             <NAME.LIST TYPE="String"><NAME>Petty Cash</NAME></NAME.LIST>
             <PARENT>Cash-in-Hand</PARENT>
             <ISBILLWISEON>No</ISBILLWISEON>
@@ -12165,7 +12627,7 @@ Info: ${ex.url}`);
         const openingBal = Math.round(unpaidTada * 100) / 100; // Cr payable = positive in Tally XML
         const desc = [`Role: ${u.role || 'staff'}`, u.tadaCycle ? `TA/DA: ${u.tadaCycle}` : '', u.email ? `Email: ${u.email}` : ''].filter(Boolean).join(' | ');
         return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <LEDGER NAME="${xmlEsc(ledName)}" ACTION="Create">
+          <LEDGER NAME="${xmlEsc(ledName)}" ACTION="Alter">
             <NAME.LIST TYPE="String"><NAME>${xmlEsc(ledName)}</NAME></NAME.LIST>
             <PARENT>V-CONTROL Employees</PARENT>
             <ISBILLWISEON>No</ISBILLWISEON>
@@ -12190,18 +12652,34 @@ Info: ${ex.url}`);
     }
 
     function buildTallyDealerLedgersXml() {
-      return (state.dealers || []).map(d => {
-        const cleanGst = String(d.gstin || '').trim().toUpperCase();
+      const syncDealers = (state.dealers || []).filter(d => d && String(d.name || '').trim() && getDealerStatus(d) !== 'prospect');
+      const subGroups = [...new Set(syncDealers.map(d => inferDefaultTallyGroup(d)).filter(g => g && g.toLowerCase() !== 'sundry debtors'))];
+      const grpXml = subGroups.map(grp => `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <GROUP NAME="${xmlEsc(grp)}" ACTION="Alter">
+            <NAME.LIST TYPE="String"><NAME>${xmlEsc(grp)}</NAME></NAME.LIST>
+            <PARENT>Sundry Debtors</PARENT>
+            <ISBILLWISEON>Yes</ISBILLWISEON>
+            ${tallyLangBlock(grp)}
+          </GROUP>
+        </TALLYMESSAGE>`).join('\n');
+
+      const ledXml = syncDealers.map(d => {
+        const isPassive = getDealerStatus(d) === 'passive';
+        const dParent = inferDefaultTallyGroup(d);
+        const cleanGst = String(d.gstin || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
         const validGst = TALLY_GSTIN_RE.test(cleanGst) ? cleanGst : '';
-        const stName = inferTallyState(validGst, `${d.city || ''} ${d.district || ''}`);
-        const gstType = validGst ? 'Regular' : 'Unregistered/Consumer';
+        const stName = inferFullStateName(d);
+        const gstType = d.gstRegType || (validGst ? 'Regular' : 'Unregistered/Consumer');
+        const pan = String(d.pan || '').trim().toUpperCase() || (validGst.length >= 12 ? validGst.slice(2, 12) : '');
         const cityTalukParts = [];
         [d.taluk, d.city].map(x => String(x || '').trim()).filter(Boolean).forEach(part => {
           if (!cityTalukParts.some(p => p.toLowerCase() === part.toLowerCase())) cityTalukParts.push(part);
         });
         const addrLines = [d.address, cityTalukParts.join(', ')].map(x => String(x || '').trim()).filter(Boolean);
         const addrXml = (addrLines.length ? addrLines : [d.city || 'Kalaburagi']).map(l => `<ADDRESS>${xmlEsc(l)}</ADDRESS>`).join('');
-        const openingBal = -(Math.round((Number(d.due) || 0) * 100) / 100); // Dr receivable is negative in Tally XML
+        const openingBal = -(Math.round((Number(d.due) || 0) * 100) / 100);
+        const creditLimitXml = (!isPassive && Number(d.limit) > 0) ? `<CREDITLIMIT>${(-Math.abs(Number(d.limit))).toFixed(2)}</CREDITLIMIT>` : '';
+        const creditDays = Math.max(0, Number(d.creditDays ?? 15));
         const desc = [
           `Status: ${getDealerStatus(d)}`,
           d.assignedTo ? `Exec: ${d.assignedTo}` : '',
@@ -12210,20 +12688,21 @@ Info: ${ex.url}`);
         ].filter(Boolean).join(' | ');
         const phone10 = normPhone10(d.phone || '');
         return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <LEDGER NAME="${xmlEsc(d.name)}" ACTION="Create">
+          <LEDGER NAME="${xmlEsc(d.name)}" ACTION="Alter">
             <NAME.LIST TYPE="String"><NAME>${xmlEsc(d.name)}</NAME></NAME.LIST>
-            <PARENT>Sundry Debtors</PARENT>
+            <PARENT>${xmlEsc(dParent)}</PARENT>
             <ISBILLWISEON>Yes</ISBILLWISEON>
             <AFFECTSSTOCK>No</AFFECTSSTOCK>
-            <CREDITLIMIT>${Number(d.limit) || 0}</CREDITLIMIT>
-            <BILLCREDITPERIOD>${Number(d.aging) > 0 ? Number(d.aging) : 30} Days</BILLCREDITPERIOD>
+            ${creditLimitXml}
+            ${creditDays > 0 ? `<BILLCREDITPERIOD>${creditDays} Days</BILLCREDITPERIOD>` : ''}
+            ${pan ? `<INCOMETAXNUMBER>${xmlEsc(pan)}</INCOMETAXNUMBER>` : ''}
             <COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>
             <PRIORSTATENAME>${xmlEsc(stName)}</PRIORSTATENAME>
             <LEDSTATENAME>${xmlEsc(stName)}</LEDSTATENAME>
             <COUNTRYNAME>India</COUNTRYNAME>
-            <GSTREGISTRATIONTYPE>${gstType}</GSTREGISTRATIONTYPE>
+            <GSTREGISTRATIONTYPE>${xmlEsc(gstType)}</GSTREGISTRATIONTYPE>
             ${validGst ? `<PARTYGSTIN>${xmlEsc(validGst)}</PARTYGSTIN>` : ''}
-            <LEDGERMOBILE>${xmlEsc(phone10)}</LEDGERMOBILE>
+            ${phone10 ? `<LEDGERMOBILE>${xmlEsc(phone10)}</LEDGERMOBILE><LEDGERCOUNTRYISDCODE>+91</LEDGERCOUNTRYISDCODE>` : ''}
             <LEDGERCONTACT>${xmlEsc(d.proprietor || '')}</LEDGERCONTACT>
             <PINCODE>${xmlEsc(d.pincode || '')}</PINCODE>
             <DESCRIPTION>${xmlEsc(desc)}</DESCRIPTION>
@@ -12237,7 +12716,7 @@ Info: ${ex.url}`);
             </LEDMAILINGDETAILS.LIST>
             <LEDGSTREGDETAILS.LIST>
               <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
-              <GSTREGISTRATIONTYPE>${gstType}</GSTREGISTRATIONTYPE>
+              <GSTREGISTRATIONTYPE>${xmlEsc(gstType)}</GSTREGISTRATIONTYPE>
               <PLACEOFSUPPLY>${xmlEsc(stName)}</PLACEOFSUPPLY>
               ${validGst ? `<GSTIN>${xmlEsc(validGst)}</GSTIN>` : ''}
             </LEDGSTREGDETAILS.LIST>
@@ -12247,63 +12726,75 @@ Info: ${ex.url}`);
           </LEDGER>
         </TALLYMESSAGE>`;
       }).join('\n');
+      return [grpXml, ledXml].filter(Boolean).join('\n');
     }
 
     function buildTallyStockItemsXml() {
-      const groups = [...new Set((state.inventory || []).map(i => i.category || 'General'))];
+      const skus = (state.inventory || []).filter(i => i && !i.archived && String(i.name || '').trim());
+      const groups = [...new Set(skus.map(i => i.category || 'General'))];
+      const units = [...new Set(skus.map(i => String(i.unit || 'Nos').trim() || 'Nos'))];
+      const unitXml = units.map(u => {
+        const meta = TALLY_UQC_MAP[u] || { formal: u, uqc: 'NOS-NUMBERS' };
+        return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <UNIT NAME="${xmlEsc(u)}" ACTION="Alter">
+            <NAME>${xmlEsc(u)}</NAME>
+            <FORMALNAME>${xmlEsc(meta.formal)}</FORMALNAME>
+            <ISSIMPLEUNIT>Yes</ISSIMPLEUNIT>
+            <REPORTINGUQCDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <REPORTINGUQCNAME>${xmlEsc(meta.uqc)}</REPORTINGUQCNAME>
+            </REPORTINGUQCDETAILS.LIST>
+          </UNIT>
+        </TALLYMESSAGE>`;
+      }).join('\n');
+
       const grpXml = groups.map(g => `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <STOCKGROUP NAME="${xmlEsc(g)}" ACTION="Create">
+          <STOCKGROUP NAME="${xmlEsc(g)}" ACTION="Alter">
             <NAME.LIST TYPE="String"><NAME>${xmlEsc(g)}</NAME></NAME.LIST>
             <PARENT>Primary</PARENT>
             ${tallyLangBlock(g)}
           </STOCKGROUP>
         </TALLYMESSAGE>`).join('\n');
-      const unitXml = `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <UNIT NAME="Nos" ACTION="Create">
-            <NAME>Nos</NAME>
-            <FORMALNAME>Numbers</FORMALNAME>
-            <ISSIMPLEUNIT>Yes</ISSIMPLEUNIT>
-            <REPORTINGUQCDETAILS.LIST>
-              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
-              <REPORTINGUQCNAME>NOS-NUMBERS</REPORTINGUQCNAME>
-            </REPORTINGUQCDETAILS.LIST>
-          </UNIT>
-        </TALLYMESSAGE>`;
-      const itemXml = (state.inventory || []).map(i => {
+
+      const itemXml = skus.map(i => {
+        const u = String(i.unit || 'Nos').trim() || 'Nos';
         const qty = Number(i.stock) || 0;
         const cost = Number(i.cost) || 0;
         const sellRate = Number(i.rate) || 0;
-        const gst = Number(i.gstPct ?? 18);
-        const hsn = String(i.hsn || '').trim().toUpperCase();
+        const gst = Math.max(0, Math.min(100, Number(i.gstPct ?? 18)));
+        const hsn = String(i.hsn || '').replace(/\D/g, '').slice(0, 8);
         const val = (qty * cost).toFixed(2);
         const reorder = Number(i.reorder) || 0;
+        const hsnBlock = hsn.length >= 4 ? `            <HSNDETAILS.LIST>
+              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
+              <HSNCODE>${xmlEsc(hsn)}</HSNCODE>
+              <HSN>${xmlEsc(i.category || i.name)}</HSN>
+              <SRCOFHSNDETAILS>Specify Details Here</SRCOFHSNDETAILS>
+            </HSNDETAILS.LIST>` : '';
         return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <STOCKITEM NAME="${xmlEsc(i.name)}" ACTION="Create">
+          <STOCKITEM NAME="${xmlEsc(i.name)}" ACTION="Alter">
             <NAME.LIST TYPE="String">
               <NAME>${xmlEsc(i.name)}</NAME>
               <NAME>${xmlEsc(i.code)}</NAME>
             </NAME.LIST>
             <PARENT>${xmlEsc(i.category || 'General')}</PARENT>
-            <BASEUNITS>Nos</BASEUNITS>
+            <BASEUNITS>${xmlEsc(u)}</BASEUNITS>
+            ${i.description ? `<DESCRIPTION>${xmlEsc(i.description)}</DESCRIPTION>` : ''}
             <GSTAPPLICABLE>&#4; Applicable</GSTAPPLICABLE>
             <GSTTYPEOFSUPPLY>Goods</GSTTYPEOFSUPPLY>
-            <REORDERBASE>${reorder} Nos</REORDERBASE>
-            <REORDERLEVEL>${reorder} Nos</REORDERLEVEL>
-            <OPENINGBALANCE>${qty} Nos</OPENINGBALANCE>
-            <OPENINGRATE>${cost.toFixed(2)}/Nos</OPENINGRATE>
+            <REORDERBASE>${reorder} ${xmlEsc(u)}</REORDERBASE>
+            <REORDERLEVEL>${reorder} ${xmlEsc(u)}</REORDERLEVEL>
+            <OPENINGBALANCE>${qty} ${xmlEsc(u)}</OPENINGBALANCE>
+            <OPENINGRATE>${cost.toFixed(2)}/${xmlEsc(u)}</OPENINGRATE>
             <OPENINGVALUE>-${val}</OPENINGVALUE>
-            <NARRATION>SKU:${xmlEsc(i.code)} | DealerRate:${sellRate} | Cost:${cost} | GST:${gst}%${hsn ? ' | HSN:' + xmlEsc(hsn) : ''}</NARRATION>
-            <HSNDETAILS.LIST>
-              <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
-              <HSNCODE>${xmlEsc(hsn)}</HSNCODE>
-              <HSN>${xmlEsc(i.category || i.name)}</HSN>
-              <SRCOFHSNDETAILS>Specify Details Here</SRCOFHSNDETAILS>
-            </HSNDETAILS.LIST>
+            <NARRATION>SKU:${xmlEsc(i.code)} | Unit:${xmlEsc(u)} | DealerRate:${sellRate} | Cost:${cost} | GST:${gst}%${hsn ? ' | HSN:' + xmlEsc(hsn) : ''}</NARRATION>
+${hsnBlock}
             <GSTDETAILS.LIST>
               <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
               <SRCOFGSTDETAILS>Specify Details Here</SRCOFGSTDETAILS>
               <CALCULATIONTYPE>On Value</CALCULATIONTYPE>
-              <TAXABILITY>Taxable</TAXABILITY>
+              <TAXABILITY>${gst > 0 ? 'Taxable' : 'Exempt'}</TAXABILITY>
+              <ELIGIBLEFORITC>Yes</ELIGIBLEFORITC>
               <STATEWISEDETAILS.LIST>
                 <STATENAME>&#4; Any</STATENAME>
                 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
@@ -12313,9 +12804,9 @@ Info: ${ex.url}`);
                 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>State Cess</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE></RATEDETAILS.LIST>
               </STATEWISEDETAILS.LIST>
             </GSTDETAILS.LIST>
-            ${cost > 0 ? `<STANDARDCOSTLIST.LIST><DATE>${TALLY_APPLICABLE_DATE}</DATE><RATE>${cost.toFixed(2)}/Nos</RATE></STANDARDCOSTLIST.LIST>` : ''}
-            ${sellRate > 0 ? `<STANDARDPRICELIST.LIST><DATE>${TALLY_APPLICABLE_DATE}</DATE><RATE>${sellRate.toFixed(2)}/Nos</RATE></STANDARDPRICELIST.LIST>` : ''}
-            ${tallyLangBlock(i.name)}
+            ${cost > 0 ? `<STANDARDCOSTLIST.LIST><DATE>${TALLY_APPLICABLE_DATE}</DATE><RATE>${cost.toFixed(2)}/${xmlEsc(u)}</RATE></STANDARDCOSTLIST.LIST>` : ''}
+            ${sellRate > 0 ? `<STANDARDPRICELIST.LIST><DATE>${TALLY_APPLICABLE_DATE}</DATE><RATE>${sellRate.toFixed(2)}/${xmlEsc(u)}</RATE></STANDARDPRICELIST.LIST>` : ''}
+            ${tallyLangBlock(i.name, i.code)}
           </STOCKITEM>
         </TALLYMESSAGE>`;
       }).join('\n');
@@ -12336,7 +12827,8 @@ Info: ${ex.url}`);
         let taxableSum = 0, gstSum = 0;
         const invXml = rows.map(r => {
           const sku = (state.inventory || []).find(s => s.id === r.skuId || s.name === r.name) || {};
-          const hsn = String(sku.hsn || r.hsn || '').trim().toUpperCase();
+          const hsn = String(sku.hsn || r.hsn || '').replace(/\D/g, '').slice(0, 8);
+          const u = String(sku.unit || 'Nos').trim() || 'Nos';
           const qty = Math.max(1, Number(r.qty) || 1);
           const rate = Number(r.rate) || 0;
           const gstPct = Number(r.gst ?? sku.gstPct ?? 18);
@@ -12347,18 +12839,18 @@ Info: ${ex.url}`);
           return `            <ALLINVENTORYENTRIES.LIST>
               <STOCKITEMNAME>${xmlEsc(r.name)}</STOCKITEMNAME>
               <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
-              <RATE>${rate.toFixed(2)}/Nos</RATE>
+              <RATE>${rate.toFixed(2)}/${xmlEsc(u)}</RATE>
               <AMOUNT>${taxable.toFixed(2)}</AMOUNT>
-              <ACTUALQTY>${qty} Nos</ACTUALQTY>
-              <BILLEDQTY>${qty} Nos</BILLEDQTY>
-              ${hsn ? `<GSTHSNNAME>${xmlEsc(hsn)}</GSTHSNNAME>` : ''}
+              <ACTUALQTY>${qty} ${xmlEsc(u)}</ACTUALQTY>
+              <BILLEDQTY>${qty} ${xmlEsc(u)}</BILLEDQTY>
+              ${hsn.length >= 4 ? `<GSTHSNNAME>${xmlEsc(hsn)}</GSTHSNNAME>` : ''}
               <BATCHALLOCATIONS.LIST>
                 <GODOWNNAME>Main Location</GODOWNNAME>
                 <BATCHNAME>Primary Batch</BATCHNAME>
                 ${isOrder ? `<ORDERNO>${xmlEsc(o.id)}</ORDERNO>` : ''}
                 <AMOUNT>${taxable.toFixed(2)}</AMOUNT>
-                <ACTUALQTY>${qty} Nos</ACTUALQTY>
-                <BILLEDQTY>${qty} Nos</BILLEDQTY>
+                <ACTUALQTY>${qty} ${xmlEsc(u)}</ACTUALQTY>
+                <BILLEDQTY>${qty} ${xmlEsc(u)}</BILLEDQTY>
               </BATCHALLOCATIONS.LIST>
               <ACCOUNTINGALLOCATIONS.LIST>
                 <LEDGERNAME>GST Sales</LEDGERNAME>
@@ -12516,15 +13008,22 @@ ${roundOffXml}${invXml}
 
     document.getElementById('btnExportDealersCsv').addEventListener('click', () => {
       const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const csv = 'name,proprietor,status,district,taluk,city,address,pincode,phone,gstin,transporter,assignedTo,limit,due,aging\n' +
-        state.dealers.map(d => `${q(d.name)},${q(d.proprietor)},${q(getDealerStatus(d))},${q(d.district)},${q(d.taluk)},${q(d.city)},${q(d.address)},${q(d.pincode)},${q(d.phone)},${q(d.gstin)},${q(d.transporter)},${q(d.assignedTo)},${d.limit},${d.due},${d.aging}`).join('\n');
+      const csv = 'name,proprietor,status,tally_group,state,district,taluk,city,address,pincode,phone,gstin,gst_reg_type,pan,credit_days,transporter,assignedTo,limit,due,aging\n' +
+        state.dealers.map(d => {
+          const g = String(d.gstin || '').trim().toUpperCase();
+          const pan = d.pan || (g.length >= 12 ? g.slice(2, 12) : '');
+          const st = inferFullStateName(d);
+          const reg = d.gstRegType || (g.length === 15 ? 'Regular' : 'Unregistered/Consumer');
+          const tg = inferDefaultTallyGroup(d);
+          return `${q(d.name)},${q(d.proprietor)},${q(getDealerStatus(d))},${q(tg)},${q(st)},${q(d.district)},${q(d.taluk)},${q(d.city)},${q(d.address)},${q(d.pincode)},${q(d.phone)},${q(g)},${q(reg)},${q(pan)},${Number(d.creditDays ?? 15)},${q(d.transporter)},${q(d.assignedTo)},${d.limit},${d.due},${d.aging}`;
+        }).join('\n');
       downloadFile('vcontrol_dealers_tally.csv', csv, 'text/csv');
     });
 
     document.getElementById('btnExportInventoryCsv').addEventListener('click', () => {
       const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const csv = 'code,name,category,cost,rate,gstPct,stock,reorder,hsn\n' +
-        state.inventory.map(i => `${q(i.code)},${q(i.name)},${q(i.category)},${i.cost},${i.rate},${Number(i.gstPct ?? 18)},${i.stock},${i.reorder},${q(i.hsn || '')}`).join('\n');
+      const csv = 'code_alias,name,category_stock_group,unit,hsn_sac,gst_pct,cost,rate,stock,reorder,description\n' +
+        state.inventory.map(i => `${q(i.code)},${q(i.name)},${q(i.category)},${q(i.unit || 'Nos')},${q(i.hsn || '')},${Number(i.gstPct ?? 18)},${i.cost},${i.rate},${i.stock},${i.reorder},${q(i.description || '')}`).join('\n');
       downloadFile('vcontrol_inventory.csv', csv, 'text/csv');
     });
 
@@ -12934,7 +13433,7 @@ ${roundOffXml}${invXml}
             address: addrNodes.join(', '), pincode, phone, gstin,
             transporter: '', assignedTo: /andhra|telangana|\bap\b|\btl\b/i.test(`${name} ${stateName}`) ? 'Gnyaneshwar' : 'Suresh',
             limit: limit || 100000, due: Math.round(due), aging: 0,
-            pin: String(7001 + state.dealers.length), discountPct: 0
+            pin: generateStrong6Pin(), discountPct: 0
           });
           dAdded++;
         }
@@ -13108,6 +13607,373 @@ ${roundOffXml}${invXml}
       }
     }
 
+    let pendingTallyImport = null;
+
+    function normalizeFirmMatchKey(name) {
+      return String(name || '')
+        .toLowerCase()
+        .replace(/\b(m\/s|ms|shri|sri|closed|clsd)\b/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function isClosedTallyTag(str) {
+      return /(?:^|[\s\-_/(.,])(closed|clsd)(?:$|[\s\-_/).,])/i.test(String(str || ''));
+    }
+
+    function extractAllTallyPhones(candidates) {
+      const out = [];
+      const seen = new Set();
+      for (const raw of candidates) {
+        const s = String(raw || '').trim();
+        if (!s) continue;
+        const rx = /(?:\+?91[\s\-]*)?([6-9]\d{9})(?!\d)/g;
+        let foundAny = false;
+        let m;
+        while ((m = rx.exec(s)) !== null) {
+          foundAny = true;
+          if (!seen.has(m[1])) { seen.add(m[1]); out.push(m[1]); }
+        }
+        if (!foundAny) {
+          const digits = s.replace(/\D/g, '');
+          let cand = '';
+          if (digits.length === 10 && /^[6-9]/.test(digits)) cand = digits;
+          else if (digits.length === 12 && digits.startsWith('91') && /^[6-9]/.test(digits.slice(2))) cand = digits.slice(2);
+          else if (digits.length === 11 && digits.startsWith('0') && /^[6-9]/.test(digits.slice(1))) cand = digits.slice(1);
+          if (cand && !seen.has(cand)) { seen.add(cand); out.push(cand); }
+        }
+      }
+      return out;
+    }
+
+    function mapTallyParentToExec(parentName) {
+      const p = String(parentName || '').trim();
+      const pl = p.toLowerCase();
+      if (!p) return '';
+      const team = state.teamUsers || [];
+      for (const u of team) {
+        const first = String(u.name || '').split(/[\s(]/)[0].toLowerCase();
+        if (first.length >= 3 && pl.includes(first)) return u.name;
+      }
+      const empMatch = p.match(/emp\.?\s+([a-z][a-z\s.]{1,24})/i);
+      if (empMatch) return empMatch[1].trim();
+      if (/\brj\b/i.test(p)) {
+        const dir = team.find(u => u.role === 'owner');
+        return dir ? dir.name : 'Raghav (Director)';
+      }
+      if (/rchowgle/i.test(p)) return 'RChowgle';
+      return '';
+    }
+
+    function parseTallyMasterJson(parsed) {
+      let messages = null;
+      if (parsed && Array.isArray(parsed.tallymessage) && parsed.tallymessage.some(x => x && x.metadata && x.metadata.type)) {
+        messages = parsed.tallymessage;
+      } else if (parsed && parsed.ENVELOPE && parsed.ENVELOPE.BODY && parsed.ENVELOPE.BODY.DATA && Array.isArray(parsed.ENVELOPE.BODY.DATA.TALLYMESSAGE) && parsed.ENVELOPE.BODY.DATA.TALLYMESSAGE.some(x => x && x.metadata && x.metadata.type)) {
+        messages = parsed.ENVELOPE.BODY.DATA.TALLYMESSAGE;
+      } else if (Array.isArray(parsed) && parsed.some(x => x && x.metadata && x.metadata.type)) {
+        messages = parsed;
+      }
+      if (!messages) return null;
+
+      const groupParents = {};
+      messages.forEach(m => {
+        const mtype = String(m?.metadata?.type || '').toLowerCase();
+        const mname = String(m?.metadata?.name || '').trim();
+        if (mtype === 'group' && mname) {
+          groupParents[mname.toLowerCase()] = String(m.parent || '').trim();
+        }
+      });
+
+      const isUnderDebtors = (parentStr) => {
+        let cur = String(parentStr || '').trim().toLowerCase();
+        const visited = new Set();
+        while (cur && !visited.has(cur)) {
+          visited.add(cur);
+          if (cur.includes('sundry debtor') || cur.includes('consumer') || cur.includes('non dealer')) return true;
+          cur = (groupParents[cur] || '').toLowerCase();
+        }
+        return false;
+      };
+
+      const placeholderContacts = new Set(['primary mobile no.', 'primary mobile no', 'secondary mobile', 'office', 'mobile', 'phone', 'contact', 'other']);
+      const existingDealers = state.dealers || [];
+      const activeItems = [];
+      const closedItems = [];
+      let consumersSkipped = 0, nonDebtorSkipped = 0, hasClosingBalCount = 0, hasOpeningBalCount = 0, missingPhoneCount = 0, companyEmailCleaned = 0;
+
+      messages.forEach(rec => {
+        const mtype = String(rec?.metadata?.type || '').toLowerCase();
+        if (mtype !== 'ledger') return;
+        const name = String(rec?.metadata?.name || '').replace(/\s+/g, ' ').trim();
+        if (!name) return;
+        const parent = String(rec.parent || '').replace(/\s+/g, ' ').trim();
+        if (!isUnderDebtors(parent)) { nonDebtorSkipped++; return; }
+        const pLow = parent.toLowerCase();
+        if (pLow.includes('consumer') || pLow.includes('non dealer')) { consumersSkipped++; return; }
+
+        const isClosed = isClosedTallyTag(parent) || isClosedTallyTag(name);
+        const mailObj = Array.isArray(rec.ledmailingdetails) && rec.ledmailingdetails.length ? rec.ledmailingdetails[rec.ledmailingdetails.length - 1] : null;
+        const rawAddrArr = (mailObj && Array.isArray(mailObj.address)) ? mailObj.address : (Array.isArray(rec.oldaddress) ? rec.oldaddress : []);
+        const addrLines = rawAddrArr.filter(x => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+        const fullAddress = addrLines.join(', ');
+
+        let gstin = String(rec.partygstin || '').trim().toUpperCase();
+        let gstRegType = String(rec.gstregistrationtype || '').trim();
+        if (Array.isArray(rec.ledgstregdetails) && rec.ledgstregdetails.length) {
+          const sortedGst = [...rec.ledgstregdetails].sort((a, b) => String(a.applicablefrom || '').localeCompare(String(b.applicablefrom || '')));
+          const latestGst = sortedGst[sortedGst.length - 1];
+          if (latestGst.gstin) gstin = String(latestGst.gstin).trim().toUpperCase();
+          if (latestGst.gstregistrationtype) gstRegType = String(latestGst.gstregistrationtype).trim();
+        }
+        gstin = gstin.replace(/[^0-9A-Z]/g, '');
+        const panFromTally = String(rec.incometaxnumber || '').trim().toUpperCase() || (gstin.length >= 12 ? gstin.slice(2, 12) : '');
+
+        let proprietor = String(rec.ledgercontact || '').trim();
+        const contacts = Array.isArray(rec.contactdetails) ? rec.contactdetails : [];
+        if (!proprietor || placeholderContacts.has(proprietor.toLowerCase())) {
+          const namedContact = contacts.find(c => c && c.name && !placeholderContacts.has(String(c.name).trim().toLowerCase()));
+          proprietor = namedContact ? String(namedContact.name).trim() : '';
+        }
+
+        const waContacts = contacts.filter(c => c && c.isdefaultwhatsappnum).map(c => c.phonenumber);
+        const otherContacts = contacts.filter(c => c && !c.isdefaultwhatsappnum).map(c => c.phonenumber);
+        const allPhones = extractAllTallyPhones([...waContacts, rec.ledgermobile, ...otherContacts, rec.ledgerphone, fullAddress]);
+        const phone = allPhones[0] || '';
+        if (!phone) missingPhoneCount++;
+
+        const rawEmail = String(rec.email || '').trim();
+        if (rawEmail.toLowerCase() === 'vcontrol.info@gmail.com') companyEmailCleaned++;
+
+        const stateName = String((mailObj && mailObj.state) || rec.priorstatename || rec.oldledstatename || '').trim();
+        const pincodeRaw = String((mailObj && mailObj.pincode) || rec.oldpincode || '').replace(/\D/g, '');
+        const pinFromAddr = fullAddress.match(/\b([1-9]\d{5})\b/);
+        const pincode = pincodeRaw.length === 6 ? pincodeRaw : (pinFromAddr ? pinFromAddr[1] : '');
+        const loc = inferDistrictAndTalukFromText(`${name} ${fullAddress} ${stateName}`);
+        const stCode = stateName.toLowerCase().includes('andhra') ? 'AP'
+          : stateName.toLowerCase().includes('telangana') ? 'TS'
+          : stateName.toLowerCase().includes('maharashtra') ? 'MH'
+          : (loc.district ? getStateCodeFromDist(loc.district) : 'KA');
+        let townPart = '';
+        const dashSplit = name.split(/\s*-\s*/);
+        if (dashSplit.length >= 2) {
+          const tail = dashSplit[dashSplit.length - 1].replace(/(?:^|[\s\-_/(.,])(closed|clsd)(?:$|[\s\-_/).,])/gi, '').replace(/\.$/, '').trim();
+          if (tail && tail.length >= 2 && !/^(ap|mh|ka|ts|glb|abz)$/i.test(tail)) townPart = tail;
+        }
+        const city = loc.taluk ? `${loc.taluk}, ${stCode}` : (townPart ? `${townPart}, ${stCode}` : (stateName || 'Karnataka'));
+
+        const rawLim = parseFloat(String(rec.creditlimit || '').replace(/[^0-9.\-]/g, ''));
+        const limit = !Number.isNaN(rawLim) && Math.abs(rawLim) > 0 ? Math.round(Math.abs(rawLim)) : 0;
+        const crDaysMatch = String(rec.billcreditperiod || '').match(/(\d+)/);
+        const creditDays = crDaysMatch ? Number(crDaysMatch[1]) : 15;
+
+        let balVal = null, balKind = '';
+        if (rec.closingbalance !== undefined && String(rec.closingbalance).trim() !== '') {
+          const cb = parseFloat(String(rec.closingbalance).replace(/[^0-9.\-]/g, ''));
+          if (!Number.isNaN(cb)) { balVal = cb < 0 ? Math.round(Math.abs(cb)) : 0; balKind = 'closing'; hasClosingBalCount++; }
+        } else if (rec.openingbalance !== undefined && String(rec.openingbalance).trim() !== '') {
+          const ob = parseFloat(String(rec.openingbalance).replace(/[^0-9.\-]/g, ''));
+          if (!Number.isNaN(ob) && ob !== 0) { balVal = ob < 0 ? Math.round(Math.abs(ob)) : 0; balKind = 'opening'; hasOpeningBalCount++; }
+        }
+
+        const assignedTo = mapTallyParentToExec(parent);
+        const normName = normalizeFirmMatchKey(name);
+        const matched = existingDealers.find(d => {
+          const exGstin = String(d.gstin || '').trim().toUpperCase();
+          if (gstin.length === 15 && exGstin === gstin) return true;
+          const distinctGstins = (gstin.length === 15 && exGstin.length === 15 && exGstin !== gstin);
+          if (!distinctGstins && phone.length === 10 && normPhone10(d.phone) === phone) return true;
+          if (!distinctGstins && normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName) return true;
+          return false;
+        }) || null;
+
+        const item = {
+          name, proprietor, phone, allPhones, gstin, gstRegType, pan: panFromTally, state: stateName || 'Karnataka',
+          address: fullAddress, pincode, district: loc.district || '', taluk: loc.taluk || '', city,
+          parent, assignedTo, limit, creditDays, balVal, balKind,
+          dealerStatus: isClosed ? 'passive' : 'active',
+          matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '',
+          sharedActiveMobiles: []
+        };
+        if (isClosed) closedItems.push(item);
+        else activeItems.push(item);
+      });
+
+      const activePhoneOwners = new Map();
+      const addPhoneOwner = (p10, label) => {
+        if (!p10 || p10.length !== 10) return;
+        if (!activePhoneOwners.has(p10)) activePhoneOwners.set(p10, []);
+        const list = activePhoneOwners.get(p10);
+        if (!list.some(x => x.toLowerCase() === label.toLowerCase())) list.push(label);
+      };
+      const matchedExistingIds = new Set(activeItems.map(x => x.matchedId).filter(Boolean));
+      existingDealers.forEach(d => {
+        if (getDealerStatus(d) !== 'active' || matchedExistingIds.has(d.id)) return;
+        const p10 = normPhone10(d.phone);
+        if (p10.length === 10) addPhoneOwner(p10, `${d.name} (Existing)`);
+      });
+      activeItems.forEach(it => (it.allPhones || []).forEach(p10 => addPhoneOwner(p10, it.name)));
+
+      const duplicateActiveMobiles = [];
+      activePhoneOwners.forEach((owners, p10) => {
+        if (owners.length > 1) duplicateActiveMobiles.push({ phone: p10, ledgers: owners });
+      });
+      const dupMobSet = new Set(duplicateActiveMobiles.map(x => x.phone));
+      activeItems.forEach(it => { it.sharedActiveMobiles = (it.allPhones || []).filter(p10 => dupMobSet.has(p10)); });
+
+      return {
+        activeItems, closedItems, consumersSkipped, nonDebtorSkipped,
+        hasClosingBalCount, hasOpeningBalCount, missingPhoneCount, companyEmailCleaned, duplicateActiveMobiles
+      };
+    }
+
+    function openTallyImportPreview(report) {
+      pendingTallyImport = report;
+      const allActive = report.activeItems || [];
+      const allClosed = report.closedItems || [];
+      const matchedActive = allActive.filter(x => x.matchedId).length;
+      const newActive = allActive.length - matchedActive;
+
+      const statsEl = document.getElementById('tallyImportStats');
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-sky-500/35"><p class="text-[10px] text-slate-400">Matched &amp; Enriched</p><p class="text-lg font-extrabold text-sky-300">${matchedActive}</p></div>
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-emerald-500/35"><p class="text-[10px] text-slate-400">New Active Dealers</p><p class="text-lg font-extrabold text-emerald-300">${newActive}</p></div>
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-amber-500/35"><p class="text-[10px] text-slate-400">Closed/CLSD → Passive</p><p class="text-lg font-extrabold text-amber-300">${allClosed.length}</p></div>
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700"><p class="text-[10px] text-slate-400">Consumers Excluded</p><p class="text-lg font-extrabold text-slate-300">${report.consumersSkipped}</p></div>
+        `;
+      }
+      const balCb = document.getElementById('tallyOptSyncBalances');
+      const balLbl = document.getElementById('tallyBalanceOptLabel');
+      if (balCb && balLbl) {
+        if (report.hasClosingBalCount > 0) {
+          balCb.checked = true;
+          balLbl.innerHTML = `<strong>Update Dealer Dues from Tally Closing Balances</strong> <span class="text-emerald-300">(${report.hasClosingBalCount} live balances found)</span>`;
+        } else if (report.hasOpeningBalCount > 0) {
+          balCb.checked = false;
+          balLbl.innerHTML = `<strong>Import FY Opening Balances into Due</strong> <span class="text-amber-300">(${report.hasOpeningBalCount} opening balances only — keep unchecked to protect live dues)</span>`;
+        } else {
+          balCb.checked = false;
+          balLbl.innerHTML = `<strong>No Balances in File</strong> <span class="text-slate-400">(Master profiles only — existing live dues stay untouched)</span>`;
+        }
+      }
+      const hygEl = document.getElementById('tallyHygieneSummary');
+      if (hygEl) {
+        const notes = [];
+        if (report.missingPhoneCount > 0) notes.push(`${report.missingPhoneCount} ledger(s) missing 10-digit mobile`);
+        if (report.companyEmailCleaned > 0) notes.push(`${report.companyEmailCleaned} placeholder company emails skipped`);
+        notes.push('CLOSED/CLSD tags auto-set to Passive · Tally metadata & negative signs cleaned');
+        hygEl.textContent = 'Hygiene Auto-Clean: ' + notes.join(' · ');
+      }
+      const dupWarnEl = document.getElementById('tallyDupMobileWarn');
+      const dupMobs = report.duplicateActiveMobiles || [];
+      if (dupWarnEl) {
+        if (dupMobs.length > 0) {
+          dupWarnEl.classList.remove('hidden');
+          dupWarnEl.innerHTML = `
+            <p class="font-bold text-rose-300 flex items-center gap-1.5">⚠️ Duplicate Active Mobile Warning (${dupMobs.length} shared number${dupMobs.length > 1 ? 's' : ''})</p>
+            <p class="text-[11px] text-slate-300">Two or more <strong>Active</strong> ledgers share the same mobile number, which can mix up 2-way WA Inbox threads or logins:</p>
+            <ul class="space-y-1 text-[11px] text-rose-200 max-h-28 overflow-y-auto pr-1">
+              ${dupMobs.map(d => `<li class="flex flex-wrap gap-x-1.5"><span class="font-mono font-bold text-amber-300">${esc(d.phone)}</span><span>→ ${d.ledgers.map(n => esc(n)).join(' · ')}</span></li>`).join('')}
+            </ul>
+          `;
+        } else {
+          dupWarnEl.classList.add('hidden');
+          dupWarnEl.innerHTML = '';
+        }
+      }
+      const tbody = document.getElementById('tallyPreviewRows');
+      if (tbody) {
+        const prioritized = [
+          ...allActive.filter(x => x.sharedActiveMobiles && x.sharedActiveMobiles.length > 0),
+          ...allActive.filter(x => !(x.sharedActiveMobiles && x.sharedActiveMobiles.length > 0)),
+          ...allClosed
+        ];
+        const combined = prioritized.slice(0, 60);
+        tbody.innerHTML = combined.map(it => {
+          const hasSharedMob = !!(it.sharedActiveMobiles && it.sharedActiveMobiles.length > 0);
+          const badge = it.matchedId
+            ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">MERGE</span>'
+            : (it.dealerStatus === 'passive'
+              ? '<span class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-bold">PASSIVE</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">NEW</span>');
+          return `
+            <tr class="${hasSharedMob ? 'bg-rose-500/10' : ''}">
+              <td class="py-1.5 px-2.5">${badge}</td>
+              <td class="py-1.5 px-2.5 font-semibold text-white">${esc(it.name)}${it.proprietor ? `<div class="text-[10px] text-slate-400">${esc(it.proprietor)}</div>` : ''}</td>
+              <td class="py-1.5 px-2.5 text-slate-300">${esc(it.assignedTo || it.parent || '—')}</td>
+              <td class="py-1.5 px-2.5 font-mono text-[10px] text-slate-300">${it.phone ? esc(it.phone) : '<span class="text-rose-400">No Phone</span>'}${hasSharedMob ? ' <span class="px-1 py-0.5 rounded bg-rose-500/25 text-rose-200 font-sans text-[9px] font-bold">SHARED MOB</span>' : ''}${it.gstin ? `<div>${esc(it.gstin)}</div>` : ''}</td>
+              <td class="py-1.5 px-2.5 text-right font-semibold text-amber-300">${it.limit > 0 ? formatINR(it.limit) : '—'}</td>
+            </tr>
+          `;
+        }).join('') + (prioritized.length > 60 ? `<tr><td colspan="5" class="py-2 text-center text-[10px] text-slate-400">Showing first 60 of ${prioritized.length} parsed Sundry Debtors...</td></tr>` : '');
+      }
+      closeModal('settingsModal');
+      openModal('tallyImportModal');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function applyPendingTallyImport() {
+      if (!pendingTallyImport) return;
+      const includeClosed = !!document.getElementById('tallyOptIncludeClosed')?.checked;
+      const syncBalances = !!document.getElementById('tallyOptSyncBalances')?.checked;
+      const toProcess = includeClosed
+        ? [...pendingTallyImport.activeItems, ...pendingTallyImport.closedItems]
+        : [...pendingTallyImport.activeItems];
+      const todayIso = new Date().toISOString().slice(0, 10);
+      let merged = 0, addedActive = 0, addedPassive = 0;
+
+      toProcess.forEach((it, idx) => {
+        const existing = it.matchedId ? (state.dealers || []).find(d => d.id === it.matchedId) : null;
+        if (existing) {
+          if (it.proprietor && !existing.proprietor) existing.proprietor = it.proprietor;
+          if (it.phone && !normPhone10(existing.phone)) existing.phone = it.phone;
+          if (it.gstin) existing.gstin = it.gstin;
+          if (it.gstRegType) existing.gstRegType = it.gstRegType;
+          if (it.pan) existing.pan = it.pan;
+          if (it.state) existing.state = it.state;
+          if (it.parent) existing.tallyGroup = it.parent;
+          if (it.address) existing.address = it.address;
+          if (it.pincode) existing.pincode = it.pincode;
+          if (it.district && !existing.district) existing.district = it.district;
+          if (it.taluk && !existing.taluk) existing.taluk = it.taluk;
+          if (it.city && !existing.city) existing.city = it.city;
+          if (it.limit > 0) existing.limit = it.limit;
+          if (it.creditDays > 0) existing.creditDays = it.creditDays;
+          if (it.assignedTo && (!existing.assignedTo || existing.assignedTo === 'Suresh')) existing.assignedTo = it.assignedTo;
+          if (it.dealerStatus === 'passive') existing.dealerStatus = 'passive';
+          if (syncBalances && it.balVal !== null) existing.due = it.balVal;
+          merged++;
+        } else {
+          state.dealers.push({
+            id: 'd' + Date.now() + '_' + idx + Math.random().toString(36).slice(2, 4),
+            name: it.name, proprietor: it.proprietor || '', dealerStatus: it.dealerStatus,
+            district: it.district || '', taluk: it.taluk || '', city: it.city || 'Karnataka',
+            address: it.address || '', pincode: it.pincode || '', phone: it.phone || '',
+            gstin: it.gstin || '', gstRegType: it.gstRegType || (it.gstin ? 'Regular' : 'Unregistered/Consumer'),
+            pan: it.pan || '', state: it.state || 'Karnataka', tallyGroup: it.parent || '',
+            transporter: '', assignedTo: it.assignedTo || 'Raghav (Director)',
+            limit: it.limit > 0 ? it.limit : 50000, creditDays: it.creditDays || 15,
+            due: (syncBalances && it.balVal !== null) ? it.balVal : 0, aging: 0,
+            pin: generateStrong6Pin(), discountPct: 0, pumpBrands: [], otherPumps: '',
+            firstMetDate: todayIso, lastVisitedDate: '', visitHistory: []
+          });
+          if (it.dealerStatus === 'passive') addedPassive++;
+          else addedActive++;
+        }
+      });
+
+      const dupWarnCnt = (pendingTallyImport.duplicateActiveMobiles || []).length;
+      pendingTallyImport = null;
+      saveState();
+      closeModal('tallyImportModal');
+      renderNavAndMain();
+      const summaryMsg = `Tally Sync Complete: ${merged} merged, ${addedActive} new active, ${addedPassive} passive${dupWarnCnt ? ` (${dupWarnCnt} shared active mobile warning${dupWarnCnt > 1 ? 's' : ''})` : ''}!`;
+      setTallyExchangeStatus(summaryMsg);
+      showToast(summaryMsg);
+    }
+
+    document.getElementById('btnConfirmTallyImport')?.addEventListener('click', applyPendingTallyImport);
+
     function importSmartJson(parsed, fileName) {
       if (!parsed || typeof parsed !== 'object') {
         setTallyExchangeStatus(`"${fileName}" JSON is empty or not an object/array.`, true);
@@ -13123,7 +13989,7 @@ ${roundOffXml}${invXml}
         return;
       }
 
-      const GSTIN_STRICT_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]$/;
+      const GSTIN_STRICT_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
       const GROUP_SKIP_RE = /^sundry debtors|^consumers\s*\/\s*non dealers$|^on behalf\s*\/\s*through third party payment$|^inr$|^cgst$|^sgst|^igst$|^cess$|^state cess$|^primary$/i;
       const cleanCtrl = (s) => String(s ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/\r?\n/g, ' ').replace(/\s*,\s*/g, ', ').replace(/(?:,\s*){2,}/g, ', ').replace(/\s+/g, ' ').replace(/^,\s*|,\s*$/g, '').trim();
       const isMetaArray = (v) => Array.isArray(v) && v.some(x => x && typeof x === 'object' && x.metadata === true);
@@ -13159,6 +14025,17 @@ ${roundOffXml}${invXml}
         if (d.length === 11 && d.startsWith('0') && /^[6-9]/.test(d.slice(1))) return d.slice(1);
         return '';
       };
+
+      // 1b) Official TallyPrime Master.json format (tallymessage[].metadata.type === "Ledger")
+      const masterReport = parseTallyMasterJson(parsed);
+      if (masterReport && (masterReport.activeItems.length + masterReport.closedItems.length) > 0) {
+        if (session.role !== 'owner') {
+          setTallyExchangeStatus('Only Director can import TallyPrime Sundry Debtors Master.json.', true);
+          return showToast('Only Director can import Tally Sundry Debtors JSON.', 'error');
+        }
+        openTallyImportPreview(masterReport);
+        return;
+      }
 
       // 2) Detect TallyPrime JSON structure (tallymessage / ledger / stockitem / voucher)
       const tallyLedgers = [], tallyStockItems = [], tallyVouchers = [];
@@ -13263,7 +14140,7 @@ ${roundOffXml}${invXml}
               address, pincode, phone, gstin, transporter: '',
               assignedTo: /andhra|telangana|\bap\b|\btl\b/i.test(`${name} ${stateName}`) ? 'Gnyaneshwar' : 'Suresh',
               limit: limit || 100000, due: Math.round(due), aging: 0,
-              pin: String(7001 + state.dealers.length), discountPct: 0
+              pin: generateStrong6Pin(), discountPct: 0
             });
             dAdded++;
           }
@@ -13766,71 +14643,62 @@ ${roundOffXml}${invXml}
       }
     }
 
-    const THEME_STORAGE_KEY = 'vcontrol_theme_v4';
-    const THEME_MOBILE_KEY = 'vcontrol_theme_mobile_v4';
-    const THEME_DESKTOP_KEY = 'vcontrol_theme_desktop_v4';
+    const THEME_STORAGE_KEY = 'vcontrol_theme_v5';
+    const THEME_MOBILE_KEY = 'vcontrol_theme_mobile_v5';
+    const THEME_DESKTOP_KEY = 'vcontrol_theme_desktop_v5';
     const LEGACY_THEME_MAP = {
-      'obsidian-glass': 'aurum-carbon',
-      'dark-obsidian': 'aurum-carbon',
-      'solar-apricot': 'aurum-carbon',
-      'exec-compact': 'cobalt-aurora',
-      'pearl-glass': 'emerald-ivory',
-      'field-sunlight': 'emerald-ivory',
-      'agri-mint': 'emerald-ivory',
-      'ivory-porcelain': 'emerald-ivory'
+      'dark': 'pro-dark',
+      'aurum-carbon': 'pro-dark',
+      'cobalt-aurora': 'pro-dark',
+      'obsidian-glass': 'pro-dark',
+      'dark-obsidian': 'pro-dark',
+      'white': 'pro-white',
+      'light': 'pro-white',
+      'emerald-ivory': 'pro-white',
+      'pearl-glass': 'pro-white',
+      'field-sunlight': 'pro-white',
+      'agri-mint': 'pro-white',
+      'solar-apricot': 'pro-white',
+      'ivory-porcelain': 'pro-white',
+      'exec-compact': 'pro-white',
+      'parchment': 'pro-white'
     };
     const THEME_PACKAGES = [
       {
-        id: 'aurum-carbon',
-        name: 'Aurum Carbon',
-        icon: '🖤',
-        meta: '#06070A',
-        scaleTag: 'L4 Dark Luxury',
-        fontTag: '10px Sharp · Gold',
-        desc: 'Matte woven carbon-black, 24K liquid-gold volumetric bloom & smoked titanium glass bevels.',
-        swatches: ['#06070A', '#16181E', '#F59E0B', '#FDE68A'],
-        previewBg: 'radial-gradient(circle at 18% 0%, rgba(245,158,11,0.45), transparent 62%), repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 6px), #06070A',
-        previewCard: 'linear-gradient(145deg,rgba(24,26,33,0.92),rgba(10,11,15,0.96))',
-        previewBorder: 'rgba(245,158,11,0.45)',
+        id: 'pro-white',
+        name: 'White Luxury Pro',
+        icon: '☀️',
+        meta: '#F8FAFC',
+        scaleTag: 'Daylight Pro UX',
+        fontTag: 'Crisp White · Obsidian',
+        desc: 'Pure architectural white & frosted crystal glass with high-contrast obsidian ink, layered 3D elevation & tactile bevels.',
+        swatches: ['#F8FAFC', '#FFFFFF', '#0B1120', '#B45309'],
+        previewBg: 'radial-gradient(circle at 14% 0%, rgba(217,119,6,0.16), transparent 58%), radial-gradient(circle at 90% 100%, rgba(5,150,105,0.14), transparent 60%), #F8FAFC',
+        previewCard: 'linear-gradient(155deg,rgba(255,255,255,0.98),rgba(241,245,249,0.94))',
+        previewBorder: '#CBD5E1',
+        previewBtn: 'linear-gradient(135deg,#0B1120,#1E293B)',
+        previewBtnInk: '#FFFFFF',
+        previewText: '#0B1120'
+      },
+      {
+        id: 'pro-dark',
+        name: 'Dark Luxury Pro',
+        icon: '🌙',
+        meta: '#070B14',
+        scaleTag: 'Executive Night UX',
+        fontTag: 'Obsidian · 24K Gold',
+        desc: 'Deep forged obsidian & smoked midnight glass with 24K champagne-gold highlights, specular top edges & 3D depth.',
+        swatches: ['#070B14', '#141D30', '#F59E0B', '#10B981'],
+        previewBg: 'radial-gradient(circle at 18% 0%, rgba(245,158,11,0.34), transparent 60%), radial-gradient(circle at 90% 100%, rgba(16,185,129,0.22), transparent 60%), #070B14',
+        previewCard: 'linear-gradient(145deg,rgba(20,29,48,0.92),rgba(10,15,28,0.96))',
+        previewBorder: 'rgba(251,191,36,0.40)',
         previewBtn: 'linear-gradient(135deg,#FBBF24,#D97706)',
-        previewBtnInk: '#090A0D',
-        previewText: '#F5F2EA'
-      },
-      {
-        id: 'cobalt-aurora',
-        name: 'Cobalt Aurora',
-        icon: '💠',
-        meta: '#03081C',
-        scaleTag: 'L4 Spatial Sci-Fi',
-        fontTag: '20px Soft · Cyan',
-        desc: 'Midnight sapphire cosmos with electric cyan & violet aurora glow, crystalline blue glass.',
-        swatches: ['#03081C', '#102656', '#22D3EE', '#818CF8'],
-        previewBg: 'radial-gradient(circle at 15% 15%, rgba(6,182,212,0.58), transparent 56%), radial-gradient(circle at 88% 82%, rgba(129,140,248,0.55), transparent 58%), #03081C',
-        previewCard: 'linear-gradient(145deg,rgba(16,38,86,0.72),rgba(9,20,52,0.82))',
-        previewBorder: 'rgba(34,211,238,0.5)',
-        previewBtn: 'linear-gradient(135deg,#06B6D4,#2563EB)',
-        previewBtnInk: '#FFFFFF',
-        previewText: '#EDF4FF'
-      },
-      {
-        id: 'emerald-ivory',
-        name: 'Emerald Ivory',
-        icon: '🤍',
-        meta: '#EFF5F4',
-        scaleTag: 'L4 Daylight Pro',
-        fontTag: '14px Clean · Emerald',
-        desc: 'Cool gallery alabaster porcelain (zero beige!), mint caustics & imperial emerald ink.',
-        swatches: ['#EFF5F4', '#FFFFFF', '#059669', '#0B1220'],
-        previewBg: 'radial-gradient(circle at 12% 0%, rgba(16,185,129,0.28), transparent 58%), radial-gradient(circle at 90% 100%, rgba(14,165,233,0.22), transparent 60%), #EFF5F4',
-        previewCard: 'linear-gradient(155deg,rgba(255,255,255,0.96),rgba(240,248,246,0.92))',
-        previewBorder: '#9FD3C4',
-        previewBtn: 'linear-gradient(135deg,#059669,#065F46)',
-        previewBtnInk: '#FFFFFF',
-        previewText: '#0B1220'
+        previewBtnInk: '#090D16',
+        previewText: '#F8FAFC'
       }
     ];
-    const THEME_CLASS_LIST = ['theme-aurum-carbon', 'theme-cobalt-aurora', 'theme-emerald-ivory', 'theme-parchment', 'theme-pearl-glass', 'theme-obsidian-glass', 'theme-field-sunlight', 'theme-exec-compact', 'theme-agri-mint', 'theme-solar-apricot', 'theme-ivory-porcelain', 'theme-dark-obsidian'];
-    const DARK_THEME_IDS = ['aurum-carbon', 'cobalt-aurora'];
+    const THEME_CLASS_LIST = ['theme-pro-dark', 'theme-pro-white', 'theme-aurum-carbon', 'theme-cobalt-aurora', 'theme-emerald-ivory', 'theme-parchment', 'theme-pearl-glass', 'theme-obsidian-glass', 'theme-field-sunlight', 'theme-exec-compact', 'theme-agri-mint', 'theme-solar-apricot', 'theme-ivory-porcelain', 'theme-dark-obsidian'];
+    const DARK_THEME_IDS = ['pro-dark'];
     const mobileViewportMq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
     function getCurrentViewportSlot() { return (mobileViewportMq ? mobileViewportMq.matches : window.innerWidth < 768) ? 'mobile' : 'desktop'; }
     function normalizeThemeId(id, fallback) {
@@ -13838,18 +14706,18 @@ ${roundOffXml}${invXml}
       if (id && LEGACY_THEME_MAP[id]) return LEGACY_THEME_MAP[id];
       return fallback;
     }
-    let mobileThemeId = 'emerald-ivory';
-    let desktopThemeId = 'aurum-carbon';
-    let activeThemeId = 'aurum-carbon';
+    let mobileThemeId = 'pro-white';
+    let desktopThemeId = 'pro-dark';
+    let activeThemeId = 'pro-dark';
     let editingThemeSlot = getCurrentViewportSlot();
 
     function applyAppTheme(themeId) {
-      const id = normalizeThemeId(themeId, getCurrentViewportSlot() === 'mobile' ? 'emerald-ivory' : 'aurum-carbon');
+      const id = normalizeThemeId(themeId, getCurrentViewportSlot() === 'mobile' ? 'pro-white' : 'pro-dark');
       activeThemeId = id;
       const pkg = THEME_PACKAGES.find(t => t.id === id) || THEME_PACKAGES[0];
       const root = document.documentElement;
       root.classList.remove(...THEME_CLASS_LIST);
-      root.classList.add('theme-' + id); // standalone — never forces theme-parchment!
+      root.classList.add('theme-' + id);
       const meta = document.getElementById('metaThemeColor');
       if (meta) meta.setAttribute('content', pkg.meta);
       const icon = document.getElementById('themeToggleIcon');
@@ -13870,25 +14738,25 @@ ${roundOffXml}${invXml}
       applyMotionMode(activeMotionMode);
       const liveSlot = getCurrentViewportSlot();
       const targetThemeId = editingThemeSlot === 'mobile' ? mobileThemeId : desktopThemeId;
-      const mPkg = THEME_PACKAGES.find(t => t.id === mobileThemeId) || THEME_PACKAGES[2];
-      const dPkg = THEME_PACKAGES.find(t => t.id === desktopThemeId) || THEME_PACKAGES[0];
+      const mPkg = THEME_PACKAGES.find(t => t.id === mobileThemeId) || THEME_PACKAGES[0];
+      const dPkg = THEME_PACKAGES.find(t => t.id === desktopThemeId) || THEME_PACKAGES[1];
 
       document.querySelectorAll('.btn-theme-slot').forEach(btn => {
         const isActive = btn.dataset.themeSlot === editingThemeSlot;
         btn.className = 'btn-theme-slot px-3 py-1.5 rounded-lg text-xs border transition ' + (isActive ? 'bg-amber-500 text-slate-950 font-bold border-amber-500 shadow-sm' : 'bg-transparent text-slate-300 border-transparent hover:bg-slate-700/60 font-semibold');
       });
       const vpBadge = document.getElementById('themeCurrentViewportBadge');
-      if (vpBadge) vpBadge.textContent = liveSlot === 'mobile' ? 'Live view: Mobile' : 'Live view: Desktop';
+      if (vpBadge) vpBadge.textContent = liveSlot === 'mobile' ? 'Live: Mobile Mode' : 'Live: Desktop Mode';
 
       const sumEl = document.getElementById('themeSlotSummary');
       if (sumEl) {
         sumEl.innerHTML = `
           <div class="px-2.5 py-1.5 rounded-lg border ${editingThemeSlot === 'mobile' ? 'border-amber-500/45 bg-amber-500/10' : 'border-slate-700/70 bg-slate-800/40'} flex items-center justify-between gap-2">
-            <span class="text-slate-400">📱 Mobile:</span>
+            <span class="text-slate-400">📱 Mobile Mode:</span>
             <span class="font-bold text-white truncate">${mPkg.icon} ${esc(mPkg.name)}</span>
           </div>
           <div class="px-2.5 py-1.5 rounded-lg border ${editingThemeSlot === 'desktop' ? 'border-amber-500/45 bg-amber-500/10' : 'border-slate-700/70 bg-slate-800/40'} flex items-center justify-between gap-2">
-            <span class="text-slate-400">🖥️ Desktop:</span>
+            <span class="text-slate-400">🖥️ Desktop Mode:</span>
             <span class="font-bold text-white truncate">${dPkg.icon} ${esc(dPkg.name)}</span>
           </div>
         `;
@@ -13901,23 +14769,22 @@ ${roundOffXml}${invXml}
         const isMob = pkg.id === mobileThemeId;
         const isDesk = pkg.id === desktopThemeId;
         return `
-          <button type="button" data-pick-theme="${pkg.id}" class="btn-pick-theme text-left p-3 rounded-2xl border transition space-y-2.5 ${isSel ? 'border-amber-500 ring-2 ring-amber-500/45 bg-amber-500/10' : 'border-slate-700/80 bg-slate-900/70 hover:border-amber-500/55'}">
-            <!-- Live L4 GPU Theme Mini-Preview -->
+          <button type="button" data-pick-theme="${pkg.id}" class="btn-pick-theme text-left p-3.5 rounded-2xl border transition space-y-2.5 ${isSel ? 'border-amber-500 ring-2 ring-amber-500/45 bg-amber-500/10' : 'border-slate-700/80 bg-slate-900/70 hover:border-amber-500/55'}">
             <div class="w-full h-24 rounded-xl p-2.5 flex flex-col justify-between border" style="background:${pkg.previewBg};border-color:${pkg.previewBorder};">
               <div class="flex items-center justify-between">
-                <span class="text-[9px] font-bold tracking-wider uppercase" style="color:${pkg.previewText};opacity:0.9;">V-CONTROL</span>
+                <span class="text-[9px] font-bold tracking-wider uppercase" style="color:${pkg.previewText};opacity:0.9;">V-CONTROL ELECTRIC</span>
                 <span class="flex gap-1">${pkg.swatches.slice(2).map(hex => `<span class="w-2.5 h-2.5 rounded-full inline-block border border-white/30" style="background:${hex}"></span>`).join('')}</span>
               </div>
-              <div class="rounded-lg px-2 py-1.5 flex items-center justify-between border" style="background:${pkg.previewCard};border-color:${pkg.previewBorder};">
-                <span class="text-[10px] font-bold" style="color:${pkg.previewText};">₹4.8L</span>
-                <span class="px-2 py-0.5 rounded text-[9px] font-bold" style="background:${pkg.previewBtn};color:${pkg.previewBtnInk};">Action</span>
+              <div class="rounded-lg px-2.5 py-1.5 flex items-center justify-between border" style="background:${pkg.previewCard};border-color:${pkg.previewBorder};">
+                <span class="text-[10px] font-bold" style="color:${pkg.previewText};">₹4.8L Due</span>
+                <span class="px-2 py-0.5 rounded text-[9px] font-bold" style="background:${pkg.previewBtn};color:${pkg.previewBtnInk};">Pro Action</span>
               </div>
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-extrabold text-white">${pkg.icon} ${esc(pkg.name)}</span>
               <div class="flex items-center gap-1 shrink-0">
-                ${isMob ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35">📱</span>' : ''}
-                ${isDesk ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">🖥️</span>' : ''}
+                ${isMob ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35">📱 Mobile</span>' : ''}
+                ${isDesk ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">🖥️ Desktop</span>' : ''}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
@@ -13931,10 +14798,10 @@ ${roundOffXml}${invXml}
     }
 
     try {
-      const savedMob = localStorage.getItem(THEME_MOBILE_KEY) || localStorage.getItem('vcontrol_theme_mobile_v3');
-      const savedDesk = localStorage.getItem(THEME_DESKTOP_KEY) || localStorage.getItem('vcontrol_theme_desktop_v3');
-      mobileThemeId = normalizeThemeId(savedMob, 'emerald-ivory');
-      desktopThemeId = normalizeThemeId(savedDesk, 'aurum-carbon');
+      const savedMob = localStorage.getItem(THEME_MOBILE_KEY) || localStorage.getItem('vcontrol_theme_mobile_v4') || localStorage.getItem('vcontrol_theme_mobile_v3');
+      const savedDesk = localStorage.getItem(THEME_DESKTOP_KEY) || localStorage.getItem('vcontrol_theme_desktop_v4') || localStorage.getItem('vcontrol_theme_desktop_v3');
+      mobileThemeId = normalizeThemeId(savedMob, 'pro-white');
+      desktopThemeId = normalizeThemeId(savedDesk, 'pro-dark');
       applyActiveViewportTheme();
     } catch (e) {
       applyActiveViewportTheme();
@@ -13982,7 +14849,7 @@ ${roundOffXml}${invXml}
       }
       const pickBtn = e.target.closest('.btn-pick-theme');
       if (!pickBtn) return;
-      const chosen = normalizeThemeId(pickBtn.dataset.pickTheme, 'emerald-ivory');
+      const chosen = normalizeThemeId(pickBtn.dataset.pickTheme, 'pro-white');
       if (editingThemeSlot === 'mobile') {
         mobileThemeId = chosen;
         try { localStorage.setItem(THEME_MOBILE_KEY, chosen); } catch (er) {}
@@ -13995,7 +14862,7 @@ ${roundOffXml}${invXml}
       renderThemePickerModal();
       if (typeof session !== 'undefined' && session && currentTab === 'dashboard' && session.role === 'owner') renderCharts();
       const pkg = THEME_PACKAGES.find(t => t.id === chosen);
-      const slotLabel = editingThemeSlot === 'mobile' ? 'Mobile' : 'Desktop';
+      const slotLabel = editingThemeSlot === 'mobile' ? 'Mobile Mode' : 'Desktop Mode';
       const isLive = editingThemeSlot === getCurrentViewportSlot();
       showToast(isLive ? `${slotLabel} switched to ${pkg ? pkg.name : chosen}!` : `Saved ${pkg ? pkg.name : chosen} for ${slotLabel}.`);
     });
