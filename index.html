@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.98" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.98" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3.0" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=3.0" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -1502,7 +1502,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.98</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v3.0</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1581,7 +1581,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.98</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v3.0</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -2390,7 +2390,7 @@
           <div id="tallyExchangeStatus" class="hidden p-2.5 rounded-lg bg-slate-900/80 border border-emerald-500/30 text-[11px] text-emerald-200 leading-snug"></div>
 
           <button id="btnExportTallyFullXml" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition">
-            <i data-lucide="file-code" class="w-4 h-4"></i> Full TallyPrime 7.x Exchange (All Ledgers + Stock + Orders + Sales)
+            <i data-lucide="file-code" class="w-4 h-4"></i> Full TallyPrime Exchange (Dealers + Stock + Orders + Sales — No Bank/Payroll)
           </button>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -2406,12 +2406,7 @@
             <button id="btnExportTallyOrdersXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 border border-sky-500/40">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> Sales Orders (XML)
             </button>
-            <button id="btnExportTallyEmployeesXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Employees (XML)
-            </button>
-            <button id="btnExportTallyBankCoreXml" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-emerald-500/35">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Bank &amp; Core (XML)
-            </button>
+
             <button id="btnExportOrdersTallyCsv" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-sky-500/40">
               <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i> Orders (CSV)
             </button>
@@ -2845,6 +2840,7 @@
     let greetActiveTplId = 'tpl1';
     let greetExtraNumbersRaw = '';
     let dealerFilterMode = 'all';
+    let dealerDivisionFilter = 'all';
     let dealerSearchQ = '';
     let invFilterMode = 'all';
     let invSearchQ = '';
@@ -3204,6 +3200,7 @@
       ],
       owner: [
         { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'layout-dashboard' },
+        { id: 'tallySync', label: 'Tally Sync', short: 'Tally', icon: 'file-spreadsheet' },
         { id: 'planner', label: 'Planner', short: 'Planner', icon: 'calendar-days' },
         { id: 'orders', label: 'Orders', short: 'Orders', icon: 'truck' },
         { id: 'dealers', label: 'Dealers', short: 'Dealers', icon: 'users' },
@@ -3217,6 +3214,7 @@
         { id: 'growth', label: 'Offers, Service & PINs', short: 'Offers/PINs', icon: 'sparkles' }
       ],
       accounts: [
+        { id: 'tallySync', label: 'Tally Sync', short: 'Tally', icon: 'file-spreadsheet' },
         { id: 'planner', label: 'Planner', short: 'Planner', icon: 'calendar-days' },
         { id: 'dealers', label: 'All Dealers & Dues', short: 'Dealers', icon: 'users' },
         { id: 'orders', label: 'Orders & LR', short: 'Orders/LR', icon: 'truck' },
@@ -3264,6 +3262,7 @@
       if (!Array.isArray(parsed.plannerReminders)) parsed.plannerReminders = [];
       if (!Array.isArray(parsed.tadaClaims)) parsed.tadaClaims = [];
       if (!Array.isArray(parsed.tadaBypassPins)) parsed.tadaBypassPins = [];
+      if (!parsed.tallySyncMeta || typeof parsed.tallySyncMeta !== 'object') parsed.tallySyncMeta = { lastMasterSync: '', lastDuesSync: '', lastStockSync: '', lastSourceLabel: '', lastSummary: '' };
       if (!parsed.settings || typeof parsed.settings !== 'object') {
         parsed.settings = def.settings || {};
       } else {
@@ -4066,6 +4065,7 @@
 
       const main = document.getElementById('appMain');
       if (currentTab === 'dashboard' && session.role === 'owner') main.innerHTML = viewOwnerDashboard();
+      else if (currentTab === 'tallySync' && (session.role === 'owner' || session.role === 'accounts')) main.innerHTML = viewTallySyncCenter();
       else if (currentTab === 'orders') main.innerHTML = viewOrders();
       else if (currentTab === 'dealers') main.innerHTML = viewDealers();
       else if (currentTab === 'marketHub' && (session.role === 'owner' || session.role === 'sales')) main.innerHTML = viewMarketExpansionHub();
@@ -4092,6 +4092,334 @@
 
       if (typeof lucide !== 'undefined') lucide.createIcons();
       if (currentTab === 'dashboard' && session.role === 'owner') renderCharts();
+    }
+
+
+    // ==================== v3.0 TALLY-NATIVE SYNC CENTER & HYGIENE RADAR ====================
+    function computeTallyHygieneAudit() {
+      const dealers = state.dealers || [];
+      const gstStateMismatch = [];
+      const closedWithLimitOrDue = [];
+      const missingMobile = [];
+      const placeholderEmails = [];
+      const gstMap = new Map();
+      const mobMap = new Map();
+
+      dealers.forEach(d => {
+        if (!d || !d.name) return;
+        const status = getDealerStatus(d);
+        const isClosed = status === 'passive' || isClosedTallyTag(d.name) || isClosedTallyTag(d.tallyGroup || '');
+        const g = String(d.gstin || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+        const ph = normPhone10(d.phone);
+        const em = String(d.email || '').trim().toLowerCase();
+
+        // 1. GST State mismatch
+        if (g.length === 15) {
+          const gState = GST_STATE_MAP[g.slice(0, 2)] || '';
+          const dState = String(d.state || '').trim();
+          if (gState && dState && gState.toLowerCase() !== dState.toLowerCase()) {
+            gstStateMismatch.push({ id: d.id, name: d.name, gstin: g, expectedState: gState, currentState: dState });
+          }
+          if (!isClosed) {
+            if (!gstMap.has(g)) gstMap.set(g, []);
+            gstMap.get(g).push(d);
+          }
+        }
+
+        // 2. Closed/Passive ledgers carrying credit limit or balance due
+        if (isClosed && (Number(d.limit) > 0 || Number(d.due) > 0)) {
+          closedWithLimitOrDue.push({ id: d.id, name: d.name, limit: Number(d.limit) || 0, due: Number(d.due) || 0 });
+        }
+
+        // 3. Active dealers missing 10-digit mobile / duplicate active mobiles
+        if (!isClosed) {
+          if (ph.length !== 10) {
+            missingMobile.push({ id: d.id, name: d.name, group: d.tallyGroup || d.assignedTo || '—' });
+          } else {
+            if (!mobMap.has(ph)) mobMap.set(ph, []);
+            mobMap.get(ph).push(d);
+          }
+        }
+
+        // 4. Placeholder company emails
+        if (em && (em === 'vcontrol.info@gmail.com' || em.includes('vcontrol.info@'))) {
+          placeholderEmails.push({ id: d.id, name: d.name, email: d.email });
+        }
+      });
+
+      const dupGstins = [];
+      gstMap.forEach((arr, gstin) => {
+        if (arr.length > 1) dupGstins.push({ gstin, dealers: arr.map(x => ({ id: x.id, name: x.name })) });
+      });
+
+      const dupMobiles = [];
+      mobMap.forEach((arr, phone) => {
+        if (arr.length > 1) dupMobiles.push({ phone, dealers: arr.map(x => ({ id: x.id, name: x.name })) });
+      });
+
+      const safeAutoFixCount = gstStateMismatch.length + closedWithLimitOrDue.filter(x => x.limit > 0).length + placeholderEmails.length;
+      const totalIssues = gstStateMismatch.length + closedWithLimitOrDue.length + dupGstins.length + dupMobiles.length + missingMobile.length + placeholderEmails.length;
+
+      return {
+        gstStateMismatch,
+        closedWithLimitOrDue,
+        dupGstins,
+        dupMobiles,
+        missingMobile,
+        placeholderEmails,
+        safeAutoFixCount,
+        totalIssues
+      };
+    }
+
+    function autoCleanSafeTallyHygiene() {
+      if (session.role !== 'owner') return showToast('Only Director can run Tally Hygiene Auto-Clean.', 'error');
+      let fixedState = 0, clearedLimit = 0, clearedEmail = 0;
+      (state.dealers || []).forEach(d => {
+        if (!d) return;
+        const status = getDealerStatus(d);
+        const isClosed = status === 'passive' || isClosedTallyTag(d.name) || isClosedTallyTag(d.tallyGroup || '');
+        const g = String(d.gstin || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+        if (g.length === 15) {
+          const gState = GST_STATE_MAP[g.slice(0, 2)] || '';
+          if (gState && String(d.state || '').trim().toLowerCase() !== gState.toLowerCase()) {
+            d.state = gState;
+            fixedState++;
+          }
+        }
+        if (isClosed && Number(d.limit) > 0) {
+          d.limit = 0;
+          clearedLimit++;
+        }
+        const em = String(d.email || '').trim().toLowerCase();
+        if (em && (em === 'vcontrol.info@gmail.com' || em.includes('vcontrol.info@'))) {
+          d.email = '';
+          clearedEmail++;
+        }
+      });
+      const totalFixed = fixedState + clearedLimit + clearedEmail;
+      if (totalFixed === 0) return showToast('No safe auto-fix items left — remaining items need manual review.');
+      saveState();
+      renderNavAndMain();
+      showToast(`Hygiene Auto-Clean: ${fixedState} GST State fixed · ${clearedLimit} Closed limits cleared · ${clearedEmail} placeholder emails removed.`);
+    }
+
+    function recordTallySyncStamp(kind, sourceLabel, summaryText) {
+      if (!state.tallySyncMeta || typeof state.tallySyncMeta !== 'object') {
+        state.tallySyncMeta = { lastMasterSync: '', lastDuesSync: '', lastStockSync: '', lastSourceLabel: '', lastSummary: '' };
+      }
+      const nowStr = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+      if (kind === 'master' || kind === 'all') state.tallySyncMeta.lastMasterSync = nowStr;
+      if (kind === 'dues' || kind === 'all') state.tallySyncMeta.lastDuesSync = nowStr;
+      if (kind === 'stock' || kind === 'all') state.tallySyncMeta.lastStockSync = nowStr;
+      if (sourceLabel) state.tallySyncMeta.lastSourceLabel = sourceLabel;
+      if (summaryText) state.tallySyncMeta.lastSummary = summaryText;
+    }
+
+    function viewTallySyncCenter() {
+      const isOwner = session.role === 'owner';
+      const meta = state.tallySyncMeta || {};
+      const dealers = state.dealers || [];
+      const activeDealers = dealers.filter(d => getDealerStatus(d) === 'active');
+      const passiveDealers = dealers.filter(d => getDealerStatus(d) === 'passive');
+      const totalDue = dealers.reduce((s, d) => s + (Number(d.due) || 0), 0);
+      const overdueDue = dealers.filter(d => Number(d.aging) > 30 && Number(d.due) > 0).reduce((s, d) => s + (Number(d.due) || 0), 0);
+      const inv = state.inventory || [];
+      const stkGroups = [...new Set(inv.map(i => i.category).filter(Boolean))];
+      const stkUnits = [...new Set(inv.map(i => i.unit || "No's").filter(Boolean))];
+
+      // Division-wise receivables breakdown (native Tally Sundry Debtor Sub-Groups)
+      const divMap = new Map();
+      dealers.forEach(d => {
+        const div = String(d.tallyGroup || '').trim() || 'Sundry Debtors (General)';
+        if (!divMap.has(div)) divMap.set(div, { name: div, count: 0, active: 0, due: 0, overdue: 0 });
+        const row = divMap.get(div);
+        row.count++;
+        if (getDealerStatus(d) === 'active') row.active++;
+        const due = Number(d.due) || 0;
+        row.due += due;
+        if (Number(d.aging) > 30 && due > 0) row.overdue += due;
+      });
+      const divisions = Array.from(divMap.values()).sort((a, b) => b.due - a.due || b.count - a.count);
+
+      const hyg = computeTallyHygieneAudit();
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i> TallyPrime Native Sync Center <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">v3.0</span>
+            </h2>
+            <p class="text-xs text-slate-400">Attach TallyPrime PDFs, Master.xml, or Group Summary files — strictly Dealers, Outstandings, Orders &amp; Stock (Bank &amp; Payroll stay in TallyPrime).</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 border border-emerald-500/30 text-emerald-300 self-start sm:self-auto">
+            Bank &amp; Payroll: Tally-Only 🔒
+          </span>
+        </div>
+
+        <!-- Primary 1-Tap Drop Zone + Live Sync Telemetry -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-5 lg:col-span-2 border border-emerald-500/35 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">Attach TallyPrime Report or Master File</h3>
+                <p class="text-[11px] text-slate-400">Auto-detects <strong>PDF</strong> (Group Summary, Bills Receivable, Stock Summary), <strong>Master.xml</strong>, <strong>GrpSum.xml / .json</strong>, and <strong>Excel (.xls/.xlsx)</strong>.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Preview Before Apply</span>
+            </div>
+
+            <label class="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-dashed border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/15 cursor-pointer transition text-center">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300">
+                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-extrabold text-white">Tap to Attach Tally PDF / Master.xml / Group Summary</p>
+              <p class="text-[11px] text-slate-300">Works on Phone, Tablet &amp; PC · Press <strong class="text-amber-300">Alt+F5 (Detailed)</strong> in Tally before exporting</p>
+              <input id="tallyCenterFileInput" type="file" class="hidden" />
+            </label>
+
+            <div id="tallyCenterStatus" class="${meta.lastSummary ? '' : 'hidden'} p-3 rounded-xl bg-slate-900/85 border border-emerald-500/30 text-xs text-emerald-200 leading-snug">
+              ${meta.lastSummary ? esc(meta.lastSummary) : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 space-y-0.5">
+                <p class="font-bold text-amber-300">1. Monthly Masters</p>
+                <p class="text-slate-400">Tally → Alt+E → Masters → <strong>Master.xml</strong> (308 Ledgers, 206 SKUs)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 space-y-0.5">
+                <p class="font-bold text-emerald-300">2. Daily Live Dues</p>
+                <p class="text-slate-400">Group Summary → Sundry Debtors → Alt+F5 → <strong>PDF / XML / JSON</strong></p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 space-y-0.5">
+                <p class="font-bold text-sky-300">3. Bill Aging / Stock</p>
+                <p class="text-slate-400">Bills Receivable or Stock Summary → Alt+F5 → <strong>PDF / XML</strong></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-sky-400"></i> Live Sync Telemetry</h3>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-slate-400">Last Dues Sync</span>
+                <strong class="text-emerald-300 text-right">${esc(meta.lastDuesSync || 'Not synced yet')}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-slate-400">Last Master Sync</span>
+                <strong class="text-sky-300 text-right">${esc(meta.lastMasterSync || 'Not synced yet')}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-slate-400">Last Stock Sync</span>
+                <strong class="text-amber-300 text-right">${esc(meta.lastStockSync || 'Not synced yet')}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                <div class="flex items-center justify-between"><span class="text-slate-400">Dealers (Active / Passive)</span><strong class="text-white">${activeDealers.length} / ${passiveDealers.length}</strong></div>
+                <div class="flex items-center justify-between"><span class="text-slate-400">Live Dr Receivables</span><strong class="text-amber-400">${formatINR(totalDue)}</strong></div>
+                <div class="flex items-center justify-between"><span class="text-slate-400">Overdue &gt;30d</span><strong class="text-rose-400">${formatINR(overdueDue)}</strong></div>
+                <div class="flex items-center justify-between"><span class="text-slate-400">Stock SKUs · Groups</span><strong class="text-emerald-300">${inv.length} · ${stkGroups.length}</strong></div>
+                <div class="flex items-center justify-between"><span class="text-slate-400">Units (UoM)</span><strong class="text-slate-300">${esc(stkUnits.slice(0, 5).join(', '))}</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tally Sundry Debtor Divisions + Hygiene Radar -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-sky-400"></i> Tally Sundry Debtor Divisions (${divisions.length})</h3>
+                <p class="text-[11px] text-slate-400">Tap any division to open its filtered Dealers Ledger</p>
+              </div>
+            </div>
+            <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              ${divisions.map(div => `
+                <button type="button" data-open-division="${esc(div.name)}" class="btn-open-division w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/40 transition flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-white truncate">${esc(div.name)}</p>
+                    <p class="text-[11px] text-slate-400">${div.count} ledgers (${div.active} active)${div.overdue > 0 ? ` · <span class="text-rose-400 font-semibold">&gt;30d: ${formatINR(div.overdue)}</span>` : ''}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-sm font-extrabold ${div.due > 0 ? 'text-amber-400' : 'text-slate-400'}">${formatINR(div.due)}</p>
+                    <span class="text-[10px] text-sky-300 font-semibold">View →</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3 border ${hyg.totalIssues > 0 ? 'border-amber-500/35' : 'border-emerald-500/35'}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 ${hyg.totalIssues > 0 ? 'text-amber-400' : 'text-emerald-400'}"></i> Live Tally Hygiene Radar</h3>
+                <p class="text-[11px] text-slate-400">${hyg.totalIssues > 0 ? `${hyg.totalIssues} data-hygiene item(s) detected across your Tally ledgers` : 'All Tally dealer ledgers are clean!'}</p>
+              </div>
+              ${isOwner && hyg.safeAutoFixCount > 0 ? `
+                <button type="button" id="btnAutoCleanHygiene" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                  Auto-Clean Safe (${hyg.safeAutoFixCount})
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border ${hyg.gstStateMismatch.length ? 'border-rose-500/40' : 'border-slate-800'}">
+                <p class="text-[10px] text-slate-400">GST State Mismatch</p>
+                <p class="text-lg font-extrabold ${hyg.gstStateMismatch.length ? 'text-rose-400' : 'text-emerald-400'}">${hyg.gstStateMismatch.length}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border ${hyg.closedWithLimitOrDue.length ? 'border-amber-500/40' : 'border-slate-800'}">
+                <p class="text-[10px] text-slate-400">Closed Limit / Due</p>
+                <p class="text-lg font-extrabold ${hyg.closedWithLimitOrDue.length ? 'text-amber-400' : 'text-emerald-400'}">${hyg.closedWithLimitOrDue.length}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border ${hyg.dupGstins.length ? 'border-rose-500/40' : 'border-slate-800'}">
+                <p class="text-[10px] text-slate-400">Duplicate GSTINs</p>
+                <p class="text-lg font-extrabold ${hyg.dupGstins.length ? 'text-rose-400' : 'text-emerald-400'}">${hyg.dupGstins.length}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border ${hyg.dupMobiles.length ? 'border-amber-500/40' : 'border-slate-800'}">
+                <p class="text-[10px] text-slate-400">Shared Mobiles</p>
+                <p class="text-lg font-extrabold ${hyg.dupMobiles.length ? 'text-amber-400' : 'text-emerald-400'}">${hyg.dupMobiles.length}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border ${hyg.missingMobile.length ? 'border-sky-500/40' : 'border-slate-800'}">
+                <p class="text-[10px] text-slate-400">Missing Mobile</p>
+                <p class="text-lg font-extrabold ${hyg.missingMobile.length ? 'text-sky-400' : 'text-emerald-400'}">${hyg.missingMobile.length}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border ${hyg.placeholderEmails.length ? 'border-amber-500/40' : 'border-slate-800'}">
+                <p class="text-[10px] text-slate-400">Placeholder Emails</p>
+                <p class="text-lg font-extrabold ${hyg.placeholderEmails.length ? 'text-amber-400' : 'text-emerald-400'}">${hyg.placeholderEmails.length}</p>
+              </div>
+            </div>
+
+            ${hyg.totalIssues > 0 ? `
+              <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-[11px]">
+                ${hyg.gstStateMismatch.map(x => `<div class="p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-2"><span class="text-rose-200 truncate"><strong>GST State:</strong> ${esc(x.name)} (${esc(x.currentState)} → ${esc(x.expectedState)})</span>${isOwner ? `<button type="button" data-edit-dealer="${esc(x.id)}" class="btn-edit-dealer text-sky-300 font-bold shrink-0">Edit</button>` : ''}</div>`).join('')}
+                ${hyg.closedWithLimitOrDue.map(x => `<div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2"><span class="text-amber-200 truncate"><strong>Closed:</strong> ${esc(x.name)} · Limit ${formatINR(x.limit)} · Due ${formatINR(x.due)}</span>${isOwner ? `<button type="button" data-edit-dealer="${esc(x.id)}" class="btn-edit-dealer text-sky-300 font-bold shrink-0">Edit</button>` : ''}</div>`).join('')}
+                ${hyg.dupGstins.map(x => `<div class="p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-200"><strong>Dup GSTIN ${esc(x.gstin)}:</strong> ${x.dealers.map(d => esc(d.name)).join(' · ')}</div>`).join('')}
+                ${hyg.dupMobiles.map(x => `<div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200"><strong>Shared Mobile ${esc(x.phone)}:</strong> ${x.dealers.map(d => esc(d.name)).join(' · ')}</div>`).join('')}
+                ${hyg.missingMobile.slice(0, 6).map(x => `<div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2"><span class="text-slate-300 truncate"><strong>No Mobile:</strong> ${esc(x.name)}</span>${isOwner ? `<button type="button" data-edit-dealer="${esc(x.id)}" class="btn-edit-dealer text-sky-300 font-bold shrink-0">Add</button>` : ''}</div>`).join('')}
+              </div>
+            ` : '<p class="text-xs text-emerald-400 font-semibold py-3 text-center">Zero Tally hygiene warnings — your ledgers are clean and ready.</p>'}
+          </div>
+        </div>
+
+        <!-- 1-Click Export Back to TallyPrime (Strictly Dealers, Stock, Orders & Sales — No Bank/Payroll) -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">Export Back to TallyPrime XML</h3>
+              <p class="text-[11px] text-slate-400">In TallyPrime: <strong>Gateway of Tally → Alt+O (Import) → Masters / Transactions</strong> → pick the downloaded XML.</p>
+            </div>
+            <button type="button" data-proxy-click="btnExportTallyFullXml" class="btn-proxy-click px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+              Full Exchange XML (Dealers + Stock + Orders)
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            <button type="button" data-proxy-click="btnExportTallyDealersXml" class="btn-proxy-click px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-emerald-500/35">Dealers (XML)</button>
+            <button type="button" data-proxy-click="btnExportTallyStockXml" class="btn-proxy-click px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-emerald-500/35">Stock SKUs (XML)</button>
+            <button type="button" data-proxy-click="btnExportTallyOrdersXml" class="btn-proxy-click px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 border border-sky-500/35">Sales Orders (XML)</button>
+            <button type="button" data-proxy-click="btnExportTallyVouchersXml" class="btn-proxy-click px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 border border-sky-500/35">Sales Vouchers (XML)</button>
+            <button type="button" data-proxy-click="btnExportJson" class="btn-proxy-click px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 border border-amber-500/35">Full JSON Backup</button>
+          </div>
+        </div>
+      `;
     }
 
     // ==================== OWNER DASHBOARD ====================
@@ -4393,14 +4721,18 @@
       const zeroDueCount = baseDealers.filter(d => Number(d.due || 0) <= 0).length;
       const nonActiveCount = baseDealers.filter(d => getDealerStatus(d) !== 'active').length;
 
+      const tallyDivisions = [...new Set(baseDealers.map(d => String(d.tallyGroup || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      if (dealerDivisionFilter !== 'all' && !tallyDivisions.includes(dealerDivisionFilter)) dealerDivisionFilter = 'all';
+
       const dq = dealerSearchQ.trim().toLowerCase();
       const visibleDealers = baseDealers.filter(d => {
+        if (dealerDivisionFilter !== 'all' && String(d.tallyGroup || '').trim() !== dealerDivisionFilter) return false;
         if (dealerFilterMode === 'overdue' && !(Number(d.aging) > 30 && Number(d.due) > 0)) return false;
         if (dealerFilterMode === 'highCredit' && !(Number(d.limit) > 0 && (Number(d.due) / Number(d.limit)) >= 0.8)) return false;
         if (dealerFilterMode === 'zeroDue' && Number(d.due || 0) > 0) return false;
         if (dealerFilterMode === 'prospects' && getDealerStatus(d) === 'active') return false;
         if (dq) {
-          const hay = `${d.name || ''} ${d.city || ''} ${d.district || ''} ${d.taluk || ''} ${d.phone || ''} ${d.assignedTo || 'unassigned'} ${d.gstin || ''}`.toLowerCase();
+          const hay = `${d.name || ''} ${d.city || ''} ${d.district || ''} ${d.taluk || ''} ${d.tallyGroup || ''} ${d.phone || ''} ${d.assignedTo || 'unassigned'} ${d.gstin || ''}`.toLowerCase();
           if (!hay.includes(dq)) return false;
         }
         return true;
@@ -4440,9 +4772,15 @@
             <button type="button" data-dealer-filter="zeroDue" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'zeroDue')}">Zero Due (${zeroDueCount})</button>
             <button type="button" data-dealer-filter="prospects" class="btn-dealer-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(dealerFilterMode === 'prospects')}">Prospect / Passive (${nonActiveCount})</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            ${tallyDivisions.length > 0 ? `
+              <select id="dealerDivisionSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-sky-500/35 text-xs text-sky-300 font-semibold max-w-[220px]">
+                <option value="all" ${dealerDivisionFilter === 'all' ? 'selected' : ''}>All Tally Divisions (${tallyDivisions.length})</option>
+                ${tallyDivisions.map(div => `<option value="${esc(div)}" ${dealerDivisionFilter === div ? 'selected' : ''}>${esc(div)}</option>`).join('')}
+              </select>
+            ` : ''}
             <span class="text-xs text-slate-400">Filtered Due: <strong class="text-amber-400">${formatINR(filteredDue)}</strong></span>
-            <input id="dealerSearchInput" type="text" value="${esc(dealerSearchQ)}" placeholder="Search dealer, city, exec, phone..." class="w-full sm:w-60 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <input id="dealerSearchInput" type="text" value="${esc(dealerSearchQ)}" placeholder="Search dealer, division, city, phone..." class="w-full sm:w-56 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
           </div>
         </div>
 
@@ -4995,14 +5333,19 @@
           ${isOwner ? '<button type="button" class="btn-open-sku inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="plus" class="w-4 h-4"></i> Add SKU</button>' : ''}
         </div>
 
-        <!-- Stock Search & Category Filter Bar (v2.62) -->
+        <!-- Stock Search & Tally Stock Group Filter Bar (v3.0) -->
         <div class="glass-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-inv-filter="all" class="btn-inv-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(invFilterMode === 'all')}">All SKUs (${state.inventory.length})</button>
             <button type="button" data-inv-filter="low" class="btn-inv-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(invFilterMode === 'low')}">Low Stock (${lowCount})</button>
-            ${cats.map(c => `<button type="button" data-inv-filter="${esc(c)}" class="btn-inv-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(invFilterMode === c)}">${esc(c)}</button>`).join('')}
+            ${cats.length <= 6
+              ? cats.map(c => `<button type="button" data-inv-filter="${esc(c)}" class="btn-inv-filter px-3 py-1.5 rounded-full text-xs border ${pillCls(invFilterMode === c)}">${esc(c)}</button>`).join('')
+              : `<select id="invCategorySelect" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-sky-500/35 text-xs text-sky-300 font-semibold max-w-[240px]">
+                  <option value="all" ${(invFilterMode === 'all' || invFilterMode === 'low') ? 'selected' : ''}>All Tally Stock Groups (${cats.length})</option>
+                  ${cats.sort((a, b) => a.localeCompare(b)).map(c => `<option value="${esc(c)}" ${invFilterMode === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                </select>`}
           </div>
-          <input id="invSearchInput" type="text" value="${esc(invSearchQ)}" placeholder="Search SKU code or product..." class="w-full sm:w-60 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          <input id="invSearchInput" type="text" value="${esc(invSearchQ)}" placeholder="Search SKU code, HSN, or product..." class="w-full sm:w-60 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
         </div>
 
         <!-- Mobile Card List -->
@@ -10508,6 +10851,20 @@
       }
       const dFilterBtn = e.target.closest('.btn-dealer-filter');
       if (dFilterBtn) { dealerFilterMode = dFilterBtn.dataset.dealerFilter || 'all'; renderNavAndMain(); return; }
+      if (e.target.closest('#btnAutoCleanHygiene')) { autoCleanSafeTallyHygiene(); return; }
+      const divBtn = e.target.closest('.btn-open-division');
+      if (divBtn) {
+        dealerDivisionFilter = divBtn.dataset.openDivision || 'all';
+        dealerFilterMode = 'all';
+        setTab('dealers');
+        return;
+      }
+      const proxyBtn = e.target.closest('.btn-proxy-click');
+      if (proxyBtn) {
+        const targetEl = document.getElementById(proxyBtn.dataset.proxyClick);
+        if (targetEl) targetEl.click();
+        return;
+      }
       const iFilterBtn = e.target.closest('.btn-inv-filter');
       if (iFilterBtn) { invFilterMode = iFilterBtn.dataset.invFilter || 'all'; renderNavAndMain(); return; }
       const oFilterBtn = e.target.closest('.btn-order-filter');
@@ -12932,11 +13289,13 @@ ${roundOffXml}${invXml}
     }
 
     function setTallyExchangeStatus(msg, isErr) {
-      const el = document.getElementById('tallyExchangeStatus');
-      if (!el) return;
-      el.classList.remove('hidden');
-      el.className = 'p-2.5 rounded-lg border text-[11px] leading-snug ' + (isErr ? 'bg-rose-500/15 border-rose-500/35 text-rose-200' : 'bg-slate-900/80 border-emerald-500/30 text-emerald-200');
-      el.textContent = msg;
+      ['tallyExchangeStatus', 'tallyCenterStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.className = 'p-2.5 rounded-lg border text-[11px] leading-snug ' + (isErr ? 'bg-rose-500/15 border-rose-500/35 text-rose-200' : 'bg-slate-900/80 border-emerald-500/30 text-emerald-200');
+        el.textContent = msg;
+      });
     }
 
     document.getElementById('btnExportTallyBankCoreXml')?.addEventListener('click', () => {
@@ -12995,8 +13354,6 @@ ${roundOffXml}${invXml}
       // Strict dependency order so TallyPrime 7.x imports every master & voucher with zero missing-ledger errors!
       const combined = [
         buildTallyCoreLedgersXml(),
-        buildTallyBankLedgersXml(),
-        buildTallyEmployeeLedgersXml(),
         buildTallyStockItemsXml(),
         buildTallyDealerLedgersXml(),
         pending.length ? buildTallySalesOrdersXml(pending) : '',
@@ -13493,31 +13850,8 @@ ${roundOffXml}${invXml}
         const rawParent = tagText(el, 'PARENT').trim();
         const parent = rawParent.toLowerCase();
 
-        if (parent.includes('bank account')) {
-          const accNo = tagText(el, 'ACCOUNTNUMBER');
-          const ifsc = tagText(el, 'IFSCODE').toUpperCase();
-          const bName = tagText(el, 'BANKINGCONFIGBANK') || tagText(el, 'BANKNAME') || name;
-          if (!state.settings) state.settings = {};
-          if (accNo || ifsc) {
-            if (accNo) state.settings.bankAccNo = accNo;
-            if (ifsc) state.settings.bankIfsc = ifsc;
-            if (bName) state.settings.bankInfo = bName;
-            bUpdated++;
-          }
-          return;
-        }
-
-        if (parent.includes('employee') || /^emp\s*-\s*/i.test(name)) {
-          const empName = name.replace(/^emp\s*-\s*/i, '').trim();
-          const eUser = (state.teamUsers || []).find(u => String(u.name || '').toLowerCase() === empName.toLowerCase());
-          if (eUser) {
-            const cList = getByTag(el, 'CONTACTDETAILS.LIST');
-            const ePhone = normPhone10(tagText(el, 'LEDGERMOBILE') || (cList[0] ? tagText(cList[0], 'PHONENUMBER') : ''));
-            const eEmail = tagText(el, 'EMAIL');
-            if (ePhone) eUser.phone = ePhone;
-            if (eEmail) eUser.email = eEmail;
-            eUpdated++;
-          }
+        // v3.0 Strict Boundary: Bank Accounts, OD A/cs, Cash & Payroll/Employee ledgers stay strictly inside TallyPrime
+        if (parent.includes('bank') || parent.includes('cash-in-hand') || parent.includes('payroll') || parent.includes('salary') || parent.includes('employee') || /^emp\s*-\s*/i.test(name)) {
           return;
         }
 
@@ -13930,12 +14264,11 @@ ${roundOffXml}${invXml}
 
       const total = dAdded + dUpdated + sAdded + sUpdated + vAdded + bUpdated + eUpdated;
       if (total > 0) {
+        const summary = `TallyPrime XML Sync (${fileName}): Dealers (+${dAdded} new, ${dUpdated} upd) · Stock (+${sAdded} new, ${sUpdated} upd) · Orders/Sales (+${vAdded} new).`;
+        if (dAdded + dUpdated > 0) recordTallySyncStamp('master', fileName, summary);
+        if (sAdded + sUpdated > 0) recordTallySyncStamp('stock', fileName, summary);
         saveState();
         renderNavAndMain();
-        const extra = [];
-        if (bUpdated > 0) extra.push(`Bank (${bUpdated} upd)`);
-        if (eUpdated > 0) extra.push(`Employees (${eUpdated} upd)`);
-        const summary = `TallyPrime XML Sync: Dealers (+${dAdded} new, ${dUpdated} upd) · Stock (+${sAdded} new, ${sUpdated} upd) · Orders/Sales (+${vAdded} new)${extra.length ? ' · ' + extra.join(' · ') : ''}.`;
         setTallyExchangeStatus(summary);
         showToast(summary);
       } else {
@@ -14311,11 +14644,14 @@ ${roundOffXml}${invXml}
       });
 
       const dupWarnCnt = (pendingTallyImport.duplicateActiveMobiles || []).length;
+      const srcLbl = pendingTallyImport.sourceLabel || 'Tally Import';
+      const syncKind = syncBalances && pendingTallyImport.hasClosingBalCount > 0 ? 'dues' : 'master';
       pendingTallyImport = null;
+      const summaryMsg = `Tally Sync Complete (${srcLbl}): ${merged} merged, ${addedActive} new active, ${addedPassive} passive${dupWarnCnt ? ` (${dupWarnCnt} shared active mobile warning${dupWarnCnt > 1 ? 's' : ''})` : ''}!`;
+      recordTallySyncStamp(syncKind, srcLbl, summaryMsg);
       saveState();
       closeModal('tallyImportModal');
       renderNavAndMain();
-      const summaryMsg = `Tally Sync Complete: ${merged} merged, ${addedActive} new active, ${addedPassive} passive${dupWarnCnt ? ` (${dupWarnCnt} shared active mobile warning${dupWarnCnt > 1 ? 's' : ''})` : ''}!`;
       setTallyExchangeStatus(summaryMsg);
       showToast(summaryMsg);
     }
@@ -15508,6 +15844,35 @@ ${roundOffXml}${invXml}
       setTallyExchangeStatus(`Could not match records in "${fileName}"${sheetDiag.length ? ' (' + sheetDiag.join(', ') + ')' : ''}. Try exporting as .xlsx, .csv, or TallyPrime Masters XML.`, true);
       showToast('Excel read — see status box.', 'error');
     }
+
+    function handleUnifiedTallyFileSelection(f, resetEl) {
+      if (!f) return;
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      const hiddenInput = document.getElementById('fileImportInput');
+      if (hiddenInput) {
+        hiddenInput.files = dt.files;
+        hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (resetEl) resetEl.value = '';
+    }
+    document.addEventListener('change', e => {
+      if (e.target && e.target.id === 'tallyCenterFileInput') {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleUnifiedTallyFileSelection(f, e.target);
+        return;
+      }
+      if (e.target && e.target.id === 'dealerDivisionSelect') {
+        dealerDivisionFilter = e.target.value || 'all';
+        renderNavAndMain();
+        return;
+      }
+      if (e.target && e.target.id === 'invCategorySelect') {
+        invFilterMode = e.target.value || 'all';
+        renderNavAndMain();
+        return;
+      }
+    });
 
     document.getElementById('fileImportInput').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0];
