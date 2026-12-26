@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.96" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.96" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.97" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.97" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -1502,7 +1502,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.96</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.97</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1581,7 +1581,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.96</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.97</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -13432,7 +13432,7 @@ ${roundOffXml}${invXml}
       return { ok: false, count: 0, summary: `${sourceLabel}: 0 matching rows (columns found: ${headers.filter(Boolean).slice(0, 8).join(', ') || 'none'}).` };
     }
 
-    function importTallyXml(xmlText) {
+    function importTallyXml(xmlText, fileName = 'Tally XML') {
       if (/<(?:ss:)?Row[\s>]/i.test(xmlText) && /<(?:ss:)?Cell[\s>]/i.test(xmlText)) {
         const rows = extractRowsFromHtmlOrSpreadsheetXml(xmlText);
         const res = importTabularRows(rows, 'Excel XML');
@@ -13692,65 +13692,239 @@ ${roundOffXml}${invXml}
         vAdded++;
       });
 
-      // 4) TallyPrime Bills Receivable / Outstanding XML (<BILLFIXED><BILLPARTY/> + <BILLCL/>)
+      const parseXmlSignedNum = (rawStr) => {
+        const s = String(rawStr || '').replace(/[\x00-\x1F]/g, '').trim();
+        if (!s) return null;
+        const isDr = /\bdr\.?$/i.test(s);
+        const isCr = /\bcr\.?$/i.test(s);
+        const cleaned = s.replace(/,/g, '').replace(/[^0-9.\-]/g, '');
+        if (!cleaned || cleaned === '-' || cleaned === '.') return null;
+        const num = parseFloat(cleaned);
+        if (!Number.isFinite(num)) return null;
+        if (isDr) return -Math.abs(num);
+        if (isCr) return Math.abs(num);
+        return num;
+      };
+      const extractXmlFirstNum = (containerEl, tags) => {
+        if (!containerEl) return null;
+        for (const t of tags) {
+          const nodes = getByTag(containerEl, t);
+          for (const n of nodes) {
+            const val = parseXmlSignedNum(n.textContent);
+            if (val !== null) return val;
+          }
+        }
+        return null;
+      };
+
+      // 4) TallyPrime Bills Receivable / Outstanding XML (<BILLFIXED><BILLPARTY/> + <BILLCL/> + <BILLOVERDUE/>) -> Preview Modal
       if (dAdded + dUpdated + sAdded + sUpdated + vAdded === 0) {
         const billFixed = getByTag(doc, 'BILLFIXED');
-        const billCls = getByTag(doc, 'BILLCL');
-        const billOvers = getByTag(doc, 'BILLOVERDUE');
         if (billFixed.length > 0) {
-          const billMap = {};
+          const billCls = getByTag(doc, 'BILLCL');
+          const billOvers = getByTag(doc, 'BILLOVERDUE');
+          const parsedBillVals = billFixed.map((bf, idx) => {
+            const innerCl = extractXmlFirstNum(bf, ['BILLCL', 'CLOSINGBALANCE', 'AMOUNT']);
+            return innerCl !== null ? innerCl : parseXmlSignedNum(billCls[idx]?.textContent || '');
+          });
+          const hasSignedNeg = parsedBillVals.some(v => v !== null && v < 0);
+          const billMap = new Map();
           billFixed.forEach((bf, idx) => {
-            const party = tagText(bf, 'BILLPARTY').trim();
-            if (!party) return;
-            const amt = Math.abs(parseTallyNumber(billCls[idx]?.textContent || ''));
-            const days = Math.max(0, Math.round(Math.abs(parseTallyNumber(billOvers[idx]?.textContent || ''))));
-            if (!billMap[party]) billMap[party] = { due: 0, aging: 0 };
-            billMap[party].due += amt;
-            if (days > billMap[party].aging) billMap[party].aging = days;
-          });
-          Object.entries(billMap).forEach(([party, info]) => {
-            const ex = (state.dealers || []).find(d => d.name.toLowerCase() === party.toLowerCase());
-            if (ex) { ex.due = Math.round(info.due); ex.aging = Math.max(ex.aging || 0, info.aging); dUpdated++; }
-            else {
-              state.dealers.unshift({
-                id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
-                name: party, proprietor: '', city: 'Kalaburagi', phone: '', gstin: '', transporter: '',
-                assignedTo: 'Suresh', limit: Math.max(100000, Math.round(info.due * 1.2)),
-                due: Math.round(info.due), aging: info.aging, pin: String(6001 + state.dealers.length), discountPct: 0
-              });
-              dAdded++;
+            const party = (tagText(bf, 'BILLPARTY') || tagText(bf, 'PARTYNAME') || tagText(bf, 'NAME')).replace(/\s+/g, ' ').trim();
+            if (!party || /^(total|grand\s*total|sub\s*total)/i.test(party)) return;
+            const rawVal = parsedBillVals[idx];
+            const innerDays = extractXmlFirstNum(bf, ['BILLOVERDUE', 'OVERDUE']);
+            const daysRaw = innerDays !== null ? innerDays : parseXmlSignedNum(billOvers[idx]?.textContent || '');
+            const days = daysRaw !== null ? Math.max(0, Math.round(Math.abs(daysRaw))) : 0;
+            const key = normalizeFirmMatchKey(party) || party.toLowerCase();
+            if (!billMap.has(key)) billMap.set(key, { name: party, netSigned: 0, posSum: 0, aging: 0 });
+            const cur = billMap.get(key);
+            if (rawVal !== null) {
+              cur.netSigned += rawVal;
+              if (rawVal > 0) cur.posSum += rawVal;
             }
+            if (days > cur.aging) cur.aging = days;
           });
+          if (billMap.size > 0) {
+            if (session.role !== 'owner') {
+              setTallyExchangeStatus('Only Director can import TallyPrime Bills Receivable / Outstanding XML.', true);
+              return showToast('Only Director can import Tally Outstanding XML.', 'error');
+            }
+            const activeItems = [], closedItems = [];
+            billMap.forEach(entry => {
+              const dueAmt = hasSignedNeg
+                ? (entry.netSigned < 0 ? Math.round(Math.abs(entry.netSigned)) : 0)
+                : Math.round(entry.posSum);
+              const normName = normalizeFirmMatchKey(entry.name);
+              const matched = (state.dealers || []).find(d => d && (
+                String(d.name || '').toLowerCase() === entry.name.toLowerCase() ||
+                (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName)
+              )) || null;
+              const isClosed = isClosedTallyTag(entry.name);
+              const loc = inferDistrictAndTalukFromText(entry.name);
+              const stCode = loc.district ? getStateCodeFromDist(loc.district) : 'KA';
+              const item = {
+                name: entry.name, proprietor: '', phone: '', allPhones: [], gstin: '', gstRegType: '', pan: '',
+                state: stCode === 'MH' ? 'Maharashtra' : stCode === 'AP' ? 'Andhra Pradesh' : stCode === 'TS' ? 'Telangana' : 'Karnataka',
+                address: '', pincode: '', district: loc.district || '', taluk: loc.taluk || '',
+                city: loc.taluk ? `${loc.taluk}, ${stCode}` : 'Kalaburagi',
+                parent: 'Bills Receivable', assignedTo: '', limit: 0, creditDays: 0,
+                balVal: dueAmt, balKind: 'closing', aging: entry.aging,
+                dealerStatus: isClosed ? 'passive' : 'active',
+                matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '',
+                sharedActiveMobiles: []
+              };
+              if (isClosed) closedItems.push(item); else activeItems.push(item);
+            });
+            openTallyImportPreview({
+              kind: 'dealers',
+              sourceLabel: fileName,
+              activeItems, closedItems, consumersSkipped: 0, nonDebtorSkipped: 0,
+              hasClosingBalCount: activeItems.length + closedItems.length,
+              hasOpeningBalCount: 0, missingPhoneCount: activeItems.length + closedItems.length,
+              companyEmailCleaned: 0, duplicateActiveMobiles: []
+            });
+            return;
+          }
         }
       }
 
-      // 5) Fallback for TallyPrime Report XML (Trial Balance / Stock Summary / DSPACCNAME)
+      // 5) TallyPrime Group Summary / Trial Balance / Stock Summary XML (<DSPACCNAME> + <DSPACCINFO> / <DSPSTKINFO>)
       if (dAdded + dUpdated + sAdded + sUpdated + vAdded === 0) {
-        const dspNames = getByTag(doc, 'DSPACCNAME').map(el => tagText(el, 'DSPDISPNAME')).filter(Boolean);
-        const stkQtys = getByTag(doc, 'DSPSTKCL').map(el => parseTallyNumber(tagText(el, 'DSPCLQTY')));
-        const stkRates = getByTag(doc, 'DSPSTKCL').map(el => parseTallyNumber(tagText(el, 'DSPCLRATE')));
-        const clAmts = getByTag(doc, 'DSPCLAMTA').map(el => parseTallyNumber(el.textContent));
-        if (dspNames.length > 0) {
-          dspNames.forEach((nm, idx) => {
-            if (/^total|^grand/i.test(nm)) return;
-            if (stkQtys.length > 0 && idx < stkQtys.length) {
-              const qty = Math.max(0, Math.round(Math.abs(stkQtys[idx])));
-              const rate = stkRates[idx] ? Math.abs(stkRates[idx]) : 0;
-              const ex = (state.inventory || []).find(s => s.name.toLowerCase() === nm.toLowerCase());
+        const dspRows = [];
+        let curDspRow = null;
+        const allXmlEls = Array.from(doc.getElementsByTagName('*'));
+        allXmlEls.forEach(node => {
+          const ln = (node.localName || '').toUpperCase();
+          if (ln === 'DSPACCNAME') {
+            const nm = (tagText(node, 'DSPDISPNAME') || tagText(node, 'NAME') || node.textContent || '').replace(/\s+/g, ' ').trim();
+            if (nm) {
+              curDspRow = { name: nm, infoEl: null, stkEl: null };
+              dspRows.push(curDspRow);
+            }
+          } else if (curDspRow && (ln === 'DSPACCINFO' || ln === 'DSPCLINFO')) {
+            if (!curDspRow.infoEl) curDspRow.infoEl = node;
+          } else if (curDspRow && (ln === 'DSPSTKINFO' || ln === 'DSPSTKCL')) {
+            if (!curDspRow.stkEl) curDspRow.stkEl = node;
+          }
+        });
+
+        if (dspRows.length > 0) {
+          const hasStockXml = dspRows.some(r => r.stkEl && (getByTag(r.stkEl, 'DSPCLQTY').length > 0 || getByTag(r.stkEl, 'DSPSTKCL').length > 0));
+          if (hasStockXml) {
+            dspRows.forEach(r => {
+              if (/^(total|grand\s*total|sub\s*total|primary)$/i.test(r.name)) return;
+              const qtyVal = extractXmlFirstNum(r.stkEl, ['DSPCLQTY', 'CLOSINGBALANCE']);
+              const rateVal = extractXmlFirstNum(r.stkEl, ['DSPCLRATE', 'CLOSINGRATE']);
+              const qty = qtyVal !== null ? Math.max(0, Math.round(Math.abs(qtyVal))) : 0;
+              const rate = rateVal !== null ? Math.abs(rateVal) : 0;
+              const ex = (state.inventory || []).find(s => s && String(s.name || '').toLowerCase() === r.name.toLowerCase());
               if (ex) { ex.stock = qty; if (rate > 0) ex.cost = rate; sUpdated++; }
               else {
                 state.inventory.push({
                   id: 's' + Date.now() + Math.random().toString(36).slice(2, 5),
                   code: 'VC-' + Math.floor(100 + Math.random() * 900),
-                  name: nm, category: 'General', hsn: '', cost: rate, rate: Math.round(rate * 1.35), gstPct: 18, stock: qty, reorder: 10
+                  name: r.name, category: 'General', unit: "No's", hsn: '', cost: rate,
+                  rate: Math.round(rate * 1.35), gstPct: 18, stock: qty, reorder: 10
                 });
                 sAdded++;
               }
-            } else if (clAmts.length > 0 && idx < clAmts.length) {
-              const ex = (state.dealers || []).find(d => d.name.toLowerCase() === nm.toLowerCase());
-              if (ex) { ex.due = Math.round(Math.abs(clAmts[idx])); dUpdated++; }
+            });
+          } else {
+            const TOTAL_ROW_RE = /^(total|grand\s*total|sub\s*total|less\s*:|add\s*:|closing\s*stock|opening\s*stock|profit\s*&\s*loss)/i;
+            const CONSUMER_GROUP_RE = /\b(consumers?\s*\/?\s*non\s*dealers?|walk[-\s]*in|retail\s+cash)\b/i;
+            const NON_DEALER_RE = /^(sundry debtors|sundry creditors|current assets|current liabilities|capital account|fixed assets|loans|investments|branch\s*\/?\s*divisions|suspense|duties\s*&\s*taxes|sales accounts|purchase accounts|direct (income|expense)|indirect (income|expense)|bank accounts?|cash[-\s]*in[-\s]*hand|petty cash|upi collections|cgst|sgst|igst|cess|state cess|round off|dealer discount|discount allowed|freight|staff salary|monthly salary|salary|rent|petrol|conveyance|ta\/da|travel allowance|on behalf\s*\/?\s*through third party)/i;
+            const SUBGROUP_LABEL_RE = /^(emp\.?\s+|team\s+|zone\s+|region\s+|area\s+|state\s+|rj$|rchowgle$|(ka|ap|mh|ts|tn|ga)\s*(dealers?|debtors?|group)?$)/i;
+
+            const activeItems = [], closedItems = [], groupOnlyNames = [];
+            let consumersSkipped = 0, nonDebtorSkipped = 0, hasClosingBalCount = 0, hasOpeningBalCount = 0;
+
+            dspRows.forEach(r => {
+              const name = r.name;
+              if (!name || TOTAL_ROW_RE.test(name)) return;
+              if (CONSUMER_GROUP_RE.test(name)) { consumersSkipped++; return; }
+              if (NON_DEALER_RE.test(name)) { nonDebtorSkipped++; return; }
+
+              const clDr = extractXmlFirstNum(r.infoEl, ['DSPCLDRAMTA', 'DSPCLDRAMT', 'DSPCLDR']);
+              const clCr = extractXmlFirstNum(r.infoEl, ['DSPCLCRAMTA', 'DSPCLCRAMT', 'DSPCLCR']);
+              const clNet = extractXmlFirstNum(r.infoEl, ['DSPCLAMTA', 'DSPCLAMT', 'DSPCLBAL', 'CLOSINGBALANCE']);
+              const opDr = extractXmlFirstNum(r.infoEl, ['DSPOPDRAMTA', 'DSPOPDRAMT']);
+              const opCr = extractXmlFirstNum(r.infoEl, ['DSPOPCRAMTA', 'DSPOPCRAMT']);
+              const opNet = extractXmlFirstNum(r.infoEl, ['DSPOPAMTA', 'DSPOPAMT', 'OPENINGBALANCE']);
+
+              let balVal = null, balKind = '';
+              if (clDr !== null || clCr !== null) {
+                const drAbs = clDr !== null ? Math.abs(clDr) : 0;
+                const crAbs = clCr !== null ? Math.abs(clCr) : 0;
+                balVal = drAbs > crAbs ? Math.round(drAbs - crAbs) : 0;
+                balKind = 'closing';
+                hasClosingBalCount++;
+              } else if (clNet !== null) {
+                balVal = clNet < 0 ? Math.round(Math.abs(clNet)) : 0;
+                balKind = 'closing';
+                hasClosingBalCount++;
+              } else if (opDr !== null || opCr !== null) {
+                const drAbs = opDr !== null ? Math.abs(opDr) : 0;
+                const crAbs = opCr !== null ? Math.abs(opCr) : 0;
+                balVal = drAbs > crAbs ? Math.round(drAbs - crAbs) : 0;
+                balKind = 'opening';
+                hasOpeningBalCount++;
+              } else if (opNet !== null) {
+                balVal = opNet < 0 ? Math.round(Math.abs(opNet)) : 0;
+                balKind = 'opening';
+                hasOpeningBalCount++;
+              }
+
+              const normName = normalizeFirmMatchKey(name);
+              const matched = (state.dealers || []).find(d => d && (
+                String(d.name || '').toLowerCase() === name.toLowerCase() ||
+                (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName)
+              )) || null;
+
+              if (!matched && SUBGROUP_LABEL_RE.test(name)) {
+                groupOnlyNames.push(name);
+                return;
+              }
+
+              const isClosed = isClosedTallyTag(name);
+              const loc = inferDistrictAndTalukFromText(name);
+              const stCode = loc.district ? getStateCodeFromDist(loc.district) : 'KA';
+              const city = loc.taluk ? `${loc.taluk}, ${stCode}` : 'Kalaburagi';
+
+              const item = {
+                name, proprietor: '', phone: '', allPhones: [], gstin: '', gstRegType: '', pan: '',
+                state: stCode === 'MH' ? 'Maharashtra' : stCode === 'AP' ? 'Andhra Pradesh' : stCode === 'TS' ? 'Telangana' : 'Karnataka',
+                address: '', pincode: '', district: loc.district || '', taluk: loc.taluk || '', city,
+                parent: 'Group Summary', assignedTo: '', limit: 0, creditDays: 0,
+                balVal, balKind, dealerStatus: isClosed ? 'passive' : 'active',
+                matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '',
+                sharedActiveMobiles: []
+              };
+              if (isClosed) closedItems.push(item); else activeItems.push(item);
+            });
+
+            if (activeItems.length > 0 || closedItems.length > 0) {
+              if (session.role !== 'owner') {
+                setTallyExchangeStatus('Only Director can import TallyPrime Group Summary XML balances.', true);
+                return showToast('Only Director can import Tally Group Summary XML.', 'error');
+              }
+              openTallyImportPreview({
+                kind: 'dealers',
+                sourceLabel: fileName,
+                activeItems, closedItems, consumersSkipped, nonDebtorSkipped,
+                hasClosingBalCount, hasOpeningBalCount,
+                missingPhoneCount: activeItems.length + closedItems.length,
+                companyEmailCleaned: 0, duplicateActiveMobiles: []
+              });
+              return;
             }
-          });
+            if (groupOnlyNames.length > 0) {
+              const preview = groupOnlyNames.slice(0, 6).join(', ');
+              const msg = `"${fileName}" only contains condensed group totals (${preview}${groupOnlyNames.length > 6 ? ', …' : ''}). In TallyPrime, press Alt+F5 (Detailed) before exporting Group Summary XML.`;
+              setTallyExchangeStatus(msg, true);
+              return showToast('Export Group Summary in Detailed (Alt+F5) mode.', 'error');
+            }
+          }
         }
       }
 
@@ -14907,7 +15081,7 @@ ${roundOffXml}${invXml}
           const res = importTabularRows(rows, 'XLS Table');
           if (res.ok) { saveState(); renderNavAndMain(); setTallyExchangeStatus(res.summary); showToast(res.summary); return; }
         }
-        importTallyXml(text);
+        importTallyXml(text, fileName);
         return;
       }
       const csvRows = parseDelimitedText(text);
@@ -14954,7 +15128,7 @@ ${roundOffXml}${invXml}
 
           // 4) XML / HTML / TallyPrime XML
           if (fname.endsWith('.xml') || fname.endsWith('.html') || fname.endsWith('.htm') || trimmed.startsWith('<')) {
-            importTallyXml(text);
+            importTallyXml(text, f.name);
             return;
           }
 
