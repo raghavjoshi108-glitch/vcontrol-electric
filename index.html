@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.97" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.97" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.98" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.98" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -1502,7 +1502,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.97</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.98</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1581,7 +1581,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.97</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.98</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -2386,7 +2386,7 @@
             <i data-lucide="upload" class="w-4 h-4"></i> Import XML / XLS / XLSX / PDF / CSV / JSON
             <input id="fileImportInput" type="file" class="hidden" />
           </label>
-          <p class="text-[10px] text-slate-400 leading-snug">Auto-detects <strong>UTF-16 / UTF-8 TallyPrime XML</strong>, <strong>Excel (.xls / .xlsx / HTML-XLS)</strong>, <strong>text-based PDF</strong>, <strong>CSV/TSV</strong>, and <strong>TallyPrime / V-CONTROL JSON</strong>.</p>
+          <p class="text-[10px] text-slate-400 leading-snug">Auto-detects <strong>TallyPrime PDF (Group Summary, Bills Receivable, Stock &amp; Contacts)</strong>, <strong>UTF-16 / UTF-8 Tally XML</strong>, <strong>Excel (.xls / .xlsx)</strong>, <strong>CSV/TSV</strong>, and <strong>Tally / V-CONTROL JSON</strong>.</p>
           <div id="tallyExchangeStatus" class="hidden p-2.5 rounded-lg bg-slate-900/80 border border-emerald-500/30 text-[11px] text-emerald-200 leading-snug"></div>
 
           <button id="btnExportTallyFullXml" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition">
@@ -14166,6 +14166,12 @@ ${roundOffXml}${invXml}
 
     function openTallyImportPreview(report) {
       pendingTallyImport = report;
+      const metaEl = document.getElementById('tallyImportMeta');
+      if (metaEl) {
+        metaEl.textContent = report.sourceLabel
+          ? `Source: ${report.sourceLabel} · Smart merge protects existing NM###X PINs, order history & visit logs`
+          : 'Smart merge protects existing NM###X PINs, order history & visit logs';
+      }
       const allActive = report.activeItems || [];
       const allClosed = report.closedItems || [];
       const matchedActive = allActive.filter(x => x.matchedId).length;
@@ -14970,6 +14976,67 @@ ${roundOffXml}${invXml}
       showToast('JSON has no matching data — see keys in status box.', 'error');
     }
 
+    function parsePdfAmountToken(rawStr) {
+      let s = String(rawStr || '').replace(/[\u00A0\u200B-\u200D\uFEFF]/g, ' ').replace(/₹|Rs\.?/gi, '').trim();
+      if (!s) return null;
+      const isDr = /\bdr\.?$/i.test(s);
+      const isCr = /\bcr\.?$/i.test(s);
+      s = s.replace(/\b(dr|cr)\.?$/i, '').trim();
+      if (/^\([\d,.\s]+\)$/.test(s)) s = '-' + s.slice(1, -1);
+      // Must look like a formatted money/quantity number (not a 10-digit mobile or 6-digit PIN)
+      if (/^\d{6,10}$/.test(s.replace(/\s+/g, ''))) return null;
+      if (!/^-?[\d,]+(?:\.\d{1,3})?$/.test(s)) return null;
+      const num = parseFloat(s.replace(/,/g, ''));
+      if (!Number.isFinite(num)) return null;
+      return { val: num, side: isDr ? 'dr' : (isCr ? 'cr' : '') };
+    }
+
+    function extractPdfLayoutRows(pageContents) {
+      const allRows = [];
+      (pageContents || []).forEach((content, pageIdx) => {
+        const yBuckets = [];
+        (content.items || []).forEach(it => {
+          const txt = String(it.str || '').replace(/\s+/g, ' ').trim();
+          if (!txt) return;
+          const x = Number((it.transform && it.transform[4]) || 0);
+          const y = Number((it.transform && it.transform[5]) || 0);
+          const w = Number(it.width) > 0 ? Number(it.width) : txt.length * 4.6;
+          // Cluster items within ±3.2pt vertical baseline on the same visual line
+          let bucket = yBuckets.find(b => Math.abs(b.y - y) <= 3.2);
+          if (!bucket) {
+            bucket = { y, items: [] };
+            yBuckets.push(bucket);
+          }
+          bucket.items.push({ text: txt, x, endX: x + w, cx: x + w / 2, y });
+        });
+        yBuckets.sort((a, b) => b.y - a.y).forEach(b => {
+          b.items.sort((a, c) => a.x - c.x);
+          // Merge adjacent tokens on the same column into clean cells
+          const cells = [];
+          b.items.forEach(tok => {
+            const prev = cells[cells.length - 1];
+            const gap = prev ? (tok.x - prev.endX) : 999;
+            const prevIsAmt = prev && parsePdfAmountToken(prev.text) !== null;
+            const currIsAmt = parsePdfAmountToken(tok.text) !== null;
+            const splitCols = !prev || gap > 11 || ((prevIsAmt !== currIsAmt) && gap > 5.5);
+            if (splitCols) {
+              cells.push({ text: tok.text, x: tok.x, endX: tok.endX, cx: tok.cx });
+            } else {
+              prev.text = (prev.text + ' ' + tok.text).replace(/\s+/g, ' ').trim();
+              prev.endX = Math.max(prev.endX, tok.endX);
+              prev.cx = (prev.x + prev.endX) / 2;
+            }
+          });
+          const lineText = cells.map(c => c.text).join(' ').replace(/\s+/g, ' ').trim();
+          const tabLine = cells.map(c => c.text).join('\t');
+          if (lineText) {
+            allRows.push({ page: pageIdx + 1, y: b.y, cells, text: lineText, tabLine });
+          }
+        });
+      });
+      return allRows;
+    }
+
     async function importPdfFile(buf, fileName) {
       if (typeof pdfjsLib === 'undefined') {
         setTallyExchangeStatus('PDF reader library did not load (check internet connection). Try uploading XML, Excel (.xls/.xlsx), or CSV.', true);
@@ -14977,72 +15044,421 @@ ${roundOffXml}${invXml}
       }
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
-      const lines = [];
+      const pageContents = [];
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        const byY = new Map();
-        (content.items || []).forEach(it => {
-          const y = Math.round((it.transform && it.transform[5]) || 0);
-          if (!byY.has(y)) byY.set(y, []);
-          byY.get(y).push(it);
-        });
-        Array.from(byY.keys()).sort((a, b) => b - a).forEach(y => {
-          const row = byY.get(y).sort((a, b) => ((a.transform && a.transform[4]) || 0) - ((b.transform && b.transform[4]) || 0));
-          const ln = row.map(x => x.str).join(' ').replace(/\s+/g, ' ').trim();
-          if (ln) lines.push(ln);
-        });
+        pageContents.push(await page.getTextContent());
       }
+
+      const layoutRows = extractPdfLayoutRows(pageContents);
+      const lines = layoutRows.map(r => r.text);
       const fullText = lines.join('\n');
       if (fullText.trim().length < 15) {
-        setTallyExchangeStatus(`"${fileName}" appears to be a scanned image PDF (no selectable text). Export from TallyPrime as XML / Excel (.xlsx) / CSV for accurate import.`, true);
-        return showToast('Scanned PDF has no text — use XML/XLS/CSV.', 'error');
+        setTallyExchangeStatus(`"${fileName}" appears to be a scanned image PDF (no selectable text). In TallyPrime, press Ctrl+E (Export) → File Format: PDF (or XML / Excel) to generate a direct digital PDF.`, true);
+        return showToast('Scanned image PDF has no text layer — export PDF directly from TallyPrime.', 'error');
       }
 
-      // Extract GSTIN-linked dealers & invoice hints
-      const gstRe = /\b\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]\b/g;
-      const foundGstins = Array.from(new Set((fullText.toUpperCase().match(gstRe) || [])));
-      let dAdded = 0, dUpdated = 0;
-      const phones = (fullText.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/g) || []).map(normPhone10).filter(p => p.length === 10);
+      const topSample = lines.slice(0, 28).join(' \n ');
+      const isStockPdf = /\bstock\s+summary\b/i.test(topSample) || (/\bquantity\b/i.test(topSample) && /\brate\b/i.test(topSample) && /\bvalue\b/i.test(topSample));
+      const isBillsPdf = /\b(bills\s+receivable|ledger\s+outstandings?|group\s+outstandings?|overdue\s+by\s+days|pending\s+amount)\b/i.test(topSample);
 
-      if (foundGstins.length > 0) {
-        foundGstins.forEach(g => {
-          const ex = (state.dealers || []).find(d => d.gstin && d.gstin.toUpperCase() === g);
-          const lineIdx = lines.findIndex(l => l.toUpperCase().includes(g));
-          const nearLine = lineIdx >= 0 ? lines[Math.max(0, lineIdx - 1)] : '';
-          const firmGuess = nearLine.replace(/gstin[:\s]*.*/i, '').replace(/buyer|consignee|party|bill to|m\/s\.?/gi, '').replace(/[^a-zA-Z0-9 &.,'-]/g, '').trim();
+      // 1) TALLY STOCK SUMMARY PDF
+      if (isStockPdf) {
+        let sAdded = 0, sUpdated = 0;
+        const SKIP_STK = /^(stock\s+summary|particulars|closing\s+balance|opening\s+balance|inwards|outwards|quantity|rate|value|grand\s+total|total|sub\s*total|primary|continued|page\s+\d+)/i;
+        layoutRows.forEach(row => {
+          if (SKIP_STK.test(row.text)) return;
+          const nums = [];
+          let firstNumX = 9999;
+          row.cells.forEach(c => {
+            const cleaned = c.text.replace(/\b(no'?s|nos|pcs|unt|set|box|pair|mtr|ft|kg)\b\.?/gi, '').trim();
+            const parsed = parsePdfAmountToken(cleaned);
+            if (parsed !== null) {
+              nums.push({ val: parsed.val, cx: c.cx, raw: c.text });
+              if (c.x < firstNumX) firstNumX = c.x;
+            }
+          });
+          if (nums.length < 2) return;
+          const nameParts = row.cells.filter(c => c.x < firstNumX - 6).map(c => c.text).join(' ').replace(/\s+/g, ' ').trim();
+          if (!nameParts || nameParts.length < 2 || SKIP_STK.test(nameParts)) return;
+          // In Tally Stock Summary, last 3 numbers are Closing Qty, Rate, Value (or last 2: Qty, Value)
+          const tail = nums.slice(-3);
+          const qty = Math.max(0, Math.round(Math.abs(tail[0].val)));
+          const rate = tail.length === 3 ? Math.abs(tail[1].val) : (qty > 0 ? Math.round(Math.abs(tail[1].val) / qty) : 0);
+          const ex = (state.inventory || []).find(s => s && String(s.name || '').toLowerCase() === nameParts.toLowerCase());
           if (ex) {
-            dUpdated++;
-          } else if (firmGuess.length >= 3 && firmGuess.length <= 70) {
-            state.dealers.unshift({
-              id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
-              name: firmGuess, proprietor: '', city: inferTallyState(g, ''),
-              phone: phones[0] || '', gstin: g, transporter: '', assignedTo: 'Suresh',
-              limit: 100000, due: 0, aging: 0, pin: String(6001 + state.dealers.length), discountPct: 0
+            ex.stock = qty;
+            if (rate > 0) ex.cost = rate;
+            sUpdated++;
+          } else {
+            state.inventory.push({
+              id: 's' + Date.now() + Math.random().toString(36).slice(2, 5),
+              code: 'VC-' + Math.floor(100 + Math.random() * 900),
+              name: nameParts, category: 'General', unit: "No's", hsn: '',
+              cost: rate, rate: Math.round(rate * 1.35), gstPct: 18, stock: qty, reorder: 10
             });
-            dAdded++;
+            sAdded++;
           }
         });
+        if (sAdded + sUpdated > 0) {
+          saveState(); renderNavAndMain();
+          const msg = `Tally Stock Summary PDF "${fileName}" (${pdf.numPages} pg): Stock updated (${sUpdated} SKUs updated, +${sAdded} new).`;
+          setTallyExchangeStatus(msg);
+          return showToast(msg);
+        }
       }
 
-      // Fallback: if PDF lines look like delimited table rows, try tabular import
-      let tabRes = null;
-      if (dAdded + dUpdated === 0) {
-        const spaceCols = lines.map(l => l.split(/\s{2,}|\t/).map(x => x.trim()).filter(Boolean)).filter(r => r.length >= 3);
-        if (spaceCols.length >= 2) tabRes = importTabularRows(spaceCols, 'PDF Table');
+      // 2) TALLY BILLS RECEIVABLE / OUTSTANDINGS PDF (Flat Table OR Party-Grouped Outstandings)
+      if (isBillsPdf) {
+        const billMap = new Map();
+        const DATE_RE = /\b\d{1,2}[-\/](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{1,2})[-\/]\d{2,4}\b/i;
+        const SKIP_BILL_HDR = /^(bills\s+receivable|ledger\s+outstandings?|group\s+outstandings?|sundry\s+debtors|particulars|party'?s?\s+name|ref\.?\s*no|date|pending\s+amount|due\s+on|overdue|grand\s+total|total|sub\s*total|continued|page\s+\d+|1-apr|for\s+the\s+period)/i;
+        let currentParty = '';
+
+        layoutRows.forEach(row => {
+          if (SKIP_BILL_HDR.test(row.text)) return;
+          const hasDate = DATE_RE.test(row.text);
+          const amtCells = [];
+          row.cells.forEach(c => {
+            const p = parsePdfAmountToken(c.text);
+            if (p !== null) amtCells.push({ ...p, x: c.x, cx: c.cx, raw: c.text });
+          });
+
+          // Case A: Party heading line in Ledger-wise Outstandings (no date, no money columns, clean firm name)
+          if (!hasDate && amtCells.length === 0) {
+            const cand = row.text.replace(/^(?:ledger\s*:|party\s*:)\s*/i, '').trim();
+            if (cand.length >= 3 && cand.length <= 75 && /[A-Za-z]{3,}/.test(cand) && !/^(?:ph|phone|mob|gstin|address|contact)\b/i.test(cand)) {
+              currentParty = cand;
+            }
+            return;
+          }
+
+          // Case B: Bill row with Date + Pending Amount (+ optional Party Name & Overdue Days)
+          if (hasDate && amtCells.length >= 1) {
+            // Separate money amounts (decimals or Dr/Cr) from integer Overdue Days
+            const moneyCells = amtCells.filter(a => a.side || /\.\d{2}\b/.test(a.raw) || Math.abs(a.val) >= 500);
+            const dayCells = amtCells.filter(a => !a.side && !/\.\d{2}\b/.test(a.raw) && Number.isInteger(a.val) && a.val >= 0 && a.val <= 1500 && a !== moneyCells[0]);
+            const chosenMoney = moneyCells[0] || amtCells[0];
+            if (!chosenMoney) return;
+
+            const isCr = chosenMoney.side === 'cr' || (chosenMoney.side === '' && chosenMoney.val < 0);
+            const signedVal = isCr ? Math.abs(chosenMoney.val) : -Math.abs(chosenMoney.val); // Tally convention: Dr < 0, Cr > 0
+            const overdueDays = dayCells.length ? Math.round(Math.abs(dayCells[dayCells.length - 1].val)) : 0;
+
+            // Extract Party Name from text cells on this row (excluding dates, ref codes, Dr/Cr)
+            const textCells = row.cells.filter(c => parsePdfAmountToken(c.text) === null && !DATE_RE.test(c.text) && !/^(dr|cr)\.?$/i.test(c.text));
+            let rowParty = '';
+            if (textCells.length >= 2) {
+              // Usually [RefNo, PartyName] — pick the longer alphabetic cell
+              rowParty = textCells.sort((a, b) => b.text.length - a.text.length)[0].text;
+            } else if (textCells.length === 1 && !currentParty) {
+              rowParty = textCells[0].text;
+            }
+            const party = (rowParty && rowParty.length >= 3 ? rowParty : currentParty).replace(/\s+/g, ' ').trim();
+            if (!party || SKIP_BILL_HDR.test(party)) return;
+
+            const key = normalizeFirmMatchKey(party) || party.toLowerCase();
+            if (!billMap.has(key)) billMap.set(key, { name: party, netSigned: 0, aging: 0 });
+            const entry = billMap.get(key);
+            entry.netSigned += signedVal;
+            if (!isCr && overdueDays > entry.aging) entry.aging = overdueDays;
+          }
+        });
+
+        if (billMap.size > 0) {
+          if (session.role !== 'owner') {
+            setTallyExchangeStatus('Only Director can import TallyPrime Bills Receivable / Outstandings PDF.', true);
+            return showToast('Only Director can import Tally Outstandings PDF.', 'error');
+          }
+          const activeItems = [], closedItems = [];
+          billMap.forEach(entry => {
+            const dueAmt = entry.netSigned < 0 ? Math.round(Math.abs(entry.netSigned)) : 0;
+            const normName = normalizeFirmMatchKey(entry.name);
+            const matched = (state.dealers || []).find(d => d && (
+              String(d.name || '').toLowerCase() === entry.name.toLowerCase() ||
+              (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName)
+            )) || null;
+            const isClosed = isClosedTallyTag(entry.name);
+            const loc = inferDistrictAndTalukFromText(entry.name);
+            const stCode = loc.district ? getStateCodeFromDist(loc.district) : 'KA';
+            const item = {
+              name: entry.name, proprietor: '', phone: '', allPhones: [], gstin: '', gstRegType: '', pan: '',
+              state: stCode === 'MH' ? 'Maharashtra' : stCode === 'AP' ? 'Andhra Pradesh' : stCode === 'TS' ? 'Telangana' : 'Karnataka',
+              address: '', pincode: '', district: loc.district || '', taluk: loc.taluk || '',
+              city: loc.taluk ? `${loc.taluk}, ${stCode}` : 'Kalaburagi',
+              parent: 'Bills Receivable PDF', assignedTo: '', limit: 0, creditDays: 0,
+              balVal: dueAmt, balKind: 'closing', aging: dueAmt > 0 ? entry.aging : 0,
+              dealerStatus: isClosed ? 'passive' : 'active',
+              matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '',
+              sharedActiveMobiles: []
+            };
+            if (isClosed) closedItems.push(item); else activeItems.push(item);
+          });
+          openTallyImportPreview({
+            kind: 'dealers',
+            sourceLabel: `${fileName} (${pdf.numPages} pg · Bills Receivable)`,
+            activeItems, closedItems, consumersSkipped: 0, nonDebtorSkipped: 0,
+            hasClosingBalCount: activeItems.length + closedItems.length,
+            hasOpeningBalCount: 0, missingPhoneCount: activeItems.length + closedItems.length,
+            companyEmailCleaned: 0, duplicateActiveMobiles: []
+          });
+          return;
+        }
       }
 
-      if (dAdded + dUpdated > 0) {
-        saveState(); renderNavAndMain();
-        const msg = `PDF "${fileName}" scanned (${pdf.numPages} pg): Dealers (+${dAdded} new, ${dUpdated} matched GSTIN).`;
-        setTallyExchangeStatus(msg); showToast(msg);
-      } else if (tabRes && tabRes.ok) {
-        saveState(); renderNavAndMain();
-        setTallyExchangeStatus(tabRes.summary); showToast(tabRes.summary);
-      } else {
-        setTallyExchangeStatus(`PDF "${fileName}" read (${pdf.numPages} pg, ${lines.length} lines), found ${foundGstins.length} GSTIN(s) & ${phones.length} mobile(s), but no structured Dealer/SKU table rows. Tip: For best accuracy, export TallyPrime as XML or Excel (.xls/.xlsx).`, true);
-        showToast('PDF read — no matching records to import.', 'error');
+      // 3) TALLY GROUP SUMMARY / TRIAL BALANCE / LEDGER OUTSTANDING PDF (X-Column Aligned)
+      let closingDrX = null, closingCrX = null, openingDrX = null, openingCrX = null, firstHeaderNumX = null;
+      for (let i = 0; i < Math.min(25, layoutRows.length); i++) {
+        const r = layoutRows[i];
+        const drCells = r.cells.filter(c => /^(debit|dr\.?|closing\s*debit)$/i.test(c.text));
+        const crCells = r.cells.filter(c => /^(credit|cr\.?|closing\s*credit)$/i.test(c.text));
+        if (drCells.length >= 1 || crCells.length >= 1) {
+          if (drCells.length >= 1) closingDrX = drCells[drCells.length - 1].cx;
+          if (crCells.length >= 1) closingCrX = crCells[crCells.length - 1].cx;
+          if (drCells.length >= 2) openingDrX = drCells[0].cx;
+          if (crCells.length >= 2) openingCrX = crCells[0].cx;
+          const allHdrX = [...drCells, ...crCells].map(c => c.x);
+          firstHeaderNumX = Math.min(...allHdrX);
+          break;
+        }
       }
+
+      const TOTAL_ROW_RE = /^(total|grand\s*total|sub\s*total|less\s*:|add\s*:|closing\s*balance|opening\s*balance|net\s*balance|carried\s*over|brought\s*forward|continued|particulars|ledger\s*name|party\s*name|page\s+\d+)/i;
+      const CONSUMER_GROUP_RE = /\b(consumers?\s*\/?\s*non\s*dealers?|walk[-\s]*in|retail\s+cash)\b/i;
+      const NON_DEALER_RE = /^(sundry debtors|sundry creditors|current assets|current liabilities|capital account|fixed assets|loans|investments|branch\s*\/?\s*divisions|suspense|duties\s*&\s*taxes|sales accounts|purchase accounts|direct (income|expense)|indirect (income|expense)|bank accounts?|cash[-\s]*in[-\s]*hand|petty cash|upi collections|cgst|sgst|igst|cess|state cess|round off|dealer discount|discount allowed|freight|staff salary|monthly salary|salary|rent|petrol|conveyance|ta\/da|travel allowance|on behalf\s*\/?\s*through third party)/i;
+      const SUBGROUP_LABEL_RE = /^(emp\.?\s+|team\s+|zone\s+|region\s+|area\s+|state\s+|rj$|rchowgle$|(ka|ap|mh|ts|tn|ga)\s*(dealers?|debtors?|group)?$)/i;
+
+      const activeItems = [], closedItems = [], groupOnlyNames = [];
+      let consumersSkipped = 0, nonDebtorSkipped = 0, hasClosingBalCount = 0, hasOpeningBalCount = 0, missingPhoneCount = 0;
+      const seenKeys = new Set();
+
+      layoutRows.forEach((row, rIdx) => {
+        if (TOTAL_ROW_RE.test(row.text)) return;
+
+        // Extract numeric cells and text cells using X-coordinates
+        const numCells = [];
+        let rowFirstNumX = 9999;
+        row.cells.forEach(c => {
+          const parsed = parsePdfAmountToken(c.text);
+          if (parsed !== null) {
+            numCells.push({ ...parsed, x: c.x, cx: c.cx, raw: c.text });
+            if (c.x < rowFirstNumX) rowFirstNumX = c.x;
+          }
+        });
+        if (numCells.length === 0) return;
+
+        const textBoundaryX = firstHeaderNumX ? Math.min(firstHeaderNumX - 8, rowFirstNumX - 4) : (rowFirstNumX - 4);
+        const nameCells = row.cells.filter(c => c.x < textBoundaryX && parsePdfAmountToken(c.text) === null);
+        let rawName = nameCells.map(c => c.text).join(' ').replace(/\s+/g, ' ').trim();
+        if (!rawName || TOTAL_ROW_RE.test(rawName)) return;
+
+        // Clean any inline mobile/GSTIN accidentally captured on the same row
+        const inlinePhoneM = rawName.match(/(?:\+?91[\s\-]*)?([6-9]\d{9})\b/);
+        const inlinePhone = inlinePhoneM ? inlinePhoneM[1] : '';
+        const inlineGstM = rawName.toUpperCase().match(/\b\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]\b/);
+        const inlineGstin = inlineGstM ? inlineGstM[0] : '';
+        const name = rawName
+          .replace(/\b\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]\b/gi, '')
+          .replace(/(?:\+?91[\s\-]*)?[6-9]\d{9}\b/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!name || name.length < 2 || !/[A-Za-z]{2,}/.test(name)) return;
+        if (CONSUMER_GROUP_RE.test(name)) { consumersSkipped++; return; }
+        if (NON_DEALER_RE.test(name)) { nonDebtorSkipped++; return; }
+
+        // Check next 1-2 lines for Tally sub-line contact details (Ph / GSTIN / Address)
+        let subPhone = inlinePhone, subGstin = inlineGstin, subAddr = '';
+        for (let k = 1; k <= 2 && (rIdx + k) < layoutRows.length; k++) {
+          const nxt = layoutRows[rIdx + k];
+          const nxtHasNum = nxt.cells.some(c => parsePdfAmountToken(c.text) !== null);
+          if (nxtHasNum) break;
+          const pm = nxt.text.match(/(?:\+?91[\s\-]*)?([6-9]\d{9})\b/);
+          if (pm && !subPhone) subPhone = pm[1];
+          const gm = nxt.text.toUpperCase().match(/\b\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]\b/);
+          if (gm && !subGstin) subGstin = gm[0];
+          if (/^(?:addr|address|shop|plot|no\.|near|opp|main|road|market)/i.test(nxt.text) && !subAddr) {
+            subAddr = nxt.text;
+          }
+        }
+
+        // Determine Closing Debit vs Closing Credit using X-column alignment or Dr/Cr suffix
+        let balVal = null, balKind = 'closing';
+        if (closingDrX !== null || closingCrX !== null) {
+          let drAmt = 0, crAmt = 0, matchedClosingCol = false;
+          numCells.forEach(nc => {
+            const distDr = closingDrX !== null ? Math.abs(nc.cx - closingDrX) : 9999;
+            const distCr = closingCrX !== null ? Math.abs(nc.cx - closingCrX) : 9999;
+            if (distDr <= 52 && distDr <= distCr) {
+              drAmt = Math.abs(nc.val);
+              matchedClosingCol = true;
+            } else if (distCr <= 52 && distCr < distDr) {
+              crAmt = Math.abs(nc.val);
+              matchedClosingCol = true;
+            }
+          });
+          if (!matchedClosingCol && numCells.length === 1 && numCells[0].side) {
+            if (numCells[0].side === 'dr') drAmt = Math.abs(numCells[0].val);
+            else crAmt = Math.abs(numCells[0].val);
+          }
+          balVal = drAmt > crAmt ? Math.round(drAmt - crAmt) : 0;
+          hasClosingBalCount++;
+        } else {
+          // Single-column Dr/Cr or right-aligned [Debit, Credit] pair
+          const last = numCells[numCells.length - 1];
+          const prev = numCells.length >= 2 ? numCells[numCells.length - 2] : null;
+          if (last.side === 'dr') {
+            balVal = Math.round(Math.abs(last.val));
+            hasClosingBalCount++;
+          } else if (last.side === 'cr') {
+            balVal = 0;
+            hasClosingBalCount++;
+          } else if (prev && !prev.side && !last.side) {
+            // Tally 2-column order: [Debit, Credit]
+            const drAbs = Math.abs(prev.val);
+            const crAbs = Math.abs(last.val);
+            balVal = drAbs > crAbs ? Math.round(drAbs - crAbs) : 0;
+            hasClosingBalCount++;
+          } else {
+            balVal = last.val < 0 ? Math.round(Math.abs(last.val)) : Math.round(Math.abs(last.val));
+            hasClosingBalCount++;
+          }
+        }
+
+        const normName = normalizeFirmMatchKey(name);
+        const dedupKey = normName || name.toLowerCase();
+        if (seenKeys.has(dedupKey)) return;
+
+        const matched = (state.dealers || []).find(d => d && (
+          String(d.name || '').toLowerCase() === name.toLowerCase() ||
+          (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName) ||
+          (subGstin && d.gstin && d.gstin.toUpperCase() === subGstin)
+        )) || null;
+
+        if (!matched && SUBGROUP_LABEL_RE.test(name)) {
+          groupOnlyNames.push(name);
+          return;
+        }
+
+        seenKeys.add(dedupKey);
+        if (!subPhone) missingPhoneCount++;
+        const isClosed = isClosedTallyTag(name);
+        const loc = inferDistrictAndTalukFromText(`${name} ${subAddr}`);
+        const stCode = subGstin && subGstin.startsWith('27') ? 'MH'
+          : (subGstin && subGstin.startsWith('37') ? 'AP'
+            : (subGstin && subGstin.startsWith('36') ? 'TS'
+              : (loc.district ? getStateCodeFromDist(loc.district) : 'KA')));
+        const gInfo = subGstin ? decodeGstinInfo(subGstin) : null;
+        const pinM = `${name} ${subAddr}`.match(/\b([1-9]\d{5})\b/);
+
+        const item = {
+          name, proprietor: '', phone: subPhone, allPhones: subPhone ? [subPhone] : [],
+          gstin: subGstin, gstRegType: subGstin ? 'Regular' : '', pan: gInfo ? gInfo.pan : '',
+          state: stCode === 'MH' ? 'Maharashtra' : stCode === 'AP' ? 'Andhra Pradesh' : stCode === 'TS' ? 'Telangana' : 'Karnataka',
+          address: subAddr, pincode: pinM ? pinM[1] : '',
+          district: loc.district || '', taluk: loc.taluk || '',
+          city: loc.taluk ? `${loc.taluk}, ${stCode}` : 'Kalaburagi',
+          parent: 'Tally PDF', assignedTo: '', limit: 0, creditDays: 0,
+          balVal, balKind, dealerStatus: isClosed ? 'passive' : 'active',
+          matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '',
+          sharedActiveMobiles: []
+        };
+        if (isClosed) closedItems.push(item); else activeItems.push(item);
+      });
+
+      if (activeItems.length > 0 || closedItems.length > 0) {
+        if (session.role !== 'owner') {
+          setTallyExchangeStatus('Only Director can import TallyPrime PDF balances.', true);
+          return showToast('Only Director can import Tally PDF.', 'error');
+        }
+        openTallyImportPreview({
+          kind: 'dealers',
+          sourceLabel: `${fileName} (${pdf.numPages} pg)`,
+          activeItems, closedItems, consumersSkipped, nonDebtorSkipped,
+          hasClosingBalCount, hasOpeningBalCount, missingPhoneCount,
+          companyEmailCleaned: 0, duplicateActiveMobiles: []
+        });
+        return;
+      }
+
+      if (groupOnlyNames.length > 0) {
+        const preview = groupOnlyNames.slice(0, 6).join(', ');
+        const msg = `PDF "${fileName}" only shows condensed group totals (${preview}${groupOnlyNames.length > 6 ? ', …' : ''}). In TallyPrime, press Alt+F5 (Detailed) before exporting Group Summary to PDF.`;
+        setTallyExchangeStatus(msg, true);
+        return showToast('Press Alt+F5 (Detailed) in Tally before exporting PDF.', 'error');
+      }
+
+      // 4) FALLBACK: GSTIN / CONTACT DIRECTORY PDF (with ₹0 / no balance column)
+      const gstRe = /\b\d{2}[A-Z]{5}\d{4}[A-Z]\dZ[A-Z\d]\b/g;
+      const foundGstins = Array.from(new Set((fullText.toUpperCase().match(gstRe) || [])));
+      if (foundGstins.length > 0) {
+        const dirActive = [], dirClosed = [];
+        let dirMissingPhone = 0;
+        foundGstins.forEach(g => {
+          const lineIdx = lines.findIndex(l => l.toUpperCase().includes(g));
+          const nearWindow = lines.slice(Math.max(0, lineIdx - 2), Math.min(lines.length, lineIdx + 3)).join(' ');
+          const prevLine = lineIdx > 0 ? lines[lineIdx - 1] : '';
+          const sameLineBefore = lineIdx >= 0 ? lines[lineIdx].slice(0, lines[lineIdx].toUpperCase().indexOf(g)) : '';
+          const firmGuess = (sameLineBefore.trim().length >= 3 ? sameLineBefore : prevLine)
+            .replace(/gstin[:\s]*.*/i, '')
+            .replace(/buyer|consignee|party|bill to|ledger|name|m\/s\.?/gi, '')
+            .replace(/[^a-zA-Z0-9 &.,'-]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (!firmGuess || firmGuess.length < 3 || firmGuess.length > 75 || TOTAL_ROW_RE.test(firmGuess)) return;
+          const pm = nearWindow.match(/(?:\+?91[\s\-]*)?([6-9]\d{9})\b/);
+          const ph = pm ? pm[1] : '';
+          if (!ph) dirMissingPhone++;
+          const normName = normalizeFirmMatchKey(firmGuess);
+          const matched = (state.dealers || []).find(d => d && (
+            (d.gstin && d.gstin.toUpperCase() === g) ||
+            String(d.name || '').toLowerCase() === firmGuess.toLowerCase() ||
+            (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName)
+          )) || null;
+          const isClosed = isClosedTallyTag(firmGuess);
+          const gInfo = decodeGstinInfo(g);
+          const loc = inferDistrictAndTalukFromText(nearWindow);
+          const stCode = g.startsWith('27') ? 'MH' : (g.startsWith('37') ? 'AP' : (g.startsWith('36') ? 'TS' : 'KA'));
+          const item = {
+            name: firmGuess, proprietor: '', phone: ph, allPhones: ph ? [ph] : [],
+            gstin: g, gstRegType: 'Regular', pan: gInfo ? gInfo.pan : '',
+            state: stCode === 'MH' ? 'Maharashtra' : stCode === 'AP' ? 'Andhra Pradesh' : stCode === 'TS' ? 'Telangana' : 'Karnataka',
+            address: '', pincode: '', district: loc.district || '', taluk: loc.taluk || '',
+            city: loc.taluk ? `${loc.taluk}, ${stCode}` : 'Kalaburagi',
+            parent: 'PDF Directory', assignedTo: '', limit: 0, creditDays: 0,
+            balVal: null, balKind: '', dealerStatus: isClosed ? 'passive' : 'active',
+            matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '',
+            sharedActiveMobiles: []
+          };
+          if (isClosed) dirClosed.push(item); else dirActive.push(item);
+        });
+        if (dirActive.length > 0 || dirClosed.length > 0) {
+          if (session.role !== 'owner') {
+            setTallyExchangeStatus('Only Director can import TallyPrime PDF directories.', true);
+            return showToast('Only Director can import Tally PDF.', 'error');
+          }
+          openTallyImportPreview({
+            kind: 'dealers',
+            sourceLabel: `${fileName} (${pdf.numPages} pg · GSTIN Directory)`,
+            activeItems: dirActive, closedItems: dirClosed, consumersSkipped: 0, nonDebtorSkipped: 0,
+            hasClosingBalCount: 0, hasOpeningBalCount: 0, missingPhoneCount: dirMissingPhone,
+            companyEmailCleaned: 0, duplicateActiveMobiles: []
+          });
+          return;
+        }
+      }
+
+      // 5) FINAL FALLBACK: Tab-reconstructed rows -> generic tabular importer
+      const tabGrid = layoutRows.map(r => r.cells.map(c => c.text)).filter(r => r.length >= 2);
+      const tabRes = tabGrid.length >= 2 ? importTabularRows(tabGrid, `PDF (${fileName})`) : null;
+      if (tabRes && tabRes.ok) {
+        saveState(); renderNavAndMain();
+        setTallyExchangeStatus(tabRes.summary);
+        return showToast(tabRes.summary);
+      }
+
+      setTallyExchangeStatus(`PDF "${fileName}" read (${pdf.numPages} pg, ${layoutRows.length} rows), but no Dealer balances or Stock rows matched. In TallyPrime: Display → Account Books → Group Summary → Sundry Debtors → press Alt+F5 (Detailed) → Ctrl+E (PDF).`, true);
+      showToast('PDF read — see export tip in status box.', 'error');
     }
 
     async function importExcelFile(buf, fileName) {
