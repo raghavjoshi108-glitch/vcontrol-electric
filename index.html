@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.95" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.95" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2.96" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2.96" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -1502,7 +1502,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.95</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v2.96</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1581,7 +1581,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.95</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v2.96</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -2162,13 +2162,13 @@
           <div class="col-span-2">
             <label class="block text-xs font-medium text-slate-300 mb-1">Category (Tally Stock Group)</label>
             <select id="skuCategory" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-              <option>Pump Controllers</option><option>Motor Starters</option><option>Control Panels</option><option>Switchgear &amp; Spares</option><option>General</option>
+              <option>Electric Control Panels (Pumps)</option><option>Electric Motor Starter</option><option>Electronic Control Panel</option><option>Vijeta Capacitors</option><option>Vijeta Spares</option><option>Switchgear Spares</option><option>Electric Spares</option><option>Motor Pumps</option><option>Wires &amp; Cables</option><option>Pump Controllers</option><option>Motor Starters</option><option>Control Panels</option><option>Switchgear &amp; Spares</option><option>General</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Unit (Tally UoM)</label>
             <select id="skuUnit" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-              <option value="Nos">Nos</option><option value="Pcs">Pcs</option><option value="Set">Set</option><option value="Box">Box</option><option value="Pair">Pair</option><option value="Mtr">Mtr</option>
+              <option value="No's">No's</option><option value="UNT">UNT</option><option value="ft">ft</option><option value="kg">kg</option><option value="Nos">Nos</option><option value="Pcs">Pcs</option><option value="Set">Set</option><option value="Box">Box</option><option value="Pair">Pair</option><option value="Mtr">Mtr</option>
             </select>
           </div>
           <div>
@@ -5044,7 +5044,7 @@
                   `}
                   <div>
                     <p class="text-[11px] text-slate-400">Godown Stock</p>
-                    <p class="text-sm font-bold ${low ? 'text-rose-400' : 'text-emerald-300'}">${cur} ${esc(i.unit || 'Nos')}</p>
+                    <p class="text-sm font-bold ${low ? 'text-rose-400' : 'text-emerald-300'}">${cur} ${esc(i.unit || "No's")}</p>
                     <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
                       <div class="h-full ${low ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${fillPct}%"></div>
                     </div>
@@ -5109,7 +5109,7 @@
                         <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${mPct >= 25 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${mPct}%</span></td>
                       ` : `<td class="py-3.5 px-4 font-semibold text-white">${formatINR(i.rate)} <span class="text-xs font-normal text-sky-300">(${Number(i.gstPct ?? 18)}% GST)</span></td>`}
                       <td class="py-3.5 px-4">
-                        <span class="font-bold ${low ? 'text-rose-400' : 'text-white'}">${cur} ${esc(i.unit || 'Nos')}</span>
+                        <span class="font-bold ${low ? 'text-rose-400' : 'text-white'}">${cur} ${esc(i.unit || "No's")}</span>
                         <div class="w-24 h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
                           <div class="h-full ${low ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${fillPct}%"></div>
                         </div>
@@ -9781,7 +9781,7 @@
       if (dealerObj && dealerObj.tallyGroup && String(dealerObj.tallyGroup).trim()) return String(dealerObj.tallyGroup).trim();
       if (getDealerStatus(dealerObj) === 'passive') return 'Sundry Debtors Closed';
       const ex = String((dealerObj && dealerObj.assignedTo) || '').toLowerCase();
-      if (ex.includes('gyaneshwar') || ex.includes('gnyaneshwar')) return 'Sundry Debtors TL, AP - Emp Gyaneshwar';
+      if (ex.includes('gyaneshwar') || ex.includes('gnyaneshwar')) return 'Sundry Debtors  TL, AP  - Emp Gyaneshwar';
       if (ex.includes('rchowgle') || ex.includes('chowgle')) return 'Sundry Debtors - RChowgle';
       if (ex.includes('raghav')) return 'Sundry Debtors - RJ';
       const st = inferFullStateName(dealerObj);
@@ -9795,7 +9795,7 @@
       const defaults = [
         'Sundry Debtors',
         'Sundry Debtors - RJ',
-        'Sundry Debtors TL, AP - Emp Gyaneshwar',
+        'Sundry Debtors  TL, AP  - Emp Gyaneshwar',
         'Sundry Debtors - RChowgle',
         'Sundry Debtors Gulbarga Division',
         'SUNDRY DEBTORS HUBLI DIVISION',
@@ -10347,7 +10347,7 @@
         document.getElementById('skuReorder').value = '15';
         document.getElementById('skuGst').value = '18';
         const hsnEl = document.getElementById('skuHsn'); if (hsnEl) hsnEl.value = '';
-        const uEl = document.getElementById('skuUnit'); if (uEl) uEl.value = 'Nos';
+        const uEl = document.getElementById('skuUnit'); if (uEl) uEl.value = "No's";
         const dEl = document.getElementById('skuDesc'); if (dEl) dEl.value = '';
         openModal('skuModal');
         return;
@@ -10383,7 +10383,7 @@
         if (hsnEl) hsnEl.value = sku.hsn || '';
         const uEl = document.getElementById('skuUnit');
         if (uEl) {
-          const uVal = sku.unit || 'Nos';
+          const uVal = sku.unit || "No's";
           if (!Array.from(uEl.options).some(o => o.value === uVal)) {
             const opt = document.createElement('option'); opt.value = uVal; opt.textContent = uVal; uEl.appendChild(opt);
           }
@@ -11985,7 +11985,7 @@ Info: ${ex.url}`);
         state.tourReports.unshift(rec);
         // Permanent Visit Memory: link visit to existing dealer or auto-save new shop as a permanent Prospect Dealer
         const rawVisitedShop = (document.getElementById('tourDealer')?.value || '').trim();
-        if (rawVisitedShop && !/^none/i.test(rawVisitedShop) && rec.purpose !== 'Break Journey / Transit') {
+        if (rawVisitedShop && !/^none\b/i.test(rawVisitedShop) && rec.purpose !== 'Break Journey / Transit') {
           const matchedD = (state.dealers || []).find(x => String(x.name || '').toLowerCase() === rawVisitedShop.toLowerCase());
           const vEntry = { date: rec.date, by: rec.employee, purpose: rec.purpose, notes: rec.notes || '' };
           if (matchedD) {
@@ -12322,7 +12322,7 @@ Info: ${ex.url}`);
       const category = document.getElementById('skuCategory').value;
       const hsn = (document.getElementById('skuHsn')?.value || '').replace(/\D/g, '').slice(0, 8);
       if (hsn && hsn.length < 4) return showToast('HSN/SAC code must be 4 to 8 digits (e.g. 8537 or 85371000) — do not enter GST % like 18.', 'error');
-      const unit = (document.getElementById('skuUnit')?.value || 'Nos').trim() || 'Nos';
+      const unit = (document.getElementById('skuUnit')?.value || "No's").trim() || "No's";
       const description = (document.getElementById('skuDesc')?.value || '').trim();
       const cost = Math.max(0, Number(document.getElementById('skuCost').value) || 0);
       const rate = Math.max(0, Number(document.getElementById('skuRate').value) || 0);
@@ -12477,6 +12477,10 @@ Info: ${ex.url}`);
     const TALLY_COMPANY_NAME = 'V-CONTROL ELECTRIC';
     const TALLY_COMPANY_STATE = 'Karnataka';
     const TALLY_UQC_MAP = {
+      "No's": { formal: '', uqc: 'UNT-UNITS' },
+      UNT: { formal: '', uqc: 'UNT-UNITS' },
+      ft: { formal: 'Feet', uqc: 'NOS-NUMBERS' },
+      kg: { formal: 'Kilograms', uqc: 'KGS-KILOGRAMS' },
       Nos: { formal: 'Numbers', uqc: 'NOS-NUMBERS' },
       Pcs: { formal: 'Pieces', uqc: 'PCS-PIECES' },
       Set: { formal: 'Sets', uqc: 'SET-SETS' },
@@ -12529,17 +12533,14 @@ Info: ${ex.url}`);
           </GROUP>
         </TALLYMESSAGE>`;
       const ledgerDefs = [
-        { name: 'GST Sales', parent: 'Sales Accounts', affectsStock: 'Yes', gstApp: '&#4; Applicable', supply: 'Goods' },
-        { name: 'Local Sales - GST', parent: 'Sales Accounts', affectsStock: 'Yes', gstApp: '&#4; Applicable', supply: 'Goods' },
-        { name: 'Inter-State Sales - GST', parent: 'Sales Accounts', affectsStock: 'Yes', gstApp: '&#4; Applicable', supply: 'Goods' },
-        { name: 'CGST Output', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'CGST' },
-        { name: 'SGST Output', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'SGST/UTGST' },
-        { name: 'IGST Output', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'IGST' },
-        { name: 'Round Off', parent: 'Indirect Expenses', rounding: true },
-        { name: 'Dealer Discount Allowed', parent: 'Indirect Expenses' },
-        { name: 'Freight & Forwarding', parent: 'Indirect Expenses' },
-        { name: 'Staff Salary Expense', parent: 'Indirect Expenses' },
-        { name: 'TA/DA & Conveyance Expense', parent: 'Indirect Expenses' }
+        { name: 'GST SALES', parent: 'Sales Accounts', affectsStock: 'Yes', gstApp: '&#4; Applicable', supply: 'Goods' },
+        { name: 'CGST', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'CGST' },
+        { name: 'SGST', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'SGST/UTGST' },
+        { name: 'IGST', parent: 'Duties & Taxes', taxType: 'GST', dutyHead: 'IGST' },
+        { name: 'ROUND OFF', parent: 'Indirect Expenses', rounding: true },
+        { name: 'Discount Allowed', parent: 'Indirect Expenses' },
+        { name: 'Monthly Salary', parent: 'Direct Expenses' },
+        { name: 'Travel Allowance', parent: 'Indirect Expenses' }
       ];
       const lXml = ledgerDefs.map(l => `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
           <LEDGER NAME="${xmlEsc(l.name)}" ACTION="Alter">
@@ -12606,12 +12607,12 @@ Info: ${ex.url}`);
         </TALLYMESSAGE>`);
       }
       out.push(`        <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <LEDGER NAME="Petty Cash" ACTION="Alter">
-            <NAME.LIST TYPE="String"><NAME>Petty Cash</NAME></NAME.LIST>
+          <LEDGER NAME="Cash" ACTION="Alter">
+            <NAME.LIST TYPE="String"><NAME>Cash</NAME></NAME.LIST>
             <PARENT>Cash-in-Hand</PARENT>
             <ISBILLWISEON>No</ISBILLWISEON>
             <AFFECTSSTOCK>No</AFFECTSSTOCK>
-            ${tallyLangBlock('Petty Cash')}
+            ${tallyLangBlock('Cash')}
           </LEDGER>
         </TALLYMESSAGE>`);
       return out.join('\n');
@@ -12732,13 +12733,14 @@ Info: ${ex.url}`);
     function buildTallyStockItemsXml() {
       const skus = (state.inventory || []).filter(i => i && !i.archived && String(i.name || '').trim());
       const groups = [...new Set(skus.map(i => i.category || 'General'))];
-      const units = [...new Set(skus.map(i => String(i.unit || 'Nos').trim() || 'Nos'))];
+      const units = [...new Set(skus.map(i => String(i.unit || "No's").trim() || "No's"))];
       const unitXml = units.map(u => {
-        const meta = TALLY_UQC_MAP[u] || { formal: u, uqc: 'NOS-NUMBERS' };
+        const meta = TALLY_UQC_MAP[u] || { formal: '', uqc: 'UNT-UNITS' };
         return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
           <UNIT NAME="${xmlEsc(u)}" ACTION="Alter">
             <NAME>${xmlEsc(u)}</NAME>
-            <FORMALNAME>${xmlEsc(meta.formal)}</FORMALNAME>
+            ${meta.formal ? `<ORIGINALNAME>${xmlEsc(meta.formal)}</ORIGINALNAME>` : ''}
+            <GSTREPUOM>${xmlEsc(meta.uqc)}</GSTREPUOM>
             <ISSIMPLEUNIT>Yes</ISSIMPLEUNIT>
             <REPORTINGUQCDETAILS.LIST>
               <APPLICABLEFROM>${TALLY_APPLICABLE_DATE}</APPLICABLEFROM>
@@ -12757,7 +12759,7 @@ Info: ${ex.url}`);
         </TALLYMESSAGE>`).join('\n');
 
       const itemXml = skus.map(i => {
-        const u = String(i.unit || 'Nos').trim() || 'Nos';
+        const u = String(i.unit || "No's").trim() || "No's";
         const qty = Number(i.stock) || 0;
         const cost = Number(i.cost) || 0;
         const sellRate = Number(i.rate) || 0;
@@ -12797,9 +12799,9 @@ ${hsnBlock}
               <ELIGIBLEFORITC>Yes</ELIGIBLEFORITC>
               <STATEWISEDETAILS.LIST>
                 <STATENAME>&#4; Any</STATENAME>
-                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
-                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
-                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${gst.toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>CGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>SGST/UTGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gst / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+                <RATEDETAILS.LIST><GSTRATEDUTYHEAD>IGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${gst.toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
                 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>&#4; Not Applicable</GSTRATEVALUATIONTYPE></RATEDETAILS.LIST>
                 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>State Cess</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE></RATEDETAILS.LIST>
               </STATEWISEDETAILS.LIST>
@@ -12828,7 +12830,7 @@ ${hsnBlock}
         const invXml = rows.map(r => {
           const sku = (state.inventory || []).find(s => s.id === r.skuId || s.name === r.name) || {};
           const hsn = String(sku.hsn || r.hsn || '').replace(/\D/g, '').slice(0, 8);
-          const u = String(sku.unit || 'Nos').trim() || 'Nos';
+          const u = String(sku.unit || "No's").trim() || "No's";
           const qty = Math.max(1, Number(r.qty) || 1);
           const rate = Number(r.rate) || 0;
           const gstPct = Number(r.gst ?? sku.gstPct ?? 18);
@@ -12853,13 +12855,13 @@ ${hsnBlock}
                 <BILLEDQTY>${qty} ${xmlEsc(u)}</BILLEDQTY>
               </BATCHALLOCATIONS.LIST>
               <ACCOUNTINGALLOCATIONS.LIST>
-                <LEDGERNAME>GST Sales</LEDGERNAME>
+                <LEDGERNAME>GST SALES</LEDGERNAME>
                 <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                 <AMOUNT>${taxable.toFixed(2)}</AMOUNT>
               </ACCOUNTINGALLOCATIONS.LIST>
-              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gstPct / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
-              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gstPct / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
-              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${gstPct.toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>CGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gstPct / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>SGST/UTGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${(gstPct / 2).toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
+              <RATEDETAILS.LIST><GSTRATEDUTYHEAD>IGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${gstPct.toFixed(2)}</GSTRATE></RATEDETAILS.LIST>
             </ALLINVENTORYENTRIES.LIST>`;
         }).join('\n');
         const rawTotal = Math.round((taxableSum + gstSum) * 100) / 100;
@@ -12869,11 +12871,11 @@ ${hsnBlock}
         const sgstAmt = Math.round((gstSum - cgstAmt) * 100) / 100;
         const tDate = toTallyDate(o.date);
         const taxLedgersXml = isInterState
-          ? `            <LEDGERENTRIES.LIST><LEDGERNAME>IGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${gstSum.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`
-          : `            <LEDGERENTRIES.LIST><LEDGERNAME>CGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${cgstAmt.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>
-            <LEDGERENTRIES.LIST><LEDGERNAME>SGST Output</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${sgstAmt.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`;
+          ? `            <LEDGERENTRIES.LIST><LEDGERNAME>IGST</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${gstSum.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`
+          : `            <LEDGERENTRIES.LIST><LEDGERNAME>CGST</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${cgstAmt.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>
+            <LEDGERENTRIES.LIST><LEDGERNAME>SGST</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${sgstAmt.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>`;
         const roundOffXml = Math.abs(roundOff) >= 0.01
-          ? `            <LEDGERENTRIES.LIST><LEDGERNAME>Round Off</LEDGERNAME><ISDEEMEDPOSITIVE>${roundOff < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE><AMOUNT>${roundOff.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>\n`
+          ? `            <LEDGERENTRIES.LIST><LEDGERNAME>ROUND OFF</LEDGERNAME><ISDEEMEDPOSITIVE>${roundOff < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE><AMOUNT>${roundOff.toFixed(2)}</AMOUNT></LEDGERENTRIES.LIST>\n`
           : '';
         const narr = [o.status, o.transporter ? `Transport: ${o.transporter}` : '', o.lr ? `LR: ${o.lr}` : '', o.paymentRef ? `UTR: ${o.paymentRef}` : ''].filter(Boolean).join(' | ');
         const guidPrefix = isOrder ? 'VCONTROL-SO-' : 'VCONTROL-SAL-';
@@ -13163,13 +13165,17 @@ ${roundOffXml}${invXml}
       return [];
     }
 
+    function isNumericJunkStr(v) {
+      const s = String(v ?? '').trim();
+      return !!s && /^[+-]?[\d,]+(?:\.\d+)?(?:\s*(?:dr|cr)\.?)?$/i.test(s);
+    }
+
     function importTabularRows(allRows, sourceLabel) {
       const cleanRows = (allRows || []).map(r => (Array.isArray(r) ? r.map(c => String(c ?? '').trim()) : [])).filter(r => r.some(c => c !== ''));
       if (cleanRows.length < 2) return { ok: false, count: 0, summary: `${sourceLabel}: fewer than 2 rows found.` };
 
       const normH = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const headerKeywords = ['name','party','ledger','dealer','particulars','code','sku','item','stock','gstin','gst','hsn','phone','mobile','rate','qty','quantity','amount','balance','voucher','invoice','closing','opening','limit','category','group'];
-      // Find real header row (skip TallyPrime company title / date banner rows!)
+      const headerKeywords = ['name','party','ledger','dealer','particulars','code','sku','item','stock','gstin','gst','hsn','phone','mobile','rate','qty','quantity','amount','balance','voucher','invoice','closing','opening','limit','category','group','debit','credit','pending','overdue','refno','bill'];
       let headerIdx = 0, bestScore = -1;
       for (let i = 0; i < Math.min(18, cleanRows.length); i++) {
         const rowNorm = cleanRows[i].map(normH).filter(Boolean);
@@ -13177,10 +13183,34 @@ ${roundOffXml}${invXml}
         const score = rowNorm.reduce((acc, cell) => acc + (headerKeywords.some(k => cell.includes(k)) ? 1 : 0), 0);
         if (score > bestScore) { bestScore = score; headerIdx = i; }
       }
-      const headers = cleanRows[headerIdx].map(normH);
-      const rows = cleanRows.slice(headerIdx + 1).filter(r => {
-        const first = String(r[0] || '').toLowerCase();
-        return !/^grand\s*total$|^total$|^sub\s*total$/.test(first);
+
+      const subHeaderKw = new Set(['debit','credit','dr','cr','qty','quantity','rate','value','amount','opening','closing','pending','overdue','days','inwards','outwards']);
+      let headers = cleanRows[headerIdx].map(normH);
+      let dataStartIdx = headerIdx + 1;
+      if (dataStartIdx < cleanRows.length) {
+        const nextNorm = cleanRows[dataStartIdx].map(normH);
+        const subHits = nextNorm.filter(c => c && (subHeaderKw.has(c) || /^(debit|credit|closing|opening|pending|overdue)/.test(c))).length;
+        const hasNumInNext = cleanRows[dataStartIdx].some(c => c && /^[\d,.\-₹]+$/.test(c));
+        if (subHits >= 1 && !hasNumInNext) {
+          const maxCols = Math.max(headers.length, nextNorm.length);
+          const merged = [];
+          let lastParent = '';
+          for (let c = 0; c < maxCols; c++) {
+            const p = headers[c] || '';
+            const s = nextNorm[c] || '';
+            if (p) lastParent = p;
+            if (s) merged.push((p || lastParent) && (p || lastParent) !== s && !/particulars|name|party|ledger/.test(p || lastParent) ? `${p || lastParent}_${s}` : s);
+            else merged.push(p);
+          }
+          headers = merged;
+          dataStartIdx = headerIdx + 2;
+        }
+      }
+
+      const SKIP_ROW_RE = /^(grand\s*total|total|sub\s*total|closing\s*balance|opening\s*balance|net\s*balance|particulars|ledger\s*name|party\s*name|sundry\s*debtors|consumers\s*\/\s*non\s*dealers|on\s*behalf\s*\/\s*through\s*third\s*party)/i;
+      const rows = cleanRows.slice(dataStartIdx).filter(r => {
+        const first = String(r[0] || '').trim();
+        return first && !SKIP_ROW_RE.test(first);
       });
 
       const findCol = (aliases, fallback) => {
@@ -13188,7 +13218,7 @@ ${roundOffXml}${invXml}
         for (const a of aliases) { const idx = headers.findIndex(h => h && h.includes(a)); if (idx !== -1) return idx; }
         return fallback;
       };
-      const getCell = (row, aliases, fallback) => {
+      const getCell = (row, aliases, fallback = -1) => {
         const idx = findCol(aliases, fallback);
         return idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '';
       };
@@ -13197,11 +13227,11 @@ ${roundOffXml}${invXml}
         headers.some(h => h.includes('party') || h.includes('dealer')) &&
         headers.some(h => h.includes('qty') || h.includes('quantity') || h.includes('totalamount') || h.includes('amount'));
       const hasInvCols = headers.some(h => h.includes('sku') || h === 'code' || h.includes('itemcode') || h.includes('stockitem') || h.includes('stock') || h.includes('hsn') || h.includes('reorder'));
-      const hasDealerCols = headers.some(h => h.includes('gstin') || h.includes('dealer') || h.includes('party') || h.includes('ledger') || h.includes('proprietor') || h.includes('phone') || h.includes('mobile') || h.includes('creditlimit'));
+      const hasDealerCols = headers.some(h => h.includes('gstin') || h.includes('dealer') || h.includes('party') || h.includes('ledger') || h.includes('proprietor') || h.includes('phone') || h.includes('mobile') || h.includes('creditlimit') || h.includes('debit') || h.includes('credit') || h.includes('pending') || h.includes('overdue'));
 
       let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, oAdded = 0;
 
-      if (hasOrderCols && !hasInvCols) {
+      if (hasOrderCols && !hasInvCols && !headers.some(h => h.includes('overdue') || h.includes('pending'))) {
         rows.forEach(c => {
           const vNo = getCell(c, ['voucherno', 'invoiceno', 'orderid', 'billno'], -1);
           const party = getCell(c, ['partyname', 'dealername', 'dealer', 'party', 'particulars'], -1);
@@ -13226,32 +13256,37 @@ ${roundOffXml}${invXml}
         });
       } else if (hasInvCols && !hasDealerCols) {
         rows.forEach(c => {
-          const code = getCell(c, ['code', 'sku', 'itemcode', 'alias', 'partno'], 0).toUpperCase();
-          const name = getCell(c, ['name', 'itemname', 'product', 'stockitem', 'particulars'], 1) || code;
+          const code = getCell(c, ['codealias', 'code', 'sku', 'itemcode', 'alias', 'partno'], -1).toUpperCase();
+          const name = getCell(c, ['name', 'itemname', 'product', 'stockitem', 'particulars'], 0) || code;
           if (!code && !name) return;
           if (/^particulars$|^item\s*name$/i.test(name)) return;
           const finalCode = code || ('VC-' + Math.floor(100 + Math.random() * 900));
-          const category = getCell(c, ['category', 'group', 'parent'], 2);
-          const costRaw = getCell(c, ['cost', 'purchasecost', 'openingrate', 'avgrate', 'baserate'], 3);
-          const rateRaw = getCell(c, ['rate', 'dealerrate', 'sellingprice', 'mrp', 'price'], 4);
+          const category = getCell(c, ['categorystockgroup', 'category', 'group', 'parent'], -1);
+          const unit = getCell(c, ['unit', 'uom', 'baseunits'], -1);
+          const desc = getCell(c, ['description', 'desc'], -1);
+          const costRaw = getCell(c, ['cost', 'purchasecost', 'openingrate', 'avgrate', 'baserate'], -1);
+          const rateRaw = getCell(c, ['rate', 'dealerrate', 'sellingprice', 'mrp', 'price'], -1);
           const gstRaw = getCell(c, ['gstpct', 'gst', 'taxrate', 'tax'], -1);
-          const stockRaw = getCell(c, ['stock', 'closingqty', 'closingbalance', 'qty', 'quantity', 'openingbalance'], 5);
-          const reorderRaw = getCell(c, ['reorder', 'reorderlevel', 'minstock', 'min'], 6);
-          const hsn = getCell(c, ['hsn', 'hsncode', 'sac'], -1).toUpperCase();
+          const stockRaw = getCell(c, ['stock', 'closingqty', 'closingbalance', 'qty', 'quantity', 'openingbalance'], -1);
+          const reorderRaw = getCell(c, ['reorder', 'reorderlevel', 'minstock', 'min'], -1);
+          const hsn = getCell(c, ['hsnsac', 'hsn', 'hsncode', 'sac'], -1).replace(/\D/g, '').slice(0, 8);
           const ex = (state.inventory || []).find(s => s.code.toLowerCase() === finalCode.toLowerCase() || s.name.toLowerCase() === name.toLowerCase());
           if (ex) {
             if (category) ex.category = category;
+            if (unit) ex.unit = unit;
+            if (desc) ex.description = desc;
             if (costRaw !== '') ex.cost = Math.abs(parseTallyNumber(costRaw)) || ex.cost;
             if (rateRaw !== '') ex.rate = Math.abs(parseTallyNumber(rateRaw)) || ex.rate;
             if (gstRaw !== '') ex.gstPct = Math.max(0, Math.min(100, parseTallyNumber(gstRaw)));
             if (stockRaw !== '') ex.stock = Math.max(0, Math.round(Math.abs(parseTallyNumber(stockRaw))));
             if (reorderRaw !== '') ex.reorder = Math.max(0, Math.round(Math.abs(parseTallyNumber(reorderRaw))));
-            if (hsn) ex.hsn = hsn;
+            if (hsn.length >= 4) ex.hsn = hsn;
             sUpdated++;
           } else {
             state.inventory.push({
               id: 'sku' + Date.now() + Math.random().toString(36).slice(2, 5),
-              code: finalCode, name, category: category || 'General', hsn,
+              code: finalCode, name, category: category || 'General', unit: unit || "No's",
+              hsn: hsn.length >= 4 ? hsn : '', description: desc || '',
               cost: Math.abs(parseTallyNumber(costRaw)),
               rate: Math.abs(parseTallyNumber(rateRaw)),
               gstPct: gstRaw !== '' ? Math.max(0, Math.min(100, parseTallyNumber(gstRaw))) : 18,
@@ -13262,49 +13297,124 @@ ${roundOffXml}${invXml}
           }
         });
       } else {
+        const isBillsReceivable = headers.some(h => h.includes('pending')) && headers.some(h => h.includes('overdue') || h.includes('refno') || h.includes('bill'));
+        const drColIdx = findCol(['closingbalance_debit', 'closingdebit', 'debit', 'dr'], -1);
+        const crColIdx = findCol(['closingbalance_credit', 'closingcredit', 'credit', 'cr'], -1);
+
+        const aggMap = new Map();
         rows.forEach(c => {
-          const name = getCell(c, ['name', 'partyname', 'ledgername', 'dealer', 'particulars', 'firm'], 0);
-          if (!name || /^particulars$|^ledger\s*name$|^party\s*name$/i.test(name)) return;
-          const proprietor = getCell(c, ['proprietor', 'contact', 'owner'], 1);
+          const name = getCell(c, ['partysname', 'partyname', 'ledgername', 'dealer', 'particulars', 'name', 'firm'], 0);
+          if (!name || SKIP_ROW_RE.test(name) || isNumericJunkStr(name)) return;
+
+          const proprietorRaw = getCell(c, ['proprietor', 'contact', 'owner'], -1);
+          const proprietor = isNumericJunkStr(proprietorRaw) ? '' : proprietorRaw;
           const status = getCell(c, ['status'], -1);
+          const tallyGroup = getCell(c, ['tallygroup', 'group', 'parent'], -1);
+          const stateVal = getCell(c, ['state'], -1);
           const district = getCell(c, ['district'], -1);
           const taluk = getCell(c, ['taluk'], -1);
-          const city = getCell(c, ['city', 'town', 'state', 'place'], 2);
+          const cityRaw = getCell(c, ['city', 'town', 'place'], -1);
+          const city = isNumericJunkStr(cityRaw) ? '' : cityRaw;
           const address = getCell(c, ['address'], -1);
-          const pincode = getCell(c, ['pincode', 'pin', 'zip'], -1);
-          const phone = normPhone10(getCell(c, ['phone', 'mobile', 'contactno', 'whatsapp'], 3));
-          const gstin = getCell(c, ['gstin', 'gst', 'tin'], 4).toUpperCase();
-          const transporter = getCell(c, ['transporter', 'transport'], 5);
-          const assignedTo = getCell(c, ['assignedto', 'salesman', 'executive'], 6);
-          const limitRaw = getCell(c, ['limit', 'creditlimit'], 7);
-          const dueRaw = getCell(c, ['due', 'closingbalance', 'balance', 'openingbalance', 'pending', 'receivable'], 8);
-          const agingRaw = getCell(c, ['aging', 'days', 'overdue'], 9);
-          const ex = (state.dealers || []).find(d => d.name.toLowerCase() === name.toLowerCase() || (gstin && d.gstin && d.gstin.toUpperCase() === gstin));
+          const pincode = getCell(c, ['pincode', 'zip'], -1).replace(/\D/g, '').slice(0, 6);
+          const phone = normPhone10(getCell(c, ['phone', 'mobile', 'contactno', 'whatsapp'], -1));
+          const gstin = getCell(c, ['gstin', 'gst', 'tin'], -1).toUpperCase().replace(/[^0-9A-Z]/g, '');
+          const gstRegType = getCell(c, ['gstregtype'], -1);
+          const pan = getCell(c, ['pan'], -1).toUpperCase();
+          const creditDaysRaw = getCell(c, ['creditdays'], -1);
+          const transporter = getCell(c, ['transporter', 'transport'], -1);
+          const assignedTo = getCell(c, ['assignedto', 'salesman', 'executive'], -1);
+          const limitRaw = getCell(c, ['creditlimit', 'limit'], -1);
+          const agingRaw = getCell(c, ['overduebydays', 'overduedays', 'overdue', 'aging', 'days'], -1);
+
+          let dueParsed = null;
+          if (drColIdx >= 0 || crColIdx >= 0) {
+            const drStr = drColIdx >= 0 && drColIdx < c.length ? String(c[drColIdx] ?? '').trim() : '';
+            const crStr = crColIdx >= 0 && crColIdx < c.length ? String(c[crColIdx] ?? '').trim() : '';
+            if (drStr !== '' || crStr !== '') {
+              const drAmt = drStr !== '' ? Math.abs(parseTallyNumber(drStr)) : 0;
+              const crAmt = crStr !== '' ? Math.abs(parseTallyNumber(crStr)) : 0;
+              dueParsed = drAmt > crAmt ? Math.round(drAmt - crAmt) : 0;
+            }
+          } else {
+            const dueRaw = getCell(c, ['pendingamount', 'due', 'closingbalance', 'balance', 'openingbalance', 'pending', 'receivable', 'amount'], -1);
+            if (dueRaw !== '') {
+              if (/\bcr\.?$/i.test(dueRaw)) {
+                dueParsed = 0;
+              } else {
+                const n = parseTallyNumber(dueRaw);
+                dueParsed = Math.round(Math.abs(n));
+              }
+            }
+          }
+
+          const agingVal = agingRaw !== '' ? Math.max(0, Math.round(Math.abs(parseTallyNumber(agingRaw)))) : null;
+          const matchKey = normalizeFirmMatchKey(name) || name.toLowerCase();
+
+          if (isBillsReceivable && aggMap.has(matchKey)) {
+            const prev = aggMap.get(matchKey);
+            if (dueParsed !== null) prev.dueParsed = (prev.dueParsed || 0) + dueParsed;
+            if (agingVal !== null && (prev.agingVal === null || agingVal > prev.agingVal)) prev.agingVal = agingVal;
+            return;
+          }
+          aggMap.set(matchKey, {
+            name, proprietor, status, tallyGroup, stateVal, district, taluk, city, address, pincode,
+            phone, gstin, gstRegType, pan, creditDaysRaw, transporter, assignedTo, limitRaw, dueParsed, agingVal
+          });
+        });
+
+        aggMap.forEach(row => {
+          const { name, proprietor, status, tallyGroup, stateVal, district, taluk, city, address, pincode,
+            phone, gstin, gstRegType, pan, creditDaysRaw, transporter, assignedTo, limitRaw, dueParsed, agingVal } = row;
+          const isClosed = isClosedTallyTag(name) || isClosedTallyTag(tallyGroup) || /^passive$/i.test(status);
+          const normName = normalizeFirmMatchKey(name);
+          const loc = inferDistrictAndTalukFromText(`${name} ${city} ${stateVal}`);
+          const ex = (state.dealers || []).find(d => d && (
+            String(d.name || '').toLowerCase() === name.toLowerCase() ||
+            (gstin.length === 15 && d.gstin && String(d.gstin).toUpperCase() === gstin) ||
+            (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName)
+          ));
           if (ex) {
+            if (isNumericJunkStr(ex.city)) ex.city = loc.taluk || '';
+            if (isNumericJunkStr(ex.proprietor)) ex.proprietor = '';
             if (proprietor) ex.proprietor = proprietor;
-            if (status) ex.status = status;
+            if (isClosed) ex.dealerStatus = 'passive';
+            else if (status && /^(active|passive|prospect)$/i.test(status)) ex.dealerStatus = status.toLowerCase();
+            if (tallyGroup) ex.tallyGroup = tallyGroup;
+            if (stateVal) ex.state = stateVal;
             if (district) ex.district = district;
+            else if (loc.district && !ex.district) ex.district = loc.district;
             if (taluk) ex.taluk = taluk;
+            else if (loc.taluk && !ex.taluk) ex.taluk = loc.taluk;
             if (city) ex.city = city;
             if (address) ex.address = address;
-            if (pincode) ex.pincode = pincode;
+            if (pincode.length === 6) ex.pincode = pincode;
             if (phone) ex.phone = phone;
-            if (gstin) ex.gstin = gstin;
+            if (gstin.length === 15) ex.gstin = gstin;
+            if (gstRegType) ex.gstRegType = gstRegType;
+            if (pan) ex.pan = pan;
+            if (creditDaysRaw !== '') ex.creditDays = Math.max(0, Math.round(parseTallyNumber(creditDaysRaw)));
             if (transporter) ex.transporter = transporter;
             if (assignedTo) ex.assignedTo = assignedTo;
             if (limitRaw !== '') ex.limit = Math.abs(parseTallyNumber(limitRaw)) || ex.limit;
-            if (dueRaw !== '') ex.due = Math.abs(Math.round(parseTallyNumber(dueRaw)));
-            if (agingRaw !== '') ex.aging = Math.max(0, Math.round(parseTallyNumber(agingRaw)));
+            if (dueParsed !== null) ex.due = dueParsed;
+            if (agingVal !== null) ex.aging = agingVal;
             dUpdated++;
           } else {
             state.dealers.unshift({
               id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
-              name, proprietor, status: status || undefined, district, taluk, city, address, pincode,
-              phone, gstin, transporter, assignedTo: assignedTo || 'Suresh',
+              name, proprietor, dealerStatus: isClosed ? 'passive' : (status && /^(active|passive|prospect)$/i.test(status) ? status.toLowerCase() : 'active'),
+              district: district || loc.district || '', taluk: taluk || loc.taluk || '',
+              city: city || loc.taluk || stateVal || '',
+              state: stateVal || 'Karnataka', tallyGroup: tallyGroup || '',
+              address, pincode, phone, gstin, gstRegType: gstRegType || (gstin.length === 15 ? 'Regular' : 'Unregistered/Consumer'),
+              pan: pan || (gstin.length >= 12 ? gstin.slice(2, 12) : ''),
+              creditDays: creditDaysRaw !== '' ? Math.max(0, Math.round(parseTallyNumber(creditDaysRaw))) : 15,
+              transporter, assignedTo: assignedTo || 'Raghav (Director)',
               limit: limitRaw !== '' ? Math.abs(parseTallyNumber(limitRaw)) : 100000,
-              due: dueRaw !== '' ? Math.abs(Math.round(parseTallyNumber(dueRaw))) : 0,
-              aging: agingRaw !== '' ? Math.max(0, Math.round(parseTallyNumber(agingRaw))) : 0,
-              pin: String(6001 + state.dealers.length), discountPct: 0
+              due: dueParsed !== null ? dueParsed : 0,
+              aging: agingVal !== null ? agingVal : 0,
+              pin: generateStrong6Pin(), discountPct: 0
             });
             dAdded++;
           }
@@ -13316,14 +13426,13 @@ ${roundOffXml}${invXml}
         const parts = [];
         if (dAdded + dUpdated > 0) parts.push(`Dealers (+${dAdded} new, ${dUpdated} upd)`);
         if (sAdded + sUpdated > 0) parts.push(`Stock (+${sAdded} new, ${sUpdated} upd)`);
-        if (oAdded > 0) parts.push(`Orders (+${oAdded} new)`);
-        return { ok: true, count: total, summary: `${sourceLabel}: ${parts.join(' · ')}` };
+        if (oAdded > 0) parts.push(`Orders (+${oAdded})`);
+        return { ok: true, count: total, summary: `${sourceLabel} Sync: ${parts.join(' · ')}.` };
       }
-      return { ok: false, count: 0, summary: `${sourceLabel}: parsed headers [${headers.slice(0, 6).join(', ')}], but no matching rows imported.` };
+      return { ok: false, count: 0, summary: `${sourceLabel}: 0 matching rows (columns found: ${headers.filter(Boolean).slice(0, 8).join(', ') || 'none'}).` };
     }
 
     function importTallyXml(xmlText) {
-      // Check if it's actually Excel SpreadsheetML or HTML disguised as XML/XLS
       if (/<(?:ss:)?Row[\s>]/i.test(xmlText) && /<(?:ss:)?Cell[\s>]/i.test(xmlText)) {
         const rows = extractRowsFromHtmlOrSpreadsheetXml(xmlText);
         const res = importTabularRows(rows, 'Excel XML');
@@ -13339,11 +13448,15 @@ ${roundOffXml}${invXml}
         return;
       }
 
-      // TallyPrime exports often include &#4; ("Not Applicable" / "Any") which fails strict XML 1.0 DOMParser
-      const safeXml = String(xmlText || '').replace(/&#0*4;|&#x0*4;/gi, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+      const safeXml = String(xmlText || '')
+        .replace(/&#(x?)([0-9a-fA-F]+);/g, (m, isHex, numStr) => {
+          const cp = parseInt(numStr, isHex ? 16 : 10);
+          if ((cp >= 0 && cp <= 8) || cp === 11 || cp === 12 || (cp >= 14 && cp <= 31) || cp === 0xFFFE || cp === 0xFFFF) return '';
+          return m;
+        })
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, '');
       const doc = new DOMParser().parseFromString(safeXml, 'text/xml');
       if (doc.querySelector('parsererror')) {
-        // Fallback: salvage HTML table or text hint
         const errTxt = (doc.querySelector('parsererror')?.textContent || '').trim().slice(0, 120);
         setTallyExchangeStatus(`Could not parse XML (${errTxt || 'malformed XML'}). Tip: If exported from TallyPrime, try UTF-16/UTF-8 XML or Excel (.xlsx/.csv).`, true);
         return showToast('XML parse error — see status box.', 'error');
@@ -13353,22 +13466,39 @@ ${roundOffXml}${invXml}
         return Array.from(el.getElementsByTagName('*')).filter(n => n.localName && n.localName.toUpperCase() === up);
       };
       const tagText = (el, tag) => (getByTag(el, tag)[0]?.textContent || '').trim();
-      const skipLedgerNames = /^(sundry debtors|consumers\s*\/\s*non dealers|gst sales|local sales|inter-?state sales|cgst|sgst|igst|round off|dealer discount|freight|staff salary|ta\/da|petty cash|upi collections|cash|profit\s*&\s*loss|on behalf|inr)/i;
+
+      const groupParents = {};
+      getByTag(doc, 'GROUP').forEach(gEl => {
+        const gName = (gEl.getAttribute('NAME') || tagText(gEl, 'NAME')).trim();
+        const gPar = tagText(gEl, 'PARENT').trim();
+        if (gName) groupParents[gName.toLowerCase()] = gPar;
+      });
+      const isUnderGroup = (parentStr, targetLower) => {
+        let cur = String(parentStr || '').trim().toLowerCase();
+        const seen = new Set();
+        while (cur && !seen.has(cur)) {
+          seen.add(cur);
+          if (cur === targetLower || cur.includes(targetLower)) return true;
+          cur = (groupParents[cur] || '').toLowerCase();
+        }
+        return false;
+      };
+
+      const skipLedgerNames = /^(sundry debtors|consumers\s*\/\s*non dealers|gst sales|local sales|inter-?state sales|cgst|sgst|igst|round off|dealer discount|discount allowed|freight|staff salary|monthly salary|ta\/da|travel allowance|petty cash|upi collections|cash|profit\s*&\s*loss|on behalf\s*\/\s*through third party|inr)/i;
       let dAdded = 0, dUpdated = 0, sAdded = 0, sUpdated = 0, vAdded = 0, bUpdated = 0, eUpdated = 0;
 
-      // 1) Import Ledgers: Dealers (Sundry Debtors), Bank Accounts, & Employees
       getByTag(doc, 'LEDGER').forEach(el => {
-        const name = (el.getAttribute('NAME') || tagText(el, 'NAME')).trim();
+        const name = (el.getAttribute('NAME') || tagText(el, 'NAME')).replace(/\s+/g, ' ').trim();
         if (!name || /^inr$/i.test(name)) return;
-        const parent = tagText(el, 'PARENT').toLowerCase();
+        const rawParent = tagText(el, 'PARENT').trim();
+        const parent = rawParent.toLowerCase();
 
-        // 1a) Bank Account ledger -> state.settings
         if (parent.includes('bank account')) {
           const accNo = tagText(el, 'ACCOUNTNUMBER');
           const ifsc = tagText(el, 'IFSCODE').toUpperCase();
-          const bName = tagText(el, 'BANKINGCONFIGBANK') || tagText(el, 'BANKNAME');
+          const bName = tagText(el, 'BANKINGCONFIGBANK') || tagText(el, 'BANKNAME') || name;
           if (!state.settings) state.settings = {};
-          if (accNo || ifsc || bName) {
+          if (accNo || ifsc) {
             if (accNo) state.settings.bankAccNo = accNo;
             if (ifsc) state.settings.bankIfsc = ifsc;
             if (bName) state.settings.bankInfo = bName;
@@ -13377,7 +13507,6 @@ ${roundOffXml}${invXml}
           return;
         }
 
-        // 1b) Employee ledger -> state.teamUsers
         if (parent.includes('employee') || /^emp\s*-\s*/i.test(name)) {
           const empName = name.replace(/^emp\s*-\s*/i, '').trim();
           const eUser = (state.teamUsers || []).find(u => String(u.name || '').toLowerCase() === empName.toLowerCase());
@@ -13392,54 +13521,83 @@ ${roundOffXml}${invXml}
           return;
         }
 
-        // Skip core/sales/tax/expense/cash headers
-        if (skipLedgerNames.test(name) || /sales accounts|duties & taxes|indirect expense|cash-in-hand/.test(parent)) return;
+        if (skipLedgerNames.test(name) || parent.includes('consumer') || parent.includes('non dealer')) return;
+        if (isUnderGroup(rawParent, 'sundry creditors')) return;
+        if (!isUnderGroup(rawParent, 'sundry debtor') && !parent.includes('dealer')) return;
 
-        // 1c) Dealer / Sundry Debtor Ledger (supports TallyPrime 3.0–7.2 nested lists + legacy flat tags)
+        const isClosed = isClosedTallyTag(rawParent) || isClosedTallyTag(name);
         const gstRegs = getByTag(el, 'LEDGSTREGDETAILS.LIST');
-        const rawGst = (tagText(el, 'PARTYGSTIN') || (gstRegs[0] ? tagText(gstRegs[0], 'GSTIN') : '')).toUpperCase();
+        const latestGstEl = gstRegs.length ? gstRegs[gstRegs.length - 1] : null;
+        const rawGst = ((latestGstEl ? tagText(latestGstEl, 'GSTIN') : '') || tagText(el, 'PARTYGSTIN')).toUpperCase().replace(/[^0-9A-Z]/g, '');
         const gstin = TALLY_GSTIN_RE.test(rawGst) ? rawGst : '';
+        const gstRegType = (latestGstEl ? tagText(latestGstEl, 'GSTREGISTRATIONTYPE') : '') || tagText(el, 'GSTREGISTRATIONTYPE') || (gstin ? 'Regular' : 'Unregistered/Consumer');
+        const pan = tagText(el, 'INCOMETAXNUMBER').toUpperCase() || (gstin.length >= 12 ? gstin.slice(2, 12) : '');
         const contacts = getByTag(el, 'CONTACTDETAILS.LIST');
-        const phone = normPhone10(tagText(el, 'LEDGERMOBILE') || tagText(el, 'LEDGERPHONE') || (contacts[0] ? tagText(contacts[0], 'PHONENUMBER') : ''));
-        if (parent && !parent.includes('debtor') && !parent.includes('dealer') && !gstin && !phone) return;
+        const waContact = contacts.find(c => /^yes$/i.test(tagText(c, 'ISDEFAULTWHATSAPPNUM')));
+        const contactPhones = [
+          waContact ? tagText(waContact, 'PHONENUMBER') : '',
+          tagText(el, 'LEDGERMOBILE'),
+          ...contacts.map(c => tagText(c, 'PHONENUMBER')),
+          tagText(el, 'LEDGERPHONE')
+        ];
+        const phone = extractAllTallyPhones(contactPhones)[0] || '';
         const mailList = getByTag(el, 'LEDMAILINGDETAILS.LIST');
-        const mailEl = mailList[0] || el;
-        const addrNodes = getByTag(mailEl, 'ADDRESS').map(a => a.textContent.trim()).filter(Boolean);
-        const stateName = tagText(mailEl, 'STATE') || tagText(el, 'LEDSTATENAME') || tagText(el, 'PRIORSTATENAME');
-        const pincode = tagText(mailEl, 'PINCODE') || tagText(el, 'PINCODE');
-        const proprietor = tagText(el, 'LEDGERCONTACT') || (contacts[0] ? tagText(contacts[0], 'NAME') : '');
+        const mailEl = mailList.length ? mailList[mailList.length - 1] : el;
+        const addrNodes = getByTag(mailEl, 'ADDRESS').map(a => a.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+        const stateName = tagText(mailEl, 'STATE') || tagText(el, 'LEDSTATENAME') || tagText(el, 'PRIORSTATENAME') || 'Karnataka';
+        const pincode = (tagText(mailEl, 'PINCODE') || tagText(el, 'PINCODE')).replace(/\D/g, '').slice(0, 6);
+        const rawProp = tagText(el, 'LEDGERCONTACT') || (contacts[0] ? tagText(contacts[0], 'NAME') : '');
+        const proprietor = /^(primary|secondary|office|mobile|phone|contact|other)/i.test(rawProp) ? '' : rawProp;
         const loc = inferDistrictAndTalukFromText(`${name} ${addrNodes.join(' ')} ${stateName}`);
-        const city = loc.taluk || addrNodes[addrNodes.length - 1] || stateName || 'Kalaburagi';
+        const stCode = stateName.toLowerCase().includes('andhra') ? 'AP' : stateName.toLowerCase().includes('telangana') ? 'TS' : stateName.toLowerCase().includes('maharashtra') ? 'MH' : (loc.district ? getStateCodeFromDist(loc.district) : 'KA');
+        const city = loc.taluk ? `${loc.taluk}, ${stCode}` : (stateName || 'Karnataka');
         const limit = Math.abs(parseTallyNumber(tagText(el, 'CREDITLIMIT')));
-        const rawBal = parseTallyNumber(tagText(el, 'CLOSINGBALANCE') || tagText(el, 'OPENINGBALANCE'));
-        const due = rawBal < 0 ? Math.abs(rawBal) : 0;
-        const ex = (state.dealers || []).find(d => d && (String(d.name || '').toLowerCase() === name.toLowerCase() || (gstin && d.gstin && String(d.gstin).toUpperCase() === gstin)));
+        const crMatch = tagText(el, 'BILLCREDITPERIOD').match(/(\d+)/);
+        const creditDays = crMatch ? Number(crMatch[1]) : 15;
+        const hasClosing = tagText(el, 'CLOSINGBALANCE') !== '';
+        const rawBal = parseTallyNumber(hasClosing ? tagText(el, 'CLOSINGBALANCE') : tagText(el, 'OPENINGBALANCE'));
+        const due = rawBal < 0 ? Math.round(Math.abs(rawBal)) : 0;
+        const assignedExec = mapTallyParentToExec(rawParent);
+        const normName = normalizeFirmMatchKey(name);
+        const ex = (state.dealers || []).find(d => d && (
+          String(d.name || '').toLowerCase() === name.toLowerCase() ||
+          (gstin && d.gstin && String(d.gstin).toUpperCase() === gstin) ||
+          (normName.length >= 4 && normalizeFirmMatchKey(d.name) === normName)
+        ));
         if (ex) {
+          if (isNumericJunkStr(ex.city)) ex.city = city;
+          if (isNumericJunkStr(ex.proprietor)) ex.proprietor = '';
           if (gstin) ex.gstin = gstin;
+          if (gstRegType) ex.gstRegType = gstRegType;
+          if (pan) ex.pan = pan;
+          if (stateName) ex.state = stateName;
+          if (rawParent) ex.tallyGroup = rawParent;
           if (phone) ex.phone = phone;
-          if (proprietor && !/primary|secondary|office/i.test(proprietor)) ex.proprietor = proprietor;
+          if (proprietor) ex.proprietor = proprietor;
           if (addrNodes.length) ex.address = addrNodes.join(', ');
-          if (pincode) ex.pincode = pincode;
+          if (pincode.length === 6) ex.pincode = pincode;
           if (loc.district && !ex.district) ex.district = loc.district;
           if (loc.taluk && !ex.taluk) ex.taluk = loc.taluk;
-          if (limit > 0) ex.limit = limit;
-          if (rawBal !== 0) ex.due = Math.round(due);
+          if (assignedExec && (!ex.assignedTo || ex.assignedTo === 'Suresh')) ex.assignedTo = assignedExec;
+          if (isClosed) ex.dealerStatus = 'passive';
+          if (limit > 0) ex.limit = Math.round(limit);
+          if (creditDays > 0) ex.creditDays = creditDays;
+          if (hasClosing) ex.due = due;
           dUpdated++;
         } else {
           state.dealers.unshift({
             id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
-            name, proprietor: /primary|secondary|office/i.test(proprietor) ? '' : proprietor,
-            city, district: loc.district || '', taluk: loc.taluk || '',
-            address: addrNodes.join(', '), pincode, phone, gstin,
-            transporter: '', assignedTo: /andhra|telangana|\bap\b|\btl\b/i.test(`${name} ${stateName}`) ? 'Gnyaneshwar' : 'Suresh',
-            limit: limit || 100000, due: Math.round(due), aging: 0,
+            name, proprietor, dealerStatus: isClosed ? 'passive' : 'active',
+            city, state: stateName, district: loc.district || '', taluk: loc.taluk || '',
+            tallyGroup: rawParent || 'Sundry Debtors', address: addrNodes.join(', '), pincode, phone, gstin, gstRegType, pan,
+            transporter: '', assignedTo: assignedExec || 'Raghav (Director)',
+            limit: limit > 0 ? Math.round(limit) : 50000, creditDays, due: hasClosing ? due : 0, aging: 0,
             pin: generateStrong6Pin(), discountPct: 0
           });
           dAdded++;
         }
       });
 
-      // 1d) Optional TallyPrime Payroll <EMPLOYEE> masters
       getByTag(doc, 'EMPLOYEE').forEach(el => {
         const empName = (el.getAttribute('NAME') || tagText(el, 'NAME')).trim();
         if (!empName) return;
@@ -13453,29 +13611,35 @@ ${roundOffXml}${invXml}
         }
       });
 
-      // 2) Import Stock Items -> state.inventory (supports TallyPrime 3.0–7.2 HSNDETAILS.LIST + STANDARDPRICELIST.LIST)
       getByTag(doc, 'STOCKITEM').forEach(el => {
-        const nameNodes = getByTag(el, 'NAME').map(n => n.textContent.trim()).filter(Boolean);
-        const name = (el.getAttribute('NAME') || nameNodes[0] || '').trim();
+        const nameNodes = getByTag(el, 'NAME').map(n => n.textContent.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+        const name = (el.getAttribute('NAME') || nameNodes[0] || '').replace(/\s+/g, ' ').trim();
         if (!name) return;
-        const code = (nameNodes[1] || el.getAttribute('CODE') || ('VC-' + Math.random().toString(36).slice(2, 6).toUpperCase())).toUpperCase();
+        const rawAlias = nameNodes.find(n => n.toLowerCase() !== name.toLowerCase() && n.length <= 28) || '';
+        const code = (rawAlias || el.getAttribute('CODE') || ('VC-' + Math.random().toString(36).slice(2, 6).toUpperCase())).toUpperCase();
         const category = tagText(el, 'PARENT') || 'General';
-        const hsnList = getByTag(el, 'HSNDETAILS.LIST');
-        const hsn = ((hsnList[0] ? tagText(hsnList[0], 'HSNCODE') : '') || tagText(el, 'HSNCODE')).toUpperCase();
+        const rawUnit = tagText(el, 'BASEUNITS').replace(/^\u0004\s*/, '').trim();
+        const unit = (rawUnit && !/not applicable/i.test(rawUnit)) ? rawUnit : "No's";
+        const description = tagText(el, 'DESCRIPTION').replace(/\s+/g, ' ').trim();
+        const hsnCodes = getByTag(el, 'HSNCODE').map(n => n.textContent.replace(/\D/g, '').slice(0, 8)).filter(x => x.length >= 4);
+        const hsn = hsnCodes.length ? hsnCodes[hsnCodes.length - 1] : '';
         const stock = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'CLOSINGBALANCE') || tagText(el, 'OPENINGBALANCE')))));
         const stdCost = getByTag(el, 'STANDARDCOSTLIST.LIST')[0];
         const stdPrice = getByTag(el, 'STANDARDPRICELIST.LIST')[0];
         const cost = Math.max(0, parseTallyNumber(tagText(el, 'CLOSINGRATE') || tagText(el, 'OPENINGRATE') || (stdCost ? tagText(stdCost, 'RATE') : '')));
         const reorder = Math.max(0, Math.round(Math.abs(parseTallyNumber(tagText(el, 'REORDERBASE') || tagText(el, 'REORDERLEVEL')))));
-        const igstEl = getByTag(el, 'RATEDETAILS.LIST').find(r => /integrated|igst/i.test(tagText(r, 'GSTRATEDUTYHEAD')));
+        const igstNodes = getByTag(el, 'RATEDETAILS.LIST').filter(r => /integrated|igst/i.test(tagText(r, 'GSTRATEDUTYHEAD')) && tagText(r, 'GSTRATE') !== '');
+        const igstEl = igstNodes.length ? igstNodes[igstNodes.length - 1] : null;
         const gstPct = igstEl ? parseTallyNumber(tagText(igstEl, 'GSTRATE')) : 18;
         const narr = tagText(el, 'NARRATION');
         const rateMatch = narr.match(/DealerRate:\s*([0-9.]+)/i);
         const stdRateVal = stdPrice ? Math.abs(parseTallyNumber(tagText(stdPrice, 'RATE'))) : 0;
         const rate = rateMatch ? Number(rateMatch[1]) : (stdRateVal || Math.round(cost * 1.35));
-        const ex = (state.inventory || []).find(s => s && (String(s.name || '').toLowerCase() === name.toLowerCase() || String(s.code || '').toLowerCase() === code.toLowerCase()));
+        const ex = (state.inventory || []).find(s => s && (String(s.name || '').toLowerCase() === name.toLowerCase() || (rawAlias && String(s.code || '').toLowerCase() === code.toLowerCase())));
         if (ex) {
           if (category && category !== 'Primary') ex.category = category;
+          if (unit) ex.unit = unit;
+          if (description) ex.description = description;
           if (hsn) ex.hsn = hsn;
           if (stock > 0) ex.stock = stock;
           if (cost > 0) ex.cost = cost;
@@ -13487,7 +13651,7 @@ ${roundOffXml}${invXml}
           state.inventory.push({
             id: 's' + Date.now() + Math.random().toString(36).slice(2, 5),
             code, name, category: category === 'Primary' ? 'General' : category,
-            hsn, cost, rate, gstPct: gstPct || 18, stock, reorder: reorder || 10
+            unit, description, hsn, cost, rate, gstPct: gstPct || 18, stock, reorder: reorder || 10
           });
           sAdded++;
         }
@@ -13844,10 +14008,11 @@ ${roundOffXml}${invXml}
       }
       const balCb = document.getElementById('tallyOptSyncBalances');
       const balLbl = document.getElementById('tallyBalanceOptLabel');
+      const totalParsedDr = [...allActive, ...allClosed].reduce((s, x) => s + (x.balVal > 0 ? Number(x.balVal) : 0), 0);
       if (balCb && balLbl) {
         if (report.hasClosingBalCount > 0) {
           balCb.checked = true;
-          balLbl.innerHTML = `<strong>Update Dealer Dues from Tally Closing Balances</strong> <span class="text-emerald-300">(${report.hasClosingBalCount} live balances found)</span>`;
+          balLbl.innerHTML = `<strong>Update Dealer Dues from Tally Closing Balances</strong> <span class="text-emerald-300">(${report.hasClosingBalCount} balances · Total Dr Due: ${formatINR(totalParsedDr)})</span>`;
         } else if (report.hasOpeningBalCount > 0) {
           balCb.checked = false;
           balLbl.innerHTML = `<strong>Import FY Opening Balances into Due</strong> <span class="text-amber-300">(${report.hasOpeningBalCount} opening balances only — keep unchecked to protect live dues)</span>`;
@@ -13902,7 +14067,7 @@ ${roundOffXml}${invXml}
               <td class="py-1.5 px-2.5 font-semibold text-white">${esc(it.name)}${it.proprietor ? `<div class="text-[10px] text-slate-400">${esc(it.proprietor)}</div>` : ''}</td>
               <td class="py-1.5 px-2.5 text-slate-300">${esc(it.assignedTo || it.parent || '—')}</td>
               <td class="py-1.5 px-2.5 font-mono text-[10px] text-slate-300">${it.phone ? esc(it.phone) : '<span class="text-rose-400">No Phone</span>'}${hasSharedMob ? ' <span class="px-1 py-0.5 rounded bg-rose-500/25 text-rose-200 font-sans text-[9px] font-bold">SHARED MOB</span>' : ''}${it.gstin ? `<div>${esc(it.gstin)}</div>` : ''}</td>
-              <td class="py-1.5 px-2.5 text-right font-semibold text-amber-300">${it.limit > 0 ? formatINR(it.limit) : (it.balVal === null ? '—' : '')}${it.balVal !== null ? `<div class="text-[10px] ${it.balVal > 0 ? 'text-emerald-300' : 'text-slate-400'}">${it.balKind === 'opening' ? 'Op: ' : 'Due: '}${formatINR(it.balVal)}</div>` : ''}</td>
+              <td class="py-1.5 px-2.5 text-right font-semibold text-amber-300">${it.limit > 0 ? formatINR(it.limit) : (it.balVal === null ? '—' : '')}${it.balVal !== null ? `<div class="text-[10px] ${it.balVal > 0 ? 'text-emerald-300' : 'text-slate-400'}">${it.balKind === 'opening' ? 'Op: ' : 'Due: '}${formatINR(it.balVal)}${Number(it.aging) > 0 ? ` · ${Number(it.aging)}d` : ''}</div>` : ''}</td>
             </tr>
           `;
         }).join('') + (prioritized.length > 60 ? `<tr><td colspan="5" class="py-2 text-center text-[10px] text-slate-400">Showing first 60 of ${prioritized.length} parsed Sundry Debtors...</td></tr>` : '');
@@ -13925,13 +14090,15 @@ ${roundOffXml}${invXml}
       toProcess.forEach((it, idx) => {
         const existing = it.matchedId ? (state.dealers || []).find(d => d.id === it.matchedId) : null;
         if (existing) {
+          if (isNumericJunkStr(existing.city)) existing.city = '';
+          if (isNumericJunkStr(existing.proprietor)) existing.proprietor = '';
           if (it.proprietor && !existing.proprietor) existing.proprietor = it.proprietor;
           if (it.phone && !normPhone10(existing.phone)) existing.phone = it.phone;
           if (it.gstin) existing.gstin = it.gstin;
           if (it.gstRegType) existing.gstRegType = it.gstRegType;
           if (it.pan) existing.pan = it.pan;
           if (it.state) existing.state = it.state;
-          if (it.parent) existing.tallyGroup = it.parent;
+          if (it.parent && it.parent !== 'Group Summary' && it.parent !== 'Bills Receivable') existing.tallyGroup = it.parent;
           if (it.address) existing.address = it.address;
           if (it.pincode) existing.pincode = it.pincode;
           if (it.district && !existing.district) existing.district = it.district;
@@ -13942,6 +14109,7 @@ ${roundOffXml}${invXml}
           if (it.assignedTo && (!existing.assignedTo || existing.assignedTo === 'Suresh')) existing.assignedTo = it.assignedTo;
           if (it.dealerStatus === 'passive') existing.dealerStatus = 'passive';
           if (syncBalances && it.balVal !== null) existing.due = it.balVal;
+          if (Number(it.aging) > 0) existing.aging = Number(it.aging);
           merged++;
         } else {
           state.dealers.push({
@@ -13950,10 +14118,10 @@ ${roundOffXml}${invXml}
             district: it.district || '', taluk: it.taluk || '', city: it.city || 'Karnataka',
             address: it.address || '', pincode: it.pincode || '', phone: it.phone || '',
             gstin: it.gstin || '', gstRegType: it.gstRegType || (it.gstin ? 'Regular' : 'Unregistered/Consumer'),
-            pan: it.pan || '', state: it.state || 'Karnataka', tallyGroup: it.parent || '',
+            pan: it.pan || '', state: it.state || 'Karnataka', tallyGroup: (it.parent && it.parent !== 'Group Summary' && it.parent !== 'Bills Receivable') ? it.parent : '',
             transporter: '', assignedTo: it.assignedTo || 'Raghav (Director)',
             limit: it.limit > 0 ? it.limit : 50000, creditDays: it.creditDays || 15,
-            due: (syncBalances && it.balVal !== null) ? it.balVal : 0, aging: 0,
+            due: (syncBalances && it.balVal !== null) ? it.balVal : 0, aging: Number(it.aging) || 0,
             pin: generateStrong6Pin(), discountPct: 0, pumpBrands: [], otherPumps: '',
             firstMetDate: todayIso, lastVisitedDate: '', visitHistory: []
           });
@@ -14110,7 +14278,7 @@ ${roundOffXml}${invXml}
               name: entry.name, proprietor: '', phone: '', allPhones: [], gstin: '', gstRegType: '', pan: '',
               state: 'Karnataka', address: '', pincode: '', district: loc.district || '', taluk: loc.taluk || '',
               city: loc.taluk || 'Kalaburagi', parent: 'Bills Receivable', assignedTo: '', limit: 0, creditDays: 0,
-              balVal: entry.due, balKind: 'closing', dealerStatus: isClosed ? 'passive' : 'active',
+              balVal: entry.due, balKind: 'closing', aging: entry.aging, dealerStatus: isClosed ? 'passive' : 'active',
               matchedId: matched ? matched.id : null, matchedName: matched ? matched.name : '', sharedActiveMobiles: []
             };
             if (isClosed) closedItems.push(item); else activeItems.push(item);
@@ -14261,13 +14429,27 @@ ${roundOffXml}${invXml}
         if (CONSUMER_GROUP_RE.test(name) || CONSUMER_GROUP_RE.test(r.parent)) { consumersSkipped++; return; }
         if (NON_DEALER_RE.test(name)) { nonDebtorSkipped++; return; }
 
-        const info = r.info || {};
-        const clDr = extractSignedNum(getCI(info, ['dspcldramta', 'dspcldramt', 'dspcldr', 'cldramt']));
-        const clCr = extractSignedNum(getCI(info, ['dspclcramta', 'dspclcramt', 'dspclcr', 'clcramt']));
-        const clNet = extractSignedNum(getCI(info, ['dspclamta', 'dspclamt', 'dspclbal', 'closingbalance', 'amount']));
-        const opDr = extractSignedNum(getCI(info, ['dspopdramta', 'dspopdramt']));
-        const opCr = extractSignedNum(getCI(info, ['dspopcramta', 'dspopcramt']));
-        const opNet = extractSignedNum(getCI(info, ['dspopamt', 'dspopamta', 'openingbalance']));
+        const getInfoNum = (infoNode, keys) => {
+          const items = toArr(infoNode).filter(x => x && typeof x === 'object');
+          for (const obj of items) {
+            const direct = extractSignedNum(getCI(obj, keys));
+            if (direct !== null) return direct;
+            for (const subK of Object.keys(obj)) {
+              const subVal = obj[subK];
+              if (subVal && typeof subVal === 'object' && !Array.isArray(subVal)) {
+                const nested = extractSignedNum(getCI(subVal, keys));
+                if (nested !== null) return nested;
+              }
+            }
+          }
+          return null;
+        };
+        const clDr = getInfoNum(r.info, ['dspcldramta', 'dspcldramt', 'dspcldr', 'cldramt']);
+        const clCr = getInfoNum(r.info, ['dspclcramta', 'dspclcramt', 'dspclcr', 'clcramt']);
+        const clNet = getInfoNum(r.info, ['dspclamta', 'dspclamt', 'dspclbal', 'closingbalance', 'amount']);
+        const opDr = getInfoNum(r.info, ['dspopdramta', 'dspopdramt']);
+        const opCr = getInfoNum(r.info, ['dspopcramta', 'dspopcramt']);
+        const opNet = getInfoNum(r.info, ['dspopamt', 'dspopamta', 'openingbalance']);
 
         let balVal = null, balKind = '';
         if (clDr !== null || clCr !== null) {
