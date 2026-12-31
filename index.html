@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3.0" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=3.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3.1" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=3.1" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -19,6 +19,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="/js/order-pdf.js?v=3.1"></script>
+  <script src="/js/month-close.js?v=3.1"></script>
+  <script src="/js/voice-commands.js?v=3.1"></script>
+  <script src="/js/json-sync-pipeline.js?v=3.1"></script>
+  <script src="/js/india-places.js?v=3.1"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1502,7 +1507,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v3.0</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v3.1</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1512,6 +1517,10 @@
         <button id="btnInstallPwa" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-sm">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Install App</span>
+        </button>
+        <button id="btnHeaderVoiceCmd" type="button" title="Voice & Text Command Bar (Preview Before Apply)" class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Cmd</span>
         </button>
         <button id="btnToggleTheme" type="button" title="Luxurious Pro UX Display (Mobile & Desktop · Dark & White)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/35 transition">
           <span id="themeToggleIcon">💎</span>
@@ -1581,7 +1590,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v3.0</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v3.1</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -2517,6 +2526,9 @@
       <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5">
         <span class="text-xs font-bold text-amber-300">A5 Print / Save &amp; WhatsApp PDF (148 × 210 mm)</span>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnNativeOrderPdfA5" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950" title="Offline zero-dependency A5 vector PDF">Native A5 PDF</button>
+          <button type="button" id="btnNativeOrderPdfA4" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white" title="Offline zero-dependency A4 vector PDF">Native A4 PDF</button>
+          <button type="button" id="btnNativeOrderPdfShare" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950" title="Share native vector PDF directly to WhatsApp">Share Native PDF</button>
           <button type="button" id="btnShareA5PdfWa" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Share PDF on WhatsApp</button>
           <button type="button" id="btnTriggerA5Print" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Print / Save A5 PDF</button>
           <button type="button" data-close-modal="a5PrintModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200">Close</button>
@@ -2723,6 +2735,130 @@
         <button type="button" data-close-modal="tallyImportModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
         <button type="button" id="btnConfirmTallyImport" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Confirm &amp; Merge Dealers</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VOICE & TEXT COMMAND BAR (Preview Before Apply — v3.1) -->
+  <div id="voiceCmdModal" class="fixed inset-0 z-[72] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-sky-500/40 shadow-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">🎤 Voice / Text Command Bar</h3>
+          <p class="text-[11px] text-slate-400">Always previews data changes before applying — never modifies records silently.</p>
+        </div>
+        <button type="button" data-close-modal="voiceCmdModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="voiceCmdLang" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+          <option value="en-IN">English (IN)</option>
+          <option value="hi-IN">Hindi (IN)</option>
+          <option value="kn-IN">Kannada (IN)</option>
+        </select>
+        <button type="button" id="btnVoiceCmdMic" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 flex items-center gap-1.5">
+          <span>Start Mic</span>
+        </button>
+        <span id="voiceCmdStatus" class="text-[11px] text-slate-400">Ready — speak or type below.</span>
+      </div>
+      <div class="flex gap-2">
+        <input id="voiceCmdInput" type="text" placeholder='e.g. "Open month close" or "Update stock of 244 to 40"' class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+        <button type="button" id="btnVoiceCmdParse" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Preview</button>
+      </div>
+      <div id="voiceCmdPreview" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+        <p id="voiceCmdPreviewText" class="text-slate-200 font-semibold"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btnVoiceCmdCancel" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+          <button type="button" id="btnVoiceCmdApply" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Confirm &amp; Apply</button>
+        </div>
+      </div>
+      <div class="text-[10px] text-slate-400 space-y-1">
+        <p class="font-semibold text-slate-300">Examples:</p>
+        <p>• <code>Open stock audit</code> · <code>Open month close</code> · <code>Open tally sync</code></p>
+        <p>• <code>Update stock of 244 to 40</code> · <code>Set phone of Ganesh to 9845011204</code></p>
+        <p>• <code>Add reminder call Bidar dealer tomorrow</code> · <code>Search 244</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EMPLOYEE KYC PROFILE & LOGIN EDITOR (Director Only — v3.1) -->
+  <div id="empKycModal" class="fixed inset-0 z-[72] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <form id="empKycForm" class="w-full max-w-lg rounded-2xl bg-slate-900 border border-amber-500/40 shadow-2xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-white">Employee Profile, KYC &amp; Login</h3>
+          <p class="text-[11px] text-slate-400">Director-only editor — Aadhaar is masked in lists for privacy.</p>
+        </div>
+        <button type="button" data-close-modal="empKycModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <input type="hidden" id="kycUserId" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Full Name *</label>
+          <input id="kycName" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Role</label>
+          <select id="kycRole" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <option value="sales">Sales / Field Exec</option>
+            <option value="accounts">Accounts</option>
+            <option value="service">Service Team</option>
+            <option value="owner">Director (Owner)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">10-Digit Mobile (Login ID)</label>
+          <input id="kycPhone" inputmode="numeric" maxlength="10" placeholder="9876543210" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Login PIN / Password</label>
+          <input id="kycPin" placeholder="Leave blank to keep current" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Age (Years)</label>
+          <input id="kycAge" type="number" min="18" max="80" placeholder="e.g. 29" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">TA/DA Settlement Cycle</label>
+          <select id="kycTadaCycle" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <option value="fortnightly">Fortnightly (1–15 / 16–End)</option>
+            <option value="monthly">Monthly (1–End)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Aadhaar No. (12 digits)</label>
+          <input id="kycAadhaar" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">PAN Card (10 chars)</label>
+          <input id="kycPan" maxlength="10" placeholder="ABCDE1234F" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono uppercase" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-slate-400 mb-1">Email ID</label>
+          <input id="kycEmail" type="email" placeholder="staff@vcontrol.in" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        </div>
+        <label class="sm:col-span-2 flex items-center gap-2 text-slate-200 cursor-pointer">
+          <input id="kycActive" type="checkbox" checked class="accent-emerald-500" />
+          <span>Active Account (can sign in)</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="empKycModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Profile &amp; KYC</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: NEARBY LODGES & PHONE FINDER (v3.1) -->
+  <div id="lodgeFinderModal" class="fixed inset-0 z-[72] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-sky-500/40 shadow-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-white">🏨 Lodges &amp; Contact Numbers</h3>
+        <button type="button" data-close-modal="lodgeFinderModal" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="lodgeSearchInput" placeholder="Search city or lodge name..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+        <button type="button" id="btnLodgeSearch" class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Find</button>
+      </div>
+      <div id="lodgeResultsBox" class="space-y-2 text-xs"></div>
     </div>
   </div>
 
@@ -3201,6 +3337,7 @@
       owner: [
         { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'layout-dashboard' },
         { id: 'tallySync', label: 'Tally Sync', short: 'Tally', icon: 'file-spreadsheet' },
+        { id: 'monthClose', label: 'Month Close', short: 'Closeout', icon: 'archive' },
         { id: 'planner', label: 'Planner', short: 'Planner', icon: 'calendar-days' },
         { id: 'orders', label: 'Orders', short: 'Orders', icon: 'truck' },
         { id: 'dealers', label: 'Dealers', short: 'Dealers', icon: 'users' },
@@ -3262,6 +3399,7 @@
       if (!Array.isArray(parsed.plannerReminders)) parsed.plannerReminders = [];
       if (!Array.isArray(parsed.tadaClaims)) parsed.tadaClaims = [];
       if (!Array.isArray(parsed.tadaBypassPins)) parsed.tadaBypassPins = [];
+      if (!Array.isArray(parsed.stockAudits)) parsed.stockAudits = [];
       if (!parsed.tallySyncMeta || typeof parsed.tallySyncMeta !== 'object') parsed.tallySyncMeta = { lastMasterSync: '', lastDuesSync: '', lastStockSync: '', lastSourceLabel: '', lastSummary: '' };
       if (!parsed.settings || typeof parsed.settings !== 'object') {
         parsed.settings = def.settings || {};
@@ -3597,7 +3735,9 @@
       document.getElementById('headerSubtitle').textContent = subtitles[session.role] || subtitles.public;
 
       const isSignedIn = session.role !== 'public';
+      const isStaff = ['owner', 'accounts', 'sales', 'service'].includes(session.role);
       const canOrder = session.role === 'owner' || session.role === 'accounts' || session.role === 'sales';
+      document.getElementById('btnHeaderVoiceCmd')?.classList.toggle('hidden', !isStaff);
       document.getElementById('btnHeaderGmail')?.classList.toggle('hidden', session.role !== 'owner');
       document.getElementById('btnHeaderNewOrder')?.classList.toggle('hidden', !canOrder);
       document.getElementById('btnOpenSettingsModal')?.classList.toggle('hidden', session.role !== 'owner' && session.role !== 'accounts');
@@ -4066,6 +4206,7 @@
       const main = document.getElementById('appMain');
       if (currentTab === 'dashboard' && session.role === 'owner') main.innerHTML = viewOwnerDashboard();
       else if (currentTab === 'tallySync' && (session.role === 'owner' || session.role === 'accounts')) main.innerHTML = viewTallySyncCenter();
+      else if (currentTab === 'monthClose' && session.role === 'owner') main.innerHTML = viewMonthClose();
       else if (currentTab === 'orders') main.innerHTML = viewOrders();
       else if (currentTab === 'dealers') main.innerHTML = viewDealers();
       else if (currentTab === 'marketHub' && (session.role === 'owner' || session.role === 'sales')) main.innerHTML = viewMarketExpansionHub();
@@ -4248,7 +4389,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white flex items-center gap-2">
-              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i> TallyPrime Native Sync Center <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">v3.0</span>
+              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i> TallyPrime Native Sync Center <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">v3.1</span>
             </h2>
             <p class="text-xs text-slate-400">Attach TallyPrime PDFs, Master.xml, or Group Summary files — strictly Dealers, Outstandings, Orders &amp; Stock (Bank &amp; Payroll stay in TallyPrime).</p>
           </div>
@@ -4419,8 +4560,552 @@
             <button type="button" data-proxy-click="btnExportJson" class="btn-proxy-click px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 border border-amber-500/35">Full JSON Backup</button>
           </div>
         </div>
+        ${renderJsonSyncReconciliationCard()}
       `;
     }
+
+    // ==================== v3.1 NM STANDOUT FEATURES (MONTH CLOSE, STOCK AUDIT, JSON RECONCILIATION, KYC, VOICE CMD, INDIA PLACES) ====================
+    let invSubView = 'catalog'; // 'catalog' | 'audit'
+    let auditFilterMode = 'all'; // 'all' | 'variance' | 'shortage' | 'surplus' | 'counted'
+    let lastJsonReconciliation = null;
+    let currentA5OrderObj = null;
+    let pendingVoiceCmd = null;
+
+    function maskAadhaar(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length !== 12) return '';
+      return `XXXX-XXXX-${digits.slice(-4)}`;
+    }
+
+    function renderJsonSyncReconciliationCard() {
+      const r = lastJsonReconciliation;
+      return `
+        <div class="glass-card rounded-2xl p-5 border border-sky-500/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i> Batched JSON Sync Pipeline &amp; Reconciliation</h3>
+              <p class="text-[11px] text-slate-400">Explicit field mapping (preserves login PINs), strict type checks, 150-row batching &amp; row-level error isolation.</p>
+            </div>
+            <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer transition">
+              Run Batched JSON Sync
+              <input id="batchedJsonSyncInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          ${r ? `
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><p class="text-[10px] text-slate-400">Received</p><p class="text-base font-extrabold text-white">${r.received}</p></div>
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-emerald-500/30"><p class="text-[10px] text-slate-400">Inserted</p><p class="text-base font-extrabold text-emerald-300">${r.inserted}</p></div>
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-sky-500/30"><p class="text-[10px] text-slate-400">Updated</p><p class="text-base font-extrabold text-sky-300">${r.updated}</p></div>
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-rose-500/30"><p class="text-[10px] text-slate-400">Failed Rows</p><p class="text-base font-extrabold text-rose-300">${r.failed}</p></div>
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-amber-500/30"><p class="text-[10px] text-slate-400">Totals Match</p><p class="text-xs font-bold text-amber-300">${formatINR(r.sourceTotalOutstanding)} → ${formatINR(r.syncedTotalOutstanding)}</p></div>
+            </div>
+            ${(r.unmappedKeys || []).length ? `<p class="text-[11px] text-amber-300">Unmapped keys kept visible: <code>${esc(r.unmappedKeys.slice(0, 12).join(', '))}</code></p>` : ''}
+            ${(r.errors || []).length ? `
+              <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2 text-[11px]">
+                <div class="flex items-center justify-between gap-2">
+                  <strong class="text-rose-300">${r.errors.length} row(s) isolated with validation errors</strong>
+                  <button type="button" id="btnDownloadJsonSyncErrors" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold">Download Errors CSV</button>
+                </div>
+                <div class="max-h-28 overflow-y-auto space-y-1 text-rose-100">
+                  ${r.errors.slice(0, 10).map(e => `<div>Row ${e.rowIndex} (${esc(e.rowId)}) · <strong>${esc(e.field)}</strong>: ${esc(e.reason)}</div>`).join('')}
+                </div>
+              </div>
+            ` : `<p class="text-[11px] text-emerald-300 font-semibold">Zero row-level errors — reconciliation complete.</p>`}
+          ` : `<p class="text-[11px] text-slate-400">Drop any dealer JSON file above to run validated batch upserts (ID → GSTIN → Dealer Name) with full reconciliation metrics.</p>`}
+        </div>
+      `;
+    }
+
+    async function runBatchedJsonSyncFile(file) {
+      if (!file) return;
+      if (session.role !== 'owner') return showToast('Only Director can run Batched JSON Sync.', 'error');
+      if (typeof window.JsonSyncPipeline === 'undefined') return showToast('JSON Sync Pipeline module not loaded.', 'error');
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text.replace(/^\uFEFF/, ''));
+        const res = await window.JsonSyncPipeline.syncJsonBatch(parsed, state.dealers || [], {
+          batchSize: 150,
+          defaultEmployee: 'Suresh'
+        });
+        state.dealers = res.dealers;
+        lastJsonReconciliation = res.report;
+        recordTallySyncStamp('dues', file.name, `Batched JSON Sync (${file.name}): +${res.report.inserted} new, ${res.report.updated} updated, ${res.report.failed} failed.`);
+        saveState();
+        renderNavAndMain();
+        showToast(`Batched Sync: +${res.report.inserted} new · ${res.report.updated} updated · ${res.report.failed} failed`);
+      } catch (err) {
+        showToast(`Batched JSON Sync error: ${err && err.message ? err.message : 'invalid JSON'}`, 'error');
+      }
+    }
+
+    function viewMonthClose() {
+      const sum = (window.MonthClose && window.MonthClose.computeSummary(state)) || {
+        dealersCount: (state.dealers || []).length, productsCount: (state.inventory || []).length,
+        totalDue: 0, critDue: 0, ordersCount: (state.orders || []).length, orderTotal: 0,
+        toursCount: (state.tourReports || []).length, tourClaimTotal: 0, claimsCount: (state.tadaClaims || []).length,
+        tadaClaimsTotal: 0, leavesCount: (state.leaveRequests || []).length, auditVerified: 0, auditMismatched: 0,
+        ticketsCount: (state.serviceTickets || []).length, electriciansCount: (state.electricians || []).length, plannerCount: (state.plannerReminders || []).length
+      };
+      const monthLabel = (window.MonthClose && window.MonthClose.currentMonthLabel()) || new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      const history = state.monthlyHistory || [];
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="archive" class="w-5 h-5 text-amber-400"></i> Month-End Closeout &amp; Archive PDF <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/35">v3.1</span>
+            </h2>
+            <p class="text-xs text-slate-400">Generate one complete offline A4 archive PDF for <strong>${esc(monthLabel)}</strong>, send to Director WhatsApp, then optionally reset monthly transactions while keeping masters forever.</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 border border-amber-500/35 text-amber-300 self-start sm:self-auto">Director Only</span>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-4"><p class="text-[11px] text-slate-400">Orders (Reset)</p><p class="text-xl font-extrabold text-amber-400">${sum.ordersCount}</p><p class="text-[11px] text-slate-400">${formatINR(sum.orderTotal)}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[11px] text-slate-400">Tours &amp; TA/DA Claims (Reset)</p><p class="text-xl font-extrabold text-sky-300">${sum.toursCount} / ${sum.claimsCount}</p><p class="text-[11px] text-slate-400">${formatINR(sum.tadaClaimsTotal)}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[11px] text-slate-400">Stock Audit Status</p><p class="text-xl font-extrabold text-emerald-300">${sum.auditVerified}/${sum.productsCount}</p><p class="text-[11px] text-rose-300">${sum.auditMismatched} variances</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[11px] text-slate-400">Permanent Masters (Kept)</p><p class="text-xl font-extrabold text-white">${sum.dealersCount} / ${sum.productsCount}</p><p class="text-[11px] text-slate-400">Dealers &amp; SKUs safe</p></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4 border border-emerald-500/30">
+          <h3 class="text-sm font-bold text-white">Step 1: Export &amp; Share Complete Archive PDF</h3>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="btnMcDownloadPdf" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Download A4 Archive PDF</button>
+            <button type="button" id="btnMcPrintPdf" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Print Report</button>
+            <button type="button" id="btnMcSendWa" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Send Archive to Director WhatsApp</button>
+          </div>
+          <p class="text-[11px] text-slate-400">Includes Executive Summary, Orders, Tours/TA-DA, Physical Stock Audit &amp; Variances, Dealer Dues Snapshot, Service Tickets, Electricians, and Planner Reminders.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3 border border-rose-500/35">
+          <h3 class="text-sm font-bold text-rose-300">Step 2: Approve &amp; Reset Monthly Transactions</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">Saves a summary snapshot in <strong>Monthly History</strong> and clears: <code>orders</code>, <code>tourReports</code>, <code>tadaClaims</code>, <code>leaveRequests</code>, <code>serviceTickets</code>, <code>plannerReminders</code>, and temporary physical count inputs. <strong>Permanently keeps:</strong> Dealers, Stock SKUs, Team/KYC, Electricians, Offers, Videos, Templates &amp; Settings.</p>
+          <label class="flex items-start gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="mcArchiveConfirmCb" type="checkbox" class="mt-0.5 accent-rose-500" />
+            <span>I have downloaded and verified the Month-End Archive PDF for <strong>${esc(monthLabel)}</strong>.</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="mcConfirmText" placeholder='Type CLOSE to confirm' class="px-3 py-2 rounded-xl bg-slate-950 border border-rose-500/40 text-xs text-white w-52 font-mono uppercase" />
+            <button type="button" id="btnMcApproveReset" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Approve Closeout &amp; Reset Month</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white">Past Closeout Snapshots (${history.length})</h3>
+          ${!history.length ? `<p class="text-xs text-slate-400">No archived closeouts recorded yet.</p>` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="text-slate-400 border-b border-slate-800"><th class="py-2 pr-3">Month</th><th class="py-2 px-3">Orders</th><th class="py-2 px-3">Order Value</th><th class="py-2 px-3">Tours</th><th class="py-2 px-3">Dues Snapshot</th><th class="py-2 pl-3">Closed On</th></tr></thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${history.map(h => `<tr><td class="py-2 pr-3 font-semibold text-white">${esc(h.month || h.label || '-')}</td><td class="py-2 px-3 text-slate-300">${h.ordersCount ?? 0}</td><td class="py-2 px-3 text-amber-300">${formatINR(h.sales ?? h.orderTotal ?? 0)}</td><td class="py-2 px-3 text-slate-300">${h.toursCount ?? 0}</td><td class="py-2 px-3 text-emerald-300">${formatINR(h.collections ?? h.totalDue ?? 0)}</td><td class="py-2 pl-3 text-slate-400">${esc(h.closedAt || '-')}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function performMonthCloseReset() {
+      if (session.role !== 'owner') return showToast('Only Director can close the month.', 'error');
+      const cb = document.getElementById('mcArchiveConfirmCb');
+      const txt = (document.getElementById('mcConfirmText')?.value || '').trim().toUpperCase();
+      if (!cb || !cb.checked) return showToast('Check the box confirming you downloaded the archive PDF first.', 'error');
+      if (txt !== 'CLOSE') return showToast('Type CLOSE to confirm monthly transaction reset.', 'error');
+      const monthLabel = (window.MonthClose && window.MonthClose.currentMonthLabel()) || new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      const sum = (window.MonthClose && window.MonthClose.computeSummary(state)) || { ordersCount: 0, orderTotal: 0, toursCount: 0, totalDue: 0 };
+      if (!Array.isArray(state.monthlyHistory)) state.monthlyHistory = [];
+      state.monthlyHistory.unshift({
+        month: monthLabel,
+        sales: sum.orderTotal,
+        collections: sum.totalDue,
+        ordersCount: sum.ordersCount,
+        toursCount: sum.toursCount,
+        claimsCount: sum.claimsCount || 0,
+        closedAt: new Date().toLocaleString('en-IN')
+      });
+      state.orders = [];
+      state.tourReports = [];
+      state.tadaClaims = [];
+      state.leaveRequests = [];
+      state.serviceTickets = [];
+      state.plannerReminders = [];
+      (state.inventory || []).forEach(p => { if (p) delete p.physicalQty; });
+      saveState();
+      renderNavAndMain();
+      showToast(`Closed ${monthLabel}! Archive saved & monthly transactions reset (masters kept safe).`);
+    }
+
+    function viewPhysicalStockAudit() {
+      const isOwner = session.role === 'owner';
+      const inv = state.inventory || [];
+      const counted = inv.filter(p => p && p.physicalQty != null && p.physicalQty !== '');
+      const variances = counted.filter(p => Number(p.physicalQty) !== Number(p.stock));
+      const shortageVal = variances.reduce((s, p) => {
+        const diff = Number(p.physicalQty) - Number(p.stock);
+        return diff < 0 ? s + Math.abs(diff) * (Number(p.cost) || 0) : s;
+      }, 0);
+      const q = invSearchQ.trim().toLowerCase();
+      const filtered = inv.filter(p => {
+        if (!p) return false;
+        const has = p.physicalQty != null && p.physicalQty !== '';
+        const diff = has ? Number(p.physicalQty) - Number(p.stock) : 0;
+        if (auditFilterMode === 'variance' && (!has || diff === 0)) return false;
+        if (auditFilterMode === 'shortage' && (!has || diff >= 0)) return false;
+        if (auditFilterMode === 'surplus' && (!has || diff <= 0)) return false;
+        if (auditFilterMode === 'counted' && !has) return false;
+        if (q && !`${p.code || ''} ${p.name || ''} ${p.category || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const pill = (active) => active ? 'bg-amber-500 text-slate-950 font-bold border-amber-500' : 'bg-slate-800 text-slate-300 border-slate-700 font-semibold';
+
+      return `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-4"><p class="text-[11px] text-slate-400">SKUs Counted</p><p class="text-xl font-extrabold text-white">${counted.length} / ${inv.length}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[11px] text-slate-400">Variances Found</p><p class="text-xl font-extrabold ${variances.length ? 'text-rose-400' : 'text-emerald-300'}">${variances.length}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[11px] text-slate-400">Shortage Cost Impact</p><p class="text-xl font-extrabold text-amber-400">${isOwner ? formatINR(shortageVal) : 'Owner Only'}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[11px] text-slate-400">Past Audits</p><p class="text-xl font-extrabold text-sky-300">${(state.stockAudits || []).length}</p></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            ${[['all','All'],['variance','Variances'],['shortage','Shortage'],['surplus','Surplus'],['counted','Counted']].map(([k, lbl]) => `<button type="button" data-audit-filter="${k}" class="btn-audit-filter px-3 py-1.5 rounded-full border ${pill(auditFilterMode === k)}">${lbl}</button>`).join('')}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btnExportAuditCsv" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Export Variance CSV</button>
+            ${isOwner ? `<button type="button" id="btnApplyAuditCounts" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Apply Counts to Stock</button>` : ''}
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead><tr class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+                <th class="py-2.5 px-3">Code</th><th class="py-2.5 px-3">Product</th><th class="py-2.5 px-3 text-right">System Qty</th><th class="py-2.5 px-3 text-center">Physical Count</th><th class="py-2.5 px-3 text-right">Variance</th>${isOwner ? '<th class="py-2.5 px-3 text-right">Cost Impact</th>' : ''}
+              </tr></thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${filtered.map(p => {
+                  const has = p.physicalQty != null && p.physicalQty !== '';
+                  const diff = has ? Number(p.physicalQty) - Number(p.stock) : null;
+                  const impact = (has && isOwner) ? diff * (Number(p.cost) || 0) : 0;
+                  return `<tr>
+                    <td class="py-2.5 px-3 font-mono text-slate-400">${esc(p.code || '-')}</td>
+                    <td class="py-2.5 px-3 font-semibold text-white">${esc(p.name)}<div class="text-[10px] text-slate-400">${esc(p.category || '')}</div></td>
+                    <td class="py-2.5 px-3 text-right font-bold text-slate-200">${p.stock} ${esc(p.unit || "No's")}</td>
+                    <td class="py-2.5 px-3 text-center"><input type="number" min="0" data-audit-sku="${esc(p.id)}" value="${has ? esc(p.physicalQty) : ''}" placeholder="Count" class="input-audit-qty w-24 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-center text-xs text-white font-mono" /></td>
+                    <td class="py-2.5 px-3 text-right font-bold ${!has ? 'text-slate-500' : diff < 0 ? 'text-rose-400' : diff > 0 ? 'text-emerald-300' : 'text-sky-300'}">${!has ? 'Pending' : (diff > 0 ? '+' + diff : diff)}</td>
+                    ${isOwner ? `<td class="py-2.5 px-3 text-right font-semibold ${impact < 0 ? 'text-rose-400' : impact > 0 ? 'text-emerald-300' : 'text-slate-400'}">${!has ? '—' : formatINR(impact)}</td>` : ''}
+                  </tr>`;
+                }).join('') || `<tr><td colspan="${isOwner ? 6 : 5}" class="py-8 text-center text-slate-400">No SKUs match this filter.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportStockAuditCsv() {
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['Code', 'Product', 'Category', 'System Qty', 'Physical Qty', 'Variance', 'Unit Cost', 'Cost Impact'].map(escCsv).join(',')];
+      (state.inventory || []).forEach(p => {
+        if (!p) return;
+        const has = p.physicalQty != null && p.physicalQty !== '';
+        const diff = has ? Number(p.physicalQty) - Number(p.stock) : '';
+        const impact = has ? diff * (Number(p.cost) || 0) : '';
+        rows.push([p.code || '', p.name || '', p.category || '', p.stock || 0, has ? p.physicalQty : '', diff, p.cost || 0, impact].map(escCsv).join(','));
+      });
+      downloadFile(`vcontrol_stock_audit_${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'), 'text/csv');
+      showToast('Exported Physical Stock Audit variance CSV!');
+    }
+
+    function applyPhysicalStockAudit() {
+      if (session.role !== 'owner') return showToast('Only Director can apply physical stock counts.', 'error');
+      let updated = 0;
+      const changes = [];
+      (state.inventory || []).forEach(p => {
+        if (!p || p.physicalQty == null || p.physicalQty === '') return;
+        const nextQty = Math.max(0, Math.round(Number(p.physicalQty)));
+        if (nextQty !== Number(p.stock)) {
+          changes.push({ code: p.code, name: p.name, from: Number(p.stock), to: nextQty });
+          p.stock = nextQty;
+          updated++;
+        }
+        delete p.physicalQty;
+      });
+      if (!Array.isArray(state.stockAudits)) state.stockAudits = [];
+      state.stockAudits.unshift({ id: 'AUD-' + Date.now().toString().slice(-5), date: new Date().toLocaleString('en-IN'), updatedCount: updated, changes });
+      saveState();
+      renderNavAndMain();
+      showToast(`Applied physical audit: ${updated} SKU(s) adjusted & snapshot saved.`);
+    }
+
+    function openEmpKycModal(userId) {
+      if (session.role !== 'owner') return showToast('Only Director can edit employee KYC & login profiles.', 'error');
+      const u = (state.teamUsers || []).find(x => x && (x.id === userId || x.name === userId));
+      if (!u) return showToast('Employee record not found.', 'error');
+      document.getElementById('kycUserId').value = u.id || u.name;
+      document.getElementById('kycName').value = u.name || '';
+      document.getElementById('kycRole').value = u.role || 'sales';
+      document.getElementById('kycPhone').value = normPhone10(u.phone || '');
+      document.getElementById('kycPin').value = '';
+      document.getElementById('kycAge').value = u.age || '';
+      document.getElementById('kycTadaCycle').value = u.tadaCycle || 'fortnightly';
+      document.getElementById('kycAadhaar').value = u.aadhaar || '';
+      document.getElementById('kycPan').value = u.pan || '';
+      document.getElementById('kycEmail').value = u.email || '';
+      document.getElementById('kycActive').checked = u.active !== false;
+      openModal('empKycModal');
+    }
+
+    function openVoiceCmdModal() {
+      pendingVoiceCmd = null;
+      document.getElementById('voiceCmdPreview')?.classList.add('hidden');
+      const inp = document.getElementById('voiceCmdInput');
+      if (inp) inp.value = '';
+      openModal('voiceCmdModal');
+    }
+
+    function runVoiceCmdPreview() {
+      if (!window.VoiceCommands) return showToast('Voice Commands module not loaded.', 'error');
+      const txt = (document.getElementById('voiceCmdInput')?.value || '').trim();
+      const parsed = window.VoiceCommands.parseCommand(txt, state, session.role, session.name);
+      pendingVoiceCmd = parsed;
+      const box = document.getElementById('voiceCmdPreview');
+      const pTxt = document.getElementById('voiceCmdPreviewText');
+      const applyBtn = document.getElementById('btnVoiceCmdApply');
+      if (!box || !pTxt) return;
+      pTxt.textContent = parsed.summary || '';
+      box.classList.remove('hidden');
+      const executable = ['navigate', 'update_stock', 'update_dealer_phone', 'add_planner', 'draft_order', 'search_product', 'search_dealer'].includes(parsed.type);
+      if (applyBtn) applyBtn.classList.toggle('hidden', !executable);
+    }
+
+    function applyVoiceCmdAction() {
+      const cmd = pendingVoiceCmd;
+      if (!cmd) return;
+      pendingVoiceCmd = null;
+      closeModal('voiceCmdModal');
+      if (cmd.type === 'navigate') {
+        if (cmd.subView === 'audit') invSubView = 'audit';
+        return setTab(cmd.tab);
+      }
+      if (cmd.type === 'search_product') {
+        invSubView = 'catalog';
+        invSearchQ = cmd.query;
+        return setTab('inventory');
+      }
+      if (cmd.type === 'search_dealer') {
+        dealerSearchQ = cmd.query;
+        return setTab('dealers');
+      }
+      if (cmd.type === 'update_stock') {
+        const sku = (state.inventory || []).find(s => s && s.id === cmd.skuId);
+        if (sku) {
+          sku.physicalQty = cmd.newQty;
+          saveState();
+          invSubView = 'audit';
+          setTab('inventory');
+          showToast(`Physical count updated: ${sku.name} → ${cmd.newQty}`);
+        }
+        return;
+      }
+      if (cmd.type === 'update_dealer_phone') {
+        const d = (state.dealers || []).find(x => x && x.id === cmd.dealerId);
+        if (d) {
+          d.phone = cmd.newPhone;
+          saveState();
+          renderNavAndMain();
+          showToast(`Updated phone for ${d.name} → ${cmd.newPhone}`);
+        }
+        return;
+      }
+      if (cmd.type === 'add_planner') {
+        if (!Array.isArray(state.plannerReminders)) state.plannerReminders = [];
+        state.plannerReminders.unshift({
+          id: 'PLN-' + Date.now().toString().slice(-5),
+          title: cmd.title,
+          date: getIstParts().dateKey,
+          category: 'general',
+          owner: session.name || 'Director',
+          status: 'open',
+          repeat: 'none',
+          isPrivate: false
+        });
+        saveState();
+        setTab('planner');
+        showToast(`Added reminder: ${cmd.title}`);
+        return;
+      }
+      if (cmd.type === 'draft_order') {
+        openOrderModal(null);
+        const sel = document.getElementById('orderDealerId');
+        if (sel && cmd.dealerId) sel.value = cmd.dealerId;
+        orderCart = [{ skuId: cmd.skuId, qty: cmd.qty }];
+        renderOrderCart();
+        updateOrderPreview();
+        showToast(`Order draft pre-filled for ${cmd.dealerName}!`);
+      }
+    }
+
+    async function openLodgeFinderModal(nearCity) {
+      const inp = document.getElementById('lodgeSearchInput');
+      const box = document.getElementById('lodgeResultsBox');
+      if (inp) inp.value = nearCity || '';
+      if (box) box.innerHTML = '<p class="text-slate-400">Searching lodges...</p>';
+      openModal('lodgeFinderModal');
+      if (!window.IndiaPlaces) {
+        if (box) box.innerHTML = '<p class="text-rose-300">India Places directory module not loaded.</p>';
+        return;
+      }
+      const list = await window.IndiaPlaces.suggestLodges('', nearCity || '');
+      if (box) {
+        box.innerHTML = (list || []).map(l => `
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-white">${esc(l.name)}</p>
+              <p class="text-[11px] text-slate-400">${esc(l.city || '')}${l.rate ? ` · ~₹${l.rate}/night` : ''}${l.phone ? ` · ${esc(l.phone)}` : ''}</p>
+            </div>
+            ${l.phone ? `<a href="tel:${esc(String(l.phone).replace(/[^+\d]/g, ''))}" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Call</a>` : ''}
+          </div>
+        `).join('') || '<p class="text-slate-400">No lodges found.</p>';
+      }
+    }
+
+    async function autoEstimateTourKm() {
+      const fromVal = (document.getElementById('tourFrom')?.value || '').trim();
+      const toVal = (document.getElementById('tourTo')?.value || '').trim();
+      if (!fromVal || !toVal) return showToast('Enter both From and To places first.', 'error');
+      if (!window.IndiaPlaces) return showToast('India Places module not loaded.', 'error');
+      const res = await window.IndiaPlaces.estimateRoadKm(fromVal, toVal);
+      if (res && res.km > 0) {
+        const kmEl = document.getElementById('tourKm');
+        if (kmEl) { kmEl.value = res.km; kmEl.dispatchEvent(new Event('input', { bubbles: true })); }
+        showToast(`Estimated road distance: ${res.km} km (${res.source || 'offline estimator'})`);
+      } else {
+        showToast('Could not estimate distance automatically — enter KM manually.', 'error');
+      }
+    }
+
+    // Delegated v3.1 event wiring (registered once at module level)
+    document.getElementById('btnHeaderVoiceCmd')?.addEventListener('click', openVoiceCmdModal);
+    document.getElementById('btnVoiceCmdParse')?.addEventListener('click', runVoiceCmdPreview);
+    document.getElementById('btnVoiceCmdApply')?.addEventListener('click', applyVoiceCmdAction);
+    document.getElementById('btnVoiceCmdCancel')?.addEventListener('click', () => {
+      pendingVoiceCmd = null;
+      document.getElementById('voiceCmdPreview')?.classList.add('hidden');
+    });
+    document.getElementById('btnVoiceCmdMic')?.addEventListener('click', () => {
+      if (!window.VoiceCommands) return;
+      const lang = document.getElementById('voiceCmdLang')?.value || 'en-IN';
+      const stEl = document.getElementById('voiceCmdStatus');
+      const inp = document.getElementById('voiceCmdInput');
+      window.VoiceCommands.startListening(
+        lang,
+        (transcript, isFinal) => {
+          if (inp) inp.value = transcript;
+          if (isFinal) runVoiceCmdPreview();
+        },
+        (listening, msg) => {
+          if (stEl) stEl.textContent = msg;
+        }
+      );
+    });
+    document.getElementById('btnLodgeSearch')?.addEventListener('click', () => {
+      openLodgeFinderModal(document.getElementById('lodgeSearchInput')?.value || '');
+    });
+    document.getElementById('btnNativeOrderPdfA5')?.addEventListener('click', () => {
+      if (window.OrderPDF && currentA5OrderObj) {
+        const fn = window.OrderPDF.downloadPdf(currentA5OrderObj, 'A5');
+        showToast(`Downloaded offline vector ${fn}`);
+      }
+    });
+    document.getElementById('btnNativeOrderPdfA4')?.addEventListener('click', () => {
+      if (window.OrderPDF && currentA5OrderObj) {
+        const fn = window.OrderPDF.downloadPdf(currentA5OrderObj, 'A4');
+        showToast(`Downloaded offline vector ${fn}`);
+      }
+    });
+    document.getElementById('btnNativeOrderPdfShare')?.addEventListener('click', () => {
+      if (window.OrderPDF && currentA5OrderObj) {
+        window.OrderPDF.shareWhatsAppPDF(currentA5OrderObj, 'A5', showToast);
+      }
+    });
+    document.getElementById('empKycForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (session.role !== 'owner') return;
+      const key = document.getElementById('kycUserId').value;
+      const u = (state.teamUsers || []).find(x => x && (x.id === key || x.name === key));
+      if (!u) return;
+      const aadhaarDigits = (document.getElementById('kycAadhaar').value || '').replace(/\D/g, '');
+      if (aadhaarDigits && aadhaarDigits.length !== 12) return showToast('Aadhaar must be exactly 12 digits.', 'error');
+      const panVal = (document.getElementById('kycPan').value || '').trim().toUpperCase();
+      if (panVal && !/^[A-Z]{5}\d{4}[A-Z]$/.test(panVal)) return showToast('PAN must be 10 characters (e.g. ABCDE1234F).', 'error');
+      const phoneVal = normPhone10(document.getElementById('kycPhone').value || '');
+      if (document.getElementById('kycPhone').value.trim() && phoneVal.length !== 10) return showToast('Enter a valid 10-digit mobile number.', 'error');
+      u.name = document.getElementById('kycName').value.trim() || u.name;
+      u.role = document.getElementById('kycRole').value;
+      if (phoneVal) u.phone = phoneVal;
+      const newPin = document.getElementById('kycPin').value.trim();
+      if (newPin) u.pin = newPin;
+      const ageVal = Number(document.getElementById('kycAge').value);
+      u.age = Number.isFinite(ageVal) && ageVal >= 18 ? ageVal : '';
+      u.tadaCycle = document.getElementById('kycTadaCycle').value;
+      u.aadhaar = aadhaarDigits;
+      u.pan = panVal;
+      u.email = (document.getElementById('kycEmail').value || '').trim();
+      u.active = !!document.getElementById('kycActive').checked;
+      saveState();
+      closeModal('empKycModal');
+      renderNavAndMain();
+      showToast(`Saved KYC & login profile for ${u.name}!`);
+    });
+    document.body.addEventListener('click', (e) => {
+      if (e.target.closest('#btnMcDownloadPdf') && window.MonthClose) {
+        const fn = window.MonthClose.downloadMonthlyPdf(state);
+        showToast(`Downloaded ${fn}`);
+      } else if (e.target.closest('#btnMcPrintPdf') && window.MonthClose) {
+        window.MonthClose.printMonthlyReport(state);
+      } else if (e.target.closest('#btnMcSendWa') && window.MonthClose) {
+        const owner = (state.teamUsers || []).find(u => u && u.role === 'owner');
+        window.MonthClose.sendToOwnerWhatsApp(state, null, (owner && owner.phone) || state.settings?.helpline, showToast);
+      } else if (e.target.closest('#btnMcApproveReset')) {
+        performMonthCloseReset();
+      } else if (e.target.closest('#btnExportAuditCsv')) {
+        exportStockAuditCsv();
+      } else if (e.target.closest('#btnApplyAuditCounts')) {
+        applyPhysicalStockAudit();
+      } else if (e.target.closest('.btn-inv-subview')) {
+        invSubView = e.target.closest('.btn-inv-subview').dataset.invView || 'catalog';
+        renderNavAndMain();
+      } else if (e.target.closest('.btn-audit-filter')) {
+        auditFilterMode = e.target.closest('.btn-audit-filter').dataset.auditFilter || 'all';
+        renderNavAndMain();
+      } else if (e.target.closest('.btn-emp-kyc')) {
+        openEmpKycModal(e.target.closest('.btn-emp-kyc').dataset.userKey);
+      } else if (e.target.closest('#btnDownloadJsonSyncErrors') && lastJsonReconciliation && window.JsonSyncPipeline) {
+        const csv = window.JsonSyncPipeline.errorsToCsv(lastJsonReconciliation.errors);
+        downloadFile('vcontrol_json_sync_errors.csv', csv, 'text/csv');
+        showToast('Downloaded JSON Sync error report CSV.');
+      } else if (e.target.closest('#btnAutoTourKm')) {
+        autoEstimateTourKm();
+      } else if (e.target.closest('#btnFindTourLodges')) {
+        openLodgeFinderModal(document.getElementById('tourTo')?.value || '');
+      }
+    });
+    document.body.addEventListener('change', (e) => {
+      if (e.target.id === 'batchedJsonSyncInput') {
+        const f = e.target.files && e.target.files[0];
+        if (f) runBatchedJsonSyncFile(f);
+        e.target.value = '';
+      } else if (e.target.classList && e.target.classList.contains('input-audit-qty')) {
+        const sku = (state.inventory || []).find(s => s && s.id === e.target.dataset.auditSku);
+        if (sku) {
+          const val = String(e.target.value || '').trim();
+          if (val === '') delete sku.physicalQty;
+          else sku.physicalQty = Math.max(0, Math.round(Number(val) || 0));
+          saveState();
+          renderNavAndMain();
+        }
+      }
+    });
 
     // ==================== OWNER DASHBOARD ====================
     function viewOwnerDashboard() {
@@ -5328,10 +6013,17 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white">${isOwner ? 'Godown Stock &amp; Margin Engine (Director)' : 'Godown Stock Availability (View-Only)'}</h2>
-            <p class="text-xs text-slate-400">${isOwner ? 'Purchase costs, dealer rates, profit margins, and deliberate restocking' : 'Live warehouse unit availability &amp; dealer rates — purchase costs &amp; margins are hidden'}</p>
+            <p class="text-xs text-slate-400">${invSubView === 'audit' ? 'Compare Tally/System stock vs physical count, track cost impact &amp; export variance CSV' : (isOwner ? 'Purchase costs, dealer rates, profit margins, and deliberate restocking' : 'Live warehouse unit availability &amp; dealer rates — purchase costs &amp; margins are hidden')}</p>
           </div>
-          ${isOwner ? '<button type="button" class="btn-open-sku inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="plus" class="w-4 h-4"></i> Add SKU</button>' : ''}
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-slate-900 border border-slate-700 p-0.5 text-xs">
+              <button type="button" data-inv-view="catalog" class="btn-inv-subview px-3 py-1.5 rounded-lg font-bold transition ${invSubView !== 'audit' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}">Catalog</button>
+              <button type="button" data-inv-view="audit" class="btn-inv-subview px-3 py-1.5 rounded-lg font-bold transition ${invSubView === 'audit' ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white'}">Physical Audit</button>
+            </div>
+            ${(isOwner && invSubView !== 'audit') ? '<button type="button" class="btn-open-sku inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950"><i data-lucide="plus" class="w-4 h-4"></i> Add SKU</button>' : ''}
+          </div>
         </div>
+        ${invSubView === 'audit' ? viewPhysicalStockAudit() : `
 
         <!-- Stock Search & Tally Stock Group Filter Bar (v3.0) -->
         <div class="glass-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -5472,6 +6164,7 @@
             </table>
           </div>
         </div>
+        `}
       `;
     }
 
@@ -5519,6 +6212,20 @@
       const rows = getOrderLineRows(o);
       const sheet = document.getElementById('a5PrintSheet');
       if (!sheet) return;
+      currentA5OrderObj = {
+        id: o.id,
+        date: o.date,
+        dealer: o.dealerName,
+        gstin: dealer.gstin || '',
+        phone: dealer.phone || '',
+        place: dealer.city || '',
+        status: o.status,
+        transporter: o.transporter || '',
+        lr: o.lr || '',
+        total: Number(o.total) || 0,
+        lines: rows.map(r => ({ name: r.name, qty: r.qty, price: r.rate, gstPct: r.gst }))
+      };
+      ['btnNativeOrderPdfA5', 'btnNativeOrderPdfA4', 'btnNativeOrderPdfShare'].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
       currentA5Meta = {
         filename: `VCONTROL_Order_${String(o.id || 'Voucher').replace(/[^A-Za-z0-9_-]/g, '')}.pdf`,
         title: `V-CONTROL Order ${o.id}`,
@@ -5599,6 +6306,8 @@
     function openA5TourVoucher(t, autoPrint = false) {
       const sheet = document.getElementById('a5PrintSheet');
       if (!sheet) return;
+      currentA5OrderObj = null;
+      ['btnNativeOrderPdfA5', 'btnNativeOrderPdfA4', 'btnNativeOrderPdfShare'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
       const mainFare = Number(t.mainExpense ?? t.expense ?? 0);
       const localFare = Number(t.localFare || 0);
       const da = Number(t.fixedDA ?? state.fixedDailyDA ?? 250);
@@ -6722,10 +7431,14 @@
                       <button type="button" data-emp-wa-uid="${esc(u.id)}" class="btn-emp-wa-chat inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35">
                         <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA Chat
                       </button>
+                      <button type="button" data-user-key="${esc(u.id || u.name)}" class="btn-emp-kyc inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35">
+                        <i data-lucide="id-card" class="w-3.5 h-3.5"></i> KYC / Profile
+                      </button>
                       ${u.role === 'sales' ? (() => {
                         const cnt = (state.dealers || []).filter(d => String(d.assignedTo || '').toLowerCase() === String(u.name || '').toLowerCase()).length;
                         return `<button type="button" data-assign-emp="${esc(u.name)}" class="btn-open-bulk-assign inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition"><i data-lucide="link-2" class="w-3.5 h-3.5"></i> Link Dealers (${cnt})</button>`;
                       })() : ''}
+                      ${(u.aadhaar || u.pan || u.age) ? `<span class="text-[10px] font-mono text-slate-400">${u.age ? `${esc(u.age)}y` : ''}${maskAadhaar(u.aadhaar) ? ` · UID:${maskAadhaar(u.aadhaar)}` : ''}${u.pan ? ` · PAN:${esc(u.pan)}` : ''}</span>` : ''}
                     </div>
                     <button type="button" data-emp-uid="${esc(u.id)}" class="btn-save-emp px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Employee Changes</button>
                   </div>
@@ -8787,7 +9500,10 @@
                 <input id="tourBizAmt" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               </div>
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Km</label>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <label class="text-[11px] text-slate-400">Km</label>
+                  <button type="button" id="btnAutoTourKm" class="text-[10px] font-bold text-sky-400 hover:text-sky-300">Auto KM</button>
+                </div>
                 <input id="tourKm" type="number" min="0" value="40" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               </div>
               <div>
@@ -8808,7 +9524,10 @@
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Lodge Charge (₹) 🔒</label>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <label class="text-[11px] text-slate-400">Lodge Charge (₹) 🔒</label>
+                  <button type="button" id="btnFindTourLodges" class="text-[10px] font-bold text-amber-400 hover:text-amber-300">Lodges</button>
+                </div>
                 <input id="tourLodgeCharge" type="number" readonly value="0" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-sky-500/30 text-xs font-bold text-sky-300 cursor-not-allowed" />
               </div>
               <div>
@@ -9033,7 +9752,7 @@
 
     // ==================== DEALER PORTAL VIEWS ====================
     function viewDealerHome() {
-      const d = state.dealers.find(x => x.id === session.dealerId) || state.dealers[0];
+      const d = (state.dealers || []).find(x => x && x.id === session.dealerId) || (state.dealers && state.dealers[0]) || { name: session.name || 'Dealer', limit: 0, due: 0, discountPct: 0, aging: 0 };
       const activeOffers = state.offers.filter(o => o.active);
       const pct = Number(d.limit) > 0 ? Math.min(100, Math.round((Number(d.due) / Number(d.limit)) * 100)) : 0;
 
@@ -16673,14 +17392,24 @@ ${roundOffXml}${invXml}
         const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=6&q=${encodeURIComponent(q)}`, {}, 8000);
         const items = await res.json();
         if (mySeq !== placeSearchSeq) return;
-        if (!Array.isArray(items) || !items.length) { box.classList.add('hidden'); return; }
-        box.innerHTML = items.map(it => {
-          const cleanName = String(it.display_name || '').split(',').slice(0, 3).map(s => s.trim()).join(', ');
-          return `<button type="button" data-pick-input="${inputId}" data-pick-box="${boxId}" data-pick-val="${esc(cleanName)}" class="btn-pick-place w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-amber-500/20 hover:text-amber-300 border-b border-slate-800 last:border-0">${esc(cleanName)}</button>`;
-        }).join('');
+        let suggestions = Array.isArray(items) && items.length
+          ? items.map(it => String(it.display_name || '').split(',').slice(0, 3).map(s => s.trim()).join(', '))
+          : [];
+        if (!suggestions.length && window.IndiaPlaces) {
+          suggestions = (window.IndiaPlaces.searchLocal(q) || []).slice(0, 6).map(p => window.IndiaPlaces.formatLabel(p));
+        }
+        if (!suggestions.length) { box.classList.add('hidden'); return; }
+        box.innerHTML = suggestions.map(cleanName => `<button type="button" data-pick-input="${inputId}" data-pick-box="${boxId}" data-pick-val="${esc(cleanName)}" class="btn-pick-place w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-amber-500/20 hover:text-amber-300 border-b border-slate-800 last:border-0">${esc(cleanName)}</button>`).join('');
         box.classList.remove('hidden');
       } catch (err) {
-        if (mySeq === placeSearchSeq) box.classList.add('hidden');
+        if (mySeq !== placeSearchSeq) return;
+        const localHits = window.IndiaPlaces ? (window.IndiaPlaces.searchLocal(q) || []).slice(0, 6).map(p => window.IndiaPlaces.formatLabel(p)) : [];
+        if (localHits.length) {
+          box.innerHTML = localHits.map(cleanName => `<button type="button" data-pick-input="${inputId}" data-pick-box="${boxId}" data-pick-val="${esc(cleanName)}" class="btn-pick-place w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-amber-500/20 hover:text-amber-300 border-b border-slate-800 last:border-0">${esc(cleanName)}</button>`).join('');
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
       }
     }
 
