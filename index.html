@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V-CONTROL" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3.1" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=3.1" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3.2" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=3.2" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -19,11 +19,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="/js/order-pdf.js?v=3.1"></script>
-  <script src="/js/month-close.js?v=3.1"></script>
-  <script src="/js/voice-commands.js?v=3.1"></script>
-  <script src="/js/json-sync-pipeline.js?v=3.1"></script>
-  <script src="/js/india-places.js?v=3.1"></script>
+  <script src="/js/order-pdf.js?v=3.2"></script>
+  <script src="/js/month-close.js?v=3.2"></script>
+  <script src="/js/voice-commands.js?v=3.2"></script>
+  <script src="/js/json-sync-pipeline.js?v=3.2"></script>
+  <script src="/js/india-places.js?v=3.2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1507,7 +1507,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">V-CONTROL ELECTRIC</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v3.1</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">v3.2</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-400 truncate">Customer Service, Install Videos & Dealer Onboarding</p>
         </div>
@@ -1517,6 +1517,10 @@
         <button id="btnInstallPwa" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-sm">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Install App</span>
+        </button>
+        <button id="btnToggleDemo" type="button" title="Preview isolated sample data without changing your real data or cloud" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/35 transition">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+          <span id="btnToggleDemoLabel">Demo</span>
         </button>
         <button id="btnHeaderVoiceCmd" type="button" title="Voice & Text Command Bar (Preview Before Apply)" class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">
           <i data-lucide="mic" class="w-4 h-4"></i>
@@ -1569,6 +1573,15 @@
     </div>
   </header>
 
+  <!-- Persistent Demo Mode Isolation Banner (Shown only while previewing sample data) -->
+  <div id="demoModeBanner" class="hidden items-center justify-between gap-3 flex-wrap max-w-7xl mx-auto px-4 sm:px-6 py-2.5 mt-3 rounded-xl bg-violet-600/20 border border-violet-500/45 text-violet-100">
+    <div class="flex items-center gap-2 text-xs sm:text-sm min-w-0">
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-violet-500 text-white shrink-0">Demo Mode</span>
+      <span class="truncate">Showing <strong>sample data</strong> (isolated — never saved to your real workspace or Supabase cloud).</span>
+    </div>
+    <button id="btnExitDemoBanner" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-500 hover:bg-violet-400 text-white shrink-0 transition">Exit Demo → Back to Clean Data</button>
+  </div>
+
   <!-- Main Workspace -->
   <main id="appMain" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6"></main>
 
@@ -1590,7 +1603,7 @@
     <div class="vc-tilt-target glass-card rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v3.1</span></h3>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">V-CONTROL ELECTRIC Login <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">v3.2</span></h3>
           <p class="text-xs text-slate-400">Director: Email ID or Mobile (…3233) · Staff: Mobile + PIN</p>
           <p id="dealerLoginDisabledNote" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Dealer login is temporarily disabled — contact V-CONTROL ELECTRIC.</p>
         </div>
@@ -1617,6 +1630,10 @@
           <button id="btnToggleDirectorReset" type="button" class="text-sky-300 hover:text-sky-200 font-semibold underline underline-offset-2">Forgot / Send Director Password?</button>
         </div>
       </form>
+      <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-400">Clean workspace ready for upload.</span>
+        <button id="btnLoginDemo" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/35 transition">Try Demo (Preview Sample Data)</button>
+      </div>
 
       <div id="directorResetBox" class="hidden p-3.5 rounded-xl bg-slate-900/90 border border-sky-500/35 space-y-2.5">
         <div>
@@ -2474,8 +2491,12 @@
       </div>
 
       <!-- Pinned Footer (Always Visible) -->
-      <div class="px-4 sm:px-5 py-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2 shrink-0">
-        <button id="btnResetDemo" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">Reset Sample Data</button>
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-800 bg-slate-950/60 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btnResetDemo" type="button" class="text-xs text-violet-300 hover:text-violet-200 font-semibold">Load Demo Sample Data</button>
+          <span class="text-slate-700">|</span>
+          <button id="btnClearForUpload" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">Clean for Upload</button>
+        </div>
         <button data-close-modal="settingsModal" type="button" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Close</button>
       </div>
     </div>
@@ -2884,6 +2905,41 @@
         { id: 'u_suresh', name: 'Suresh', role: 'sales', pin: '4444' },
         { id: 'u_mahesh', name: 'Mahesh', role: 'sales', pin: '5555' }
       ],
+      dealers: [],
+      dealerRequests: [],
+      inventory: [],
+      orders: [],
+      offers: [],
+      serviceOtps: [],
+      serviceTickets: [],
+      videos: [],
+      employeeTargets: [],
+      leaveRequests: [],
+      broadcastTemplates: [
+        { id: 'tpl1', title: 'Festival Wishes (Sankranti)', text: 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC, {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.' },
+        { id: 'tpl2', title: 'Scheme / Offer Alert', text: 'Special V-CONTROL ELECTRIC Dealer Scheme for {name}! Book 10+ V-CONTROL 244 Digital Controllers or Single-Phase Panels this week for extra scheme benefits. Reply to confirm your transport order!' },
+        { id: 'tpl3', title: 'New Stock Arrival', text: 'Namaskara {name}, fresh V-CONTROL ELECTRIC stock (MK1, Premium 18A, 244 Controllers & Dry-Run Panels) is ready at V-CONTROL ELECTRIC, Kalaburagi. Send your requirement for same-day dispatch!' },
+        { id: 'tpl4', title: 'Electrician Video & Helpline', text: 'Hello {name}, share V-CONTROL ELECTRIC wiring & dry-run setup videos with your site electricians! For any technical or warranty support, call our Helpline: +91 9886015571.' }
+      ],
+      fixedDailyDA: 250,
+      fixedLodgeCharge: 600,
+      bonusSlabs: [
+        { aboveAmount: 100000, pct: 1 },
+        { aboveAmount: 200000, pct: 1.5 }
+      ],
+      tourReports: [],
+      monthlyHistory: [],
+      electricians: [],
+      plannerReminders: [],
+      tadaClaims: [],
+      tadaBypassPins: [],
+      stockAudits: [],
+      gmailContacts: []
+    };
+
+    const SAMPLE_DEMO_STATE = {
+      settings: JSON.parse(JSON.stringify(DEFAULT_STATE.settings)),
+      teamUsers: JSON.parse(JSON.stringify(DEFAULT_STATE.teamUsers)),
       dealers: [
         { id: 'd1', name: 'Avani Distributors', proprietor: 'Prakash Patil', city: 'Kalaburagi, KA', phone: '9845011223', gstin: '29AABCA1122A1Z5', transporter: 'Local Tempo', assignedTo: 'Suresh', limit: 300000, due: 142500, aging: 22, pin: '6001', discountPct: 3 },
         { id: 'd2', name: 'Shanti Electricals', proprietor: 'Maheshwari Devi', city: 'Kalaburagi, KA', phone: '9880144556', gstin: '29AABCS4455B1Z2', transporter: 'Direct Counter', assignedTo: 'Suresh', limit: 250000, due: 218000, aging: 41, pin: '6002', discountPct: 0 },
@@ -2934,18 +2990,10 @@
         { id: 'LV-101', employee: 'Suresh', fromDate: '2026-12-04', toDate: '2026-12-04', days: 1, leaveType: 'Casual Leave', reason: 'Family function in Kalaburagi', status: 'Approved', appliedOn: '2026-12-02', ownerRemark: 'Approved' },
         { id: 'LV-102', employee: 'Mahesh', fromDate: '2026-12-11', toDate: '2026-12-12', days: 2, leaveType: 'Sick / Medical Leave', reason: 'Fever & doctor consultation', status: 'Pending Approval', appliedOn: '2026-12-09', ownerRemark: '' }
       ],
-      broadcastTemplates: [
-        { id: 'tpl1', title: 'Festival Wishes (Sankranti)', text: 'Warm Makara Sankranti wishes from V-CONTROL ELECTRIC, {name}! May this harvest season bring prosperity, smooth pump operations, and great business ahead.' },
-        { id: 'tpl2', title: 'Scheme / Offer Alert', text: 'Special V-CONTROL ELECTRIC Dealer Scheme for {name}! Book 10+ V-CONTROL 244 Digital Controllers or Single-Phase Panels this week for extra scheme benefits. Reply to confirm your transport order!' },
-        { id: 'tpl3', title: 'New Stock Arrival', text: 'Namaskara {name}, fresh V-CONTROL ELECTRIC stock (MK1, Premium 18A, 244 Controllers & Dry-Run Panels) is ready at V-CONTROL ELECTRIC, Kalaburagi. Send your requirement for same-day dispatch!' },
-        { id: 'tpl4', title: 'Electrician Video & Helpline', text: 'Hello {name}, share V-CONTROL ELECTRIC wiring & dry-run setup videos with your site electricians! For any technical or warranty support, call our Helpline: +91 9886015571.' }
-      ],
-      fixedDailyDA: 250,
-      fixedLodgeCharge: 600,
-      bonusSlabs: [
-        { aboveAmount: 100000, pct: 1 },
-        { aboveAmount: 200000, pct: 1.5 }
-      ],
+      broadcastTemplates: JSON.parse(JSON.stringify(DEFAULT_STATE.broadcastTemplates)),
+      fixedDailyDA: DEFAULT_STATE.fixedDailyDA,
+      fixedLodgeCharge: DEFAULT_STATE.fixedLodgeCharge,
+      bonusSlabs: JSON.parse(JSON.stringify(DEFAULT_STATE.bonusSlabs)),
       tourReports: [
         { id: 'TR-204', date: '2026-12-08', employee: 'Suresh', route: 'Kalaburagi → Surpur', dealerName: 'Sri Venkateshwara Electricals & Hardware', purpose: 'Order Taken', businessAmt: 24190, km: 148, expense: 620, followUp: '2026-12-14', gps: '16.5214, 76.7570 · 11:40 AM', notes: 'Booked 10 single-phase panels; dealer asked for V-CONTROL 244 demo.', status: 'Pending Approval' },
         { id: 'TR-203', date: '2026-12-06', employee: 'Mahesh', route: 'Kalaburagi → Devni (MH)', dealerName: 'Basaveshwar Machinery', purpose: 'Payment Collection', businessAmt: 45000, km: 112, expense: 480, followUp: '2026-12-18', gps: '18.2105, 77.1290 · 03:15 PM', notes: 'Collected ₹45,000 NEFT confirmation; discussed Sankranti scheme.', status: 'Approved' }
@@ -2959,6 +3007,9 @@
         { month: 'Dec', sales: 485000, collections: 390000 }
       ]
     };
+
+    let demoMode = false;
+    let realStateBackup = null;
 
     let state = loadState();
     // Default session = public (Customer Service, Videos & Become a Dealer)
@@ -3452,6 +3503,7 @@
 
     let _lastStorageWarnMs = 0;
     function saveState() {
+      if (demoMode) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
@@ -3460,6 +3512,135 @@
           showToast('Offline storage is full — tap Sync Now & export JSON backup.', 'error');
         }
       }
+    }
+
+    function getCleanBusinessState(baseState) {
+      const src = baseState || state || DEFAULT_STATE;
+      const def = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return normalizeStateShape({
+        settings: JSON.parse(JSON.stringify(src.settings || def.settings)),
+        teamUsers: JSON.parse(JSON.stringify(Array.isArray(src.teamUsers) && src.teamUsers.length ? src.teamUsers : def.teamUsers)),
+        broadcastTemplates: JSON.parse(JSON.stringify(Array.isArray(src.broadcastTemplates) && src.broadcastTemplates.length ? src.broadcastTemplates : def.broadcastTemplates)),
+        fixedDailyDA: src.fixedDailyDA !== undefined ? src.fixedDailyDA : def.fixedDailyDA,
+        fixedLodgeCharge: src.fixedLodgeCharge !== undefined ? src.fixedLodgeCharge : def.fixedLodgeCharge,
+        bonusSlabs: JSON.parse(JSON.stringify(Array.isArray(src.bonusSlabs) && src.bonusSlabs.length ? src.bonusSlabs : def.bonusSlabs)),
+        gmailSettings: JSON.parse(JSON.stringify(src.gmailSettings || { ownerEmail: '' })),
+        dealers: [],
+        dealerRequests: [],
+        inventory: [],
+        orders: [],
+        offers: [],
+        serviceOtps: [],
+        serviceTickets: [],
+        videos: [],
+        employeeTargets: [],
+        leaveRequests: [],
+        tourReports: [],
+        monthlyHistory: [],
+        electricians: [],
+        plannerReminders: [],
+        tadaClaims: [],
+        tadaBypassPins: [],
+        stockAudits: [],
+        gmailContacts: [],
+        tallySyncMeta: { lastMasterSync: '', lastDuesSync: '', lastStockSync: '', lastSourceLabel: '', lastSummary: '' }
+      });
+    }
+
+    function updateDemoModeUI() {
+      const banner = document.getElementById('demoModeBanner');
+      if (banner) {
+        banner.classList.toggle('hidden', !demoMode);
+        banner.classList.toggle('flex', demoMode);
+      }
+      const hdrBtn = document.getElementById('btnToggleDemo');
+      const hdrLbl = document.getElementById('btnToggleDemoLabel');
+      if (hdrBtn) {
+        hdrBtn.classList.toggle('bg-violet-500', demoMode);
+        hdrBtn.classList.toggle('text-white', demoMode);
+        hdrBtn.classList.toggle('border-violet-400', demoMode);
+        hdrBtn.classList.toggle('bg-violet-500/15', !demoMode);
+        hdrBtn.classList.toggle('text-violet-300', !demoMode);
+        hdrBtn.classList.toggle('border-violet-500/35', !demoMode);
+      }
+      if (hdrLbl) hdrLbl.textContent = demoMode ? 'Exit Demo' : 'Demo';
+      const resetBtn = document.getElementById('btnResetDemo');
+      if (resetBtn) resetBtn.textContent = demoMode ? 'Exit Demo (Back to Real Data)' : 'Load Demo Sample Data';
+      const loginDemoBtn = document.getElementById('btnLoginDemo');
+      if (loginDemoBtn) loginDemoBtn.textContent = demoMode ? 'Exit Demo Mode (Back to Clean Real Data)' : 'Try Demo (Preview Sample Data)';
+      if (typeof setSyncLabel === 'function') {
+        if (demoMode) {
+          setSyncLabel('Demo Mode · Cloud Sync Paused', false);
+        } else if (typeof supaClient !== 'undefined' && supaClient) {
+          setSyncLabel('Supabase Cloud Connected · Live Sync', false);
+        } else {
+          setSyncLabel('Offline Ready · Supabase Sync Ready', false);
+        }
+      }
+    }
+
+    function enterDemoMode(opts = {}) {
+      if (!demoMode) {
+        realStateBackup = JSON.parse(JSON.stringify(state));
+      }
+      demoMode = true;
+      const sample = JSON.parse(JSON.stringify(SAMPLE_DEMO_STATE));
+      const base = realStateBackup || state || DEFAULT_STATE;
+      sample.settings = JSON.parse(JSON.stringify(base.settings || DEFAULT_STATE.settings));
+      sample.teamUsers = JSON.parse(JSON.stringify(Array.isArray(base.teamUsers) && base.teamUsers.length ? base.teamUsers : DEFAULT_STATE.teamUsers));
+      sample.broadcastTemplates = JSON.parse(JSON.stringify(Array.isArray(base.broadcastTemplates) && base.broadcastTemplates.length ? base.broadcastTemplates : DEFAULT_STATE.broadcastTemplates));
+      sample.bonusSlabs = JSON.parse(JSON.stringify(Array.isArray(base.bonusSlabs) && base.bonusSlabs.length ? base.bonusSlabs : DEFAULT_STATE.bonusSlabs));
+      sample.fixedDailyDA = base.fixedDailyDA !== undefined ? base.fixedDailyDA : DEFAULT_STATE.fixedDailyDA;
+      sample.fixedLodgeCharge = base.fixedLodgeCharge !== undefined ? base.fixedLodgeCharge : DEFAULT_STATE.fixedLodgeCharge;
+      sample.tallySyncMeta = {
+        lastMasterSync: 'Demo Preview',
+        lastDuesSync: 'Demo Preview',
+        lastStockSync: 'Demo Preview',
+        lastSourceLabel: 'Sample Demo Data',
+        lastSummary: 'Demo Mode active — 5 sample dealers, 7 SKUs, 4 orders, 2 tours & 4 videos loaded (isolated from real data & cloud).'
+      };
+      state = normalizeStateShape(sample);
+      updateDemoModeUI();
+      if (!opts.silent) {
+        renderNavAndMain();
+        showToast('Demo Mode ON — sample data loaded (isolated from real data & cloud).');
+      }
+      return true;
+    }
+
+    function exitDemoMode(opts = {}) {
+      if (!demoMode) return false;
+      state = normalizeStateShape(realStateBackup ? JSON.parse(JSON.stringify(realStateBackup)) : loadState());
+      realStateBackup = null;
+      demoMode = false;
+      dealerCart = {};
+      updateDemoModeUI();
+      if (!opts.silent) {
+        renderNavAndMain();
+        showToast('Exited Demo Mode — back to your real workspace.');
+      }
+      return true;
+    }
+
+    function clearDataForUpload(opts = {}) {
+      if (!opts.skipConfirm && typeof window.confirm === 'function') {
+        const ok = window.confirm('Clear all business data (dealers, stock, orders, tours, targets, tickets, videos, offers, reminders, history) to get a clean workspace ready for TallyPrime upload?\n\nSettings, login PINs, DA/Lodge rates, bonus slabs & message templates will be kept safe.');
+        if (!ok) return false;
+      }
+      if (demoMode) {
+        demoMode = false;
+        realStateBackup = null;
+      }
+      state = getCleanBusinessState(state);
+      dealerCart = {};
+      orderCart = [];
+      updateDemoModeUI();
+      saveState();
+      renderNavAndMain();
+      if (!opts.silent) {
+        showToast('Workspace cleared — clean & ready for TallyPrime upload!');
+      }
+      return true;
     }
 
     let _searchDebounceTimer = null;
@@ -4389,7 +4570,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white flex items-center gap-2">
-              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i> TallyPrime Native Sync Center <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">v3.1</span>
+              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i> TallyPrime Native Sync Center <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">v3.2</span>
             </h2>
             <p class="text-xs text-slate-400">Attach TallyPrime PDFs, Master.xml, or Group Summary files — strictly Dealers, Outstandings, Orders &amp; Stock (Bank &amp; Payroll stay in TallyPrime).</p>
           </div>
@@ -4397,6 +4578,16 @@
             Bank &amp; Payroll: Tally-Only 🔒
           </span>
         </div>
+
+        ${(dealers.length === 0 && inv.length === 0 && !demoMode) ? `
+          <div class="glass-card rounded-2xl p-4 border border-violet-500/35 bg-violet-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <p class="text-xs font-bold text-violet-200">Clean Workspace Ready for Upload</p>
+              <p class="text-[11px] text-slate-300">No sample data is mixed in. Upload your real TallyPrime files below, or tap <strong>Try Demo</strong> to preview sample dealers, stock, orders &amp; reports safely.</p>
+            </div>
+            <button type="button" class="btn-enter-demo shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-500 hover:bg-violet-400 text-white transition">Try Demo (Sample Data)</button>
+          </div>
+        ` : ''}
 
         <!-- Primary 1-Tap Drop Zone + Live Sync Telemetry -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -4653,7 +4844,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white flex items-center gap-2">
-              <i data-lucide="archive" class="w-5 h-5 text-amber-400"></i> Month-End Closeout &amp; Archive PDF <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/35">v3.1</span>
+              <i data-lucide="archive" class="w-5 h-5 text-amber-400"></i> Month-End Closeout &amp; Archive PDF <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/35">v3.2</span>
             </h2>
             <p class="text-xs text-slate-400">Generate one complete offline A4 archive PDF for <strong>${esc(monthLabel)}</strong>, send to Director WhatsApp, then optionally reset monthly transactions while keeping masters forever.</p>
           </div>
@@ -5160,6 +5351,19 @@
 
       return `
         ${securityStrip}
+
+        ${(state.dealers.length === 0 && state.inventory.length === 0 && (state.orders || []).length === 0 && !demoMode) ? `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/35 bg-gradient-to-r from-emerald-500/10 via-obsidian-900 to-violet-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <p class="text-sm font-extrabold text-white">Clean Workspace Ready for Upload</p>
+              <p class="text-xs text-slate-300">Start by uploading your TallyPrime Masters, Dues &amp; Stock files — or preview sample data in isolated Demo Mode.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" data-jump-tab="tallySync" class="jump-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Upload TallyPrime Files →</button>
+              <button type="button" class="btn-enter-demo px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-500 hover:bg-violet-400 text-white transition">Try Demo (Sample Data)</button>
+            </div>
+          </div>
+        ` : ''}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           ${kpiCard('Total Receivables', formatINR(totalDue), `${overdueCnt} dealer(s) > 30 days · Open Ledger →`, 'text-amber-400', 'indian-rupee', 'dealers')}
@@ -6170,6 +6374,7 @@
 
     // ==================== ORDERS & DISPATCH ====================
     function getOrderLineRows(o) {
+      if (!o || typeof o !== 'object') return [];
       const dealer = (state.dealers || []).find(d => d.id === o.dealerId || d.name === o.dealerName) || {};
       const disc = Number(dealer.discountPct) || 0;
       if (Array.isArray(o.items) && o.items.length) {
@@ -10101,7 +10306,7 @@
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Product Model *</label>
                 <select id="custProduct" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-                  ${state.inventory.map(i => `<option value="${esc(i.name)}">${esc(i.code)} — ${esc(i.name)}</option>`).join('')}
+                  ${state.inventory.length ? state.inventory.map(i => `<option value="${esc(i.name)}">${esc(i.code)} — ${esc(i.name)}</option>`).join('') : '<option value="V-CONTROL Product (Specify in Issue)">V-CONTROL Product (Specify model in issue below)</option>'}
                 </select>
               </div>
               <div class="space-y-1.5">
@@ -10192,7 +10397,7 @@
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${filtered.map(v => `
+            ${filtered.length ? filtered.map(v => `
               <div class="rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden flex flex-col justify-between">
                 <div class="p-4 space-y-2">
                   <div class="flex items-center justify-between">
@@ -10207,7 +10412,13 @@
                   <button type="button" data-share-vid="${v.id}" class="btn-share-vid text-xs font-semibold text-emerald-400">Share WhatsApp</button>
                 </div>
               </div>
-            `).join('')}
+            `).join('') : `
+              <div class="col-span-full rounded-xl bg-slate-900/70 border border-slate-800 p-6 text-center space-y-2">
+                <p class="text-sm font-bold text-white">${state.videos.length ? 'No videos match your filter.' : 'No install or promo videos uploaded yet.'}</p>
+                <p class="text-xs text-slate-400">${state.videos.length ? 'Change category or language to view available videos.' : 'This workspace is clean and ready for your real content. Tap Demo to preview sample videos safely.'}</p>
+                ${state.videos.length ? '' : '<button type="button" class="btn-enter-demo mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-500 hover:bg-violet-400 text-white transition">Try Demo (Sample Videos)</button>'}
+              </div>
+            `}
           </div>
         </div>
       `;
@@ -16660,9 +16871,36 @@ ${roundOffXml}${invXml}
     });
 
     document.getElementById('btnResetDemo').addEventListener('click', () => {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState(); closeModal('settingsModal'); renderNavAndMain();
-      showToast('Sample data restored.');
+      closeModal('settingsModal');
+      if (demoMode) exitDemoMode();
+      else enterDemoMode();
+    });
+
+    document.getElementById('btnClearForUpload')?.addEventListener('click', () => {
+      if (clearDataForUpload()) closeModal('settingsModal');
+    });
+
+    document.getElementById('btnToggleDemo')?.addEventListener('click', () => {
+      if (demoMode) exitDemoMode();
+      else enterDemoMode();
+    });
+
+    document.getElementById('btnExitDemoBanner')?.addEventListener('click', () => {
+      exitDemoMode();
+    });
+
+    document.getElementById('btnLoginDemo')?.addEventListener('click', () => {
+      closeModal('loginModal');
+      if (demoMode) exitDemoMode();
+      else enterDemoMode();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.btn-enter-demo')) {
+        enterDemoMode();
+      } else if (e.target.closest('.btn-exit-demo')) {
+        exitDemoMode();
+      }
     });
 
 
@@ -16781,6 +17019,10 @@ ${roundOffXml}${invXml}
     }
 
     async function pullCloudState(opts = {}) {
+      if (demoMode) {
+        if (!opts.auto) showToast('Demo Mode active — exit Demo Mode first to sync real cloud data.', 'error');
+        return { ok: true, updated: false, skipped: true, demo: true };
+      }
       if (!supaClient) {
         lastSyncErrorMsg = 'Supabase client is not initialized.';
         if (!opts.auto) showToast(lastSyncErrorMsg, 'error');
@@ -16834,6 +17076,9 @@ ${roundOffXml}${invXml}
           if (!isAuto) showToast(missingMsg, 'error');
           return { ok: false, updated: false, error: missingMsg };
         }
+        if (demoMode) {
+          return { ok: true, updated: false, skipped: true, demo: true };
+        }
         const incomingTs = data.updated_at || '';
         const incomingStr = JSON.stringify(data.payload);
         const currentStr = JSON.stringify(state);
@@ -16861,6 +17106,9 @@ ${roundOffXml}${invXml}
     }
 
     async function pushCloudState(opts = {}) {
+      if (demoMode) {
+        return { ok: false, skipped: true, demo: true, error: 'Demo Mode active — cloud push paused' };
+      }
       if (!supaClient) return { ok: false, error: 'Supabase not connected' };
       lastLocalPushMs = Date.now();
       if (navigator.onLine === false) {
@@ -17261,6 +17509,7 @@ ${roundOffXml}${invXml}
     const syncNowBtn = document.getElementById('btnSyncNow');
     if (syncNowBtn) {
       syncNowBtn.addEventListener('click', async () => {
+        if (demoMode) { showToast('Demo Mode active — exit Demo Mode first to sync real cloud data.', 'error'); return; }
         if (!supaClient) { showToast('Cloud sync not connected yet — check Cloud & Backup.', 'error'); return; }
         syncNowBtn.disabled = true;
         const icon = syncNowBtn.querySelector('svg, i');
@@ -17285,6 +17534,7 @@ ${roundOffXml}${invXml}
     }
 
     window.addEventListener('online', async () => {
+      if (demoMode) return;
       setSyncLabel('Back Online · Syncing...', false);
       if (!supaClient) initSupabaseFromStorage();
       if (pendingOfflinePush) {
@@ -17316,6 +17566,7 @@ ${roundOffXml}${invXml}
     if (supaForm) {
       supaForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (demoMode) { showToast('Exit Demo Mode first before connecting Supabase Cloud.', 'error'); return; }
         const url = document.getElementById('supaUrl').value.trim();
         const key = document.getElementById('supaKey').value.trim();
         if (!url || !key) return;
